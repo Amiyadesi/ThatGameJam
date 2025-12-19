@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3 uid="uid://bnul1d4m70hrh"]
+
+[ext_resource type="Texture2D" uid="uid://kh026nuka6qr" path="res://icon.svg" id="1_8purn"]
+[ext_resource type="Theme" uid="uid://bvhsvci8fr287" path="res://resources/main_theme.tres" id="1_ti206"]
+
+[node name="FakeTaskIcon" type="Button"]
+custom_minimum_size = Vector2(80, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1840.0
+offset_bottom = -1000.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_ti206")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.92168134, 0.95702064, 0.9844546, 0.2)
+
+[node name="TextureRect" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -30.0
+offset_right = 30.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_8purn")
+expand_mode = 1

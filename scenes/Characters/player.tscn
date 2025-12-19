@@ -1,0 +1,100 @@
+[gd_scene load_steps=18 format=3 uid="uid://csfye7dt2ri6c"]
+
+[ext_resource type="Script" uid="uid://cgkhcdx2ab66h" path="res://scenes/Characters/player.gd" id="1_xwt18"]
+[ext_resource type="PackedScene" uid="uid://d1ot4iwo3y46x" path="res://conpoments/health_component.tscn" id="2_7xbc7"]
+[ext_resource type="PackedScene" uid="uid://bgimvqxglgxcv" path="res://conpoments/canying_component.tscn" id="2_ipnkg"]
+[ext_resource type="Script" uid="uid://cb4txrlsypewr" path="res://scenes/Characters/input/input_handler.gd" id="2_y7cse"]
+[ext_resource type="Script" uid="uid://iv7mwxksj672" path="res://conpoments/hurtbox_component.gd" id="4_5vcpl"]
+[ext_resource type="Script" uid="uid://uwejqu23s34n" path="res://scenes/Characters/state/state_machine.gd" id="4_ipnkg"]
+
+[sub_resource type="Gradient" id="Gradient_6uqi0"]
+colors = PackedColorArray(1, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_eahci"]
+gradient = SubResource("Gradient_6uqi0")
+fill_from = Vector2(1, 0)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_5vcpl"]
+radius = 24.020824
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8u6hb"]
+size = Vector2(48, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ksd6v"]
+size = Vector2(64, 64)
+
+[sub_resource type="Animation" id="Animation_xwt18"]
+resource_name = "idle"
+
+[sub_resource type="Animation" id="Animation_y7cse"]
+resource_name = "move"
+
+[sub_resource type="Animation" id="Animation_8iw34"]
+resource_name = "jump"
+
+[sub_resource type="Animation" id="Animation_7xbc7"]
+resource_name = "fall"
+
+[sub_resource type="Animation" id="Animation_ipnkg"]
+resource_name = "dash_front"
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ipnkg"]
+_data = {
+&"dash_front": SubResource("Animation_ipnkg"),
+&"fall": SubResource("Animation_7xbc7"),
+&"idle": SubResource("Animation_xwt18"),
+&"jump": SubResource("Animation_8iw34"),
+&"move": SubResource("Animation_y7cse")
+}
+
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("state_machine") groups=["player", "portal_travelers"]]
+collision_layer = 2
+script = ExtResource("1_xwt18")
+state_machine = NodePath("StateMachine")
+jump_speed = 250.0
+gravity = 980.0
+speed = 200.0
+acceleation = 2048.0
+dash_speed = 1200.0
+max_energy = 1
+Canying = ExtResource("2_ipnkg")
+
+[node name="Body" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Body"]
+texture = SubResource("GradientTexture2D_eahci")
+
+[node name="HealthComponent" parent="Body" instance=ExtResource("2_7xbc7")]
+unique_name_in_owner = true
+
+[node name="InteractArea" type="Area2D" parent="Body"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/InteractArea"]
+position = Vector2(59, 0)
+shape = SubResource("CircleShape2D_5vcpl")
+
+[node name="HurtBoxComponent" type="Area2D" parent="Body"]
+script = ExtResource("4_5vcpl")
+metadata/_custom_type_script = "uid://iv7mwxksj672"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtBoxComponent"]
+shape = SubResource("RectangleShape2D_8u6hb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_ksd6v")
+
+[node name="InputHandler" type="Node" parent="." node_paths=PackedStringArray("character")]
+unique_name_in_owner = true
+script = ExtResource("2_y7cse")
+character = NodePath("..")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("character", "animation_player")]
+script = ExtResource("4_ipnkg")
+character = NodePath("..")
+animation_player = NodePath("../AnimationPlayer")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_ipnkg")
+}

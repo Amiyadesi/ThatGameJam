@@ -1,0 +1,47 @@
+[gd_scene load_steps=2 format=3 uid="uid://b5eoo0daf6cvp"]
+
+[ext_resource type="PackedScene" uid="uid://bnul1d4m70hrh" path="res://scenes/Screens/fake_task_icon.tscn" id="1_b68mb"]
+
+[node name="FakeTaskColumn" type="Control"]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -87.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="FakeTaskIcon" parent="HBoxContainer" instance=ExtResource("1_b68mb")]
+layout_mode = 2
+
+[node name="FakeTaskIcon2" parent="HBoxContainer" instance=ExtResource("1_b68mb")]
+layout_mode = 2
+
+[node name="FakeTaskIcon3" parent="HBoxContainer" instance=ExtResource("1_b68mb")]
+layout_mode = 2
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 2
+
+[node name="FakeTaskIcon2" parent="HBoxContainer2" instance=ExtResource("1_b68mb")]
+layout_mode = 2
+
+[node name="FakeTaskIcon3" parent="HBoxContainer2" instance=ExtResource("1_b68mb")]
+layout_mode = 2

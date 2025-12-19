@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://cwvau8m2w76ep"]
+
+[ext_resource type="Script" uid="uid://c0ri1eopwcu7b" path="res://conpoments/dialogue_area.gd" id="1_ug0e8"]
+
+[node name="DialogueArea" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_ug0e8")

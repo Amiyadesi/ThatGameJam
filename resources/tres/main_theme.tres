@@ -1,0 +1,32 @@
+[gd_resource type="Theme" load_steps=8 format=3 uid="uid://cgyyou5obo2l"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sbl26"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tqf4v"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ol4ja"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0y4q4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u6sko"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_olws2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r4ar8"]
+
+[resource]
+ScrollContainer/styles/focus = SubResource("StyleBoxEmpty_sbl26")
+ScrollContainer/styles/panel = SubResource("StyleBoxEmpty_tqf4v")
+ThanksLable/base_type = &"Label"
+ThanksLable/colors/font_outline_color = Color(1, 1, 0, 1)
+ThanksLable/colors/font_shadow_color = Color(0.0627451, 0.0627451, 0.0627451, 0.68235296)
+ThanksLable/constants/outline_size = 2
+ThanksLable/constants/shadow_offset_x = 5
+ThanksLable/constants/shadow_offset_y = 5
+ThanksLable/constants/shadow_outline_size = 2
+ThanksLable/font_sizes/font_size = 40
+VScrollBar/styles/grabber = SubResource("StyleBoxEmpty_ol4ja")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxEmpty_0y4q4")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxEmpty_u6sko")
+VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_olws2")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_r4ar8")

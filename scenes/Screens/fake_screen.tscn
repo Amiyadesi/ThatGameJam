@@ -1,0 +1,77 @@
+[gd_scene load_steps=10 format=3 uid="uid://cyys12kj3xhsw"]
+
+[ext_resource type="Script" uid="uid://b3fptiynw6pp" path="res://scenes/Screens/fake_screen.gd" id="1_57o32"]
+[ext_resource type="Texture2D" uid="uid://bsyy8lkpwql5k" path="res://assets/fake_screen.png" id="1_tdgyf"]
+[ext_resource type="PackedScene" uid="uid://csfye7dt2ri6c" path="res://scenes/Characters/player.tscn" id="2_xeryt"]
+[ext_resource type="Script" uid="uid://b0flrotv656gq" path="res://scenes/Screens/world_down.gd" id="3_4g51m"]
+[ext_resource type="PackedScene" uid="uid://c71q1jijlnj3a" path="res://scenes/Windows/default_window.tscn" id="5_6wd6p"]
+[ext_resource type="PackedScene" uid="uid://cmm2f3b4fns7m" path="res://scenes/Windows/transition_windows_parents.tscn" id="5_7dk17"]
+[ext_resource type="PackedScene" uid="uid://e3og3m0osppr" path="res://scenes/Screens/fake_soft_ware.tscn" id="6_1w1h8"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_f40aw"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_1w1h8"]
+
+[node name="FakeScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_57o32")
+
+[node name="TextureRect" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_tdgyf")
+expand_mode = 1
+
+[node name="Player" parent="." instance=ExtResource("2_xeryt")]
+position = Vector2(410, 444)
+jump_speed = 800.0
+gravity = 1960.0
+speed = 400.0
+acceleation = 4096.0
+dash_speed = 800.0
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+position = Vector2(8, 1576)
+script = ExtResource("3_4g51m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+shape = SubResource("WorldBoundaryShape2D_f40aw")
+
+[node name="TransitionWindowsManager" parent="." instance=ExtResource("5_7dk17")]
+proxy_overlap_min_ratio = 0.02
+debug_enabled = false
+safe_rect_ratio = 0.1
+
+[node name="Window" parent="TransitionWindowsManager" instance=ExtResource("5_6wd6p")]
+priority = 9
+resize_handle_thickness = 5.0
+
+[node name="StaticBody2D" type="StaticBody2D" parent="TransitionWindowsManager/Window"]
+position = Vector2(0, 220)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TransitionWindowsManager/Window/StaticBody2D"]
+shape = SubResource("WorldBoundaryShape2D_1w1h8")
+
+[node name="Window2" parent="TransitionWindowsManager" instance=ExtResource("5_6wd6p")]
+position = Vector2i(1291, 129)
+resize_handle_thickness = 5.0
+
+[node name="StaticBody2D" type="StaticBody2D" parent="TransitionWindowsManager/Window2"]
+position = Vector2(0, 220)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TransitionWindowsManager/Window2/StaticBody2D"]
+shape = SubResource("WorldBoundaryShape2D_1w1h8")
+
+[node name="FakeSoftWare" parent="." instance=ExtResource("6_1w1h8")]
+layout_mode = 0
+
+[node name="Foreground" type="Node2D" parent="."]

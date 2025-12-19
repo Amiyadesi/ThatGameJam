@@ -1,0 +1,160 @@
+[gd_scene load_steps=6 format=3 uid="uid://yus1loxriev2"]
+
+[ext_resource type="Script" uid="uid://bx0faoy706jbh" path="res://dialogue/balloon.gd" id="1_hrjo7"]
+[ext_resource type="AudioStream" uid="uid://cbfeejaywbyai" path="res://dialogue/00002b17.wav" id="2_fud8g"]
+[ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/dialogue_label.tscn" id="4_m3ccg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oj3c8"]
+content_margin_left = 40.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5d24i"]
+content_margin_left = 40.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(1, 1, 1, 0.25098)
+
+[node name="Balloon" type="CanvasLayer" node_paths=PackedStringArray("response_template")]
+process_mode = 3
+layer = 100
+script = ExtResource("1_hrjo7")
+response_template = NodePath("Balloon/Margin/HBox/VBox/ResponseTemplate")
+
+[node name="TalkSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_fud8g")
+
+[node name="Balloon" type="ColorRect" parent="."]
+texture_filter = 2
+offset_right = 1152.0
+size_flags_horizontal = 3
+color = Color(1, 1, 1, 0)
+
+[node name="BGtexture" type="TextureRect" parent="Balloon"]
+custom_minimum_size = Vector2(0, 192)
+layout_mode = 0
+offset_left = 5.0
+offset_top = -18.0
+offset_right = 1117.0
+offset_bottom = 174.0
+expand_mode = 2
+stretch_mode = 6
+
+[node name="Margin" type="MarginContainer" parent="Balloon"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 192.0
+grow_horizontal = 2
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+metadata/_edit_layout_mode = 1
+
+[node name="HBox" type="HBoxContainer" parent="Balloon/Margin"]
+layout_mode = 2
+
+[node name="Portrait" type="Control" parent="Balloon/Margin/HBox"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+
+[node name="HeadTexture" type="TextureRect" parent="Balloon/Margin/HBox/Portrait"]
+z_index = 9
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -1.0
+offset_right = 4.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+
+[node name="TextureRect" type="TextureRect" parent="Balloon/Margin/HBox/Portrait"]
+z_index = 9
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 0
+offset_right = 150.0
+offset_bottom = 150.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NameTexture" type="TextureRect" parent="Balloon/Margin/HBox/Portrait"]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 6.0
+offset_right = 231.0
+offset_bottom = 46.0
+scale = Vector2(1.28, 1.2)
+
+[node name="VBox" type="VBoxContainer" parent="Balloon/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Control" type="Control" parent="Balloon/Margin/HBox/VBox"]
+custom_minimum_size = Vector2(954, 28)
+layout_mode = 2
+
+[node name="CharacterLabel" type="RichTextLabel" parent="Balloon/Margin/HBox/VBox/Control"]
+self_modulate = Color(3, 3, 3, 1)
+z_index = 1
+layout_mode = 0
+offset_left = -14.0
+offset_top = 12.0
+offset_right = 940.0
+offset_bottom = 40.0
+mouse_filter = 1
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+theme_override_font_sizes/bold_italics_font_size = 20
+theme_override_font_sizes/italics_font_size = 20
+theme_override_font_sizes/mono_font_size = 20
+bbcode_enabled = true
+text = "Character"
+fit_content = true
+scroll_active = false
+
+[node name="DialogueLabel" parent="Balloon/Margin/HBox/VBox" instance=ExtResource("4_m3ccg")]
+unique_name_in_owner = true
+z_index = 9
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 35
+theme_override_font_sizes/bold_font_size = 35
+theme_override_font_sizes/bold_italics_font_size = 35
+theme_override_font_sizes/italics_font_size = 35
+theme_override_font_sizes/mono_font_size = 35
+text = "Dialogue"
+
+[node name="Responses" type="VBoxContainer" parent="Balloon/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ResponseTemplate" type="RichTextLabel" parent="Balloon/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 25
+theme_override_font_sizes/bold_font_size = 25
+theme_override_font_sizes/bold_italics_font_size = 25
+theme_override_font_sizes/italics_font_size = 25
+theme_override_font_sizes/mono_font_size = 25
+theme_override_styles/normal = SubResource("StyleBoxFlat_oj3c8")
+theme_override_styles/focus = SubResource("StyleBoxFlat_5d24i")
+bbcode_enabled = true
+text = "Response"
+fit_content = true
+scroll_active = false
+shortcut_keys_enabled = false
+meta_underlined = false
+hint_underlined = false
+
+[node name="Temp" type="Control" parent="Balloon/Margin/HBox"]
+layout_mode = 2
+
+[connection signal="gui_input" from="Balloon" to="." method="_on_balloon_gui_input"]
+[connection signal="resized" from="Balloon/Margin" to="." method="_on_margin_resized"]
+[connection signal="spoke" from="Balloon/Margin/HBox/VBox/DialogueLabel" to="." method="_on_dialogue_label_spoke"]

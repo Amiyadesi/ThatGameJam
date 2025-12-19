@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://ce1rlkmp4unsb"]
+
+[ext_resource type="Script" uid="uid://24gld2h72cmq" path="res://conpoments/hit_flash_component.gd" id="1_vquxk"]
+
+[node name="HitFlashComponent" type="Node"]
+script = ExtResource("1_vquxk")

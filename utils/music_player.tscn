@@ -1,0 +1,78 @@
+[gd_scene load_steps=3 format=3 uid="uid://dtv2qid31i4eg"]
+
+[ext_resource type="Script" path="res://utils/music_player.gd" id="1_gifcd"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_e78l4"]
+streams_count = 3
+
+[node name="MusicPlayer" type="Node"]
+process_mode = 3
+script = ExtResource("1_gifcd")
+
+[node name="SFX" type="Node" parent="."]
+
+[node name="BuildBridge" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Jump" type="AudioStreamPlayer" parent="SFX"]
+volume_db = 10.0
+bus = &"SFX"
+
+[node name="ResetDash" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Star" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Delusion" type="AudioStreamPlayer" parent="SFX"]
+stream = SubResource("AudioStreamRandomizer_e78l4")
+volume_db = 10.0
+bus = &"SFX"
+
+[node name="Die" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Hit" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Laser" type="AudioStreamPlayer" parent="SFX"]
+process_mode = 1
+bus = &"SFX"
+
+[node name="ChangeScene" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Save" type="AudioStreamPlayer" parent="SFX"]
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="Recover" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Defend" type="AudioStreamPlayer" parent="SFX"]
+volume_db = -20.0
+bus = &"SFX"
+
+[node name="Kick" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Landatk" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Dash" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Move" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Air" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Land" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="Absorb" type="AudioStreamPlayer" parent="SFX"]
+bus = &"SFX"
+
+[node name="BGMPlayer" type="AudioStreamPlayer" parent="."]
+bus = &"BGM"

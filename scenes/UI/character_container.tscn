@@ -1,0 +1,137 @@
+[gd_scene load_steps=15 format=3 uid="uid://d1pgbj7duy606"]
+
+[ext_resource type="Script" uid="uid://bolftrego7ndk" path="res://Scenes/UI/character_container.gd" id="1_nmuqt"]
+[ext_resource type="PackedScene" uid="uid://dfcde46dgan04" path="res://Scenes/UI/bridge_container.tscn" id="2_nawsw"]
+[ext_resource type="Texture2D" uid="uid://b4xpqhqh0f26l" path="res://assets/player/zhujue_daiji-Sheet.png" id="3_nawsw"]
+[ext_resource type="Script" uid="uid://kwumifryx81h" path="res://Scenes/UI/carousel_container/h_circular_container.gd" id="3_t367p"]
+[ext_resource type="Theme" uid="uid://brailn0urxk8h" path="res://resources/tres/character_container.tres" id="4_6gv0b"]
+[ext_resource type="Texture2D" uid="uid://odx6qwkowlhx" path="res://assets/04.png" id="5_c2qhq"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t367p"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rc4sj"]
+atlas = ExtResource("3_nawsw")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6gv0b"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vcykk"]
+bg_color = Color(2.0022393e-05, 0.8422587, 0.18499443, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8001019, 0.8001019, 0.8001019, 0)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_owskm"]
+atlas = ExtResource("5_c2qhq")
+region = Rect2(57, 133, 32, 5)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bwb66"]
+texture = SubResource("AtlasTexture_owskm")
+texture_margin_left = 1.0
+texture_margin_top = 1.0
+texture_margin_right = 1.0
+texture_margin_bottom = 1.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4s4nh"]
+atlas = ExtResource("5_c2qhq")
+region = Rect2(57, 165, 32, 5)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ui2yr"]
+texture = SubResource("AtlasTexture_4s4nh")
+texture_margin_left = 1.0
+texture_margin_top = 1.0662848
+texture_margin_right = 1.1325694
+texture_margin_bottom = 1.1104746
+modulate_color = Color(1.9233892, 1.9233892, 1.9233892, 1)
+
+[node name="CharacterContainer" type="VBoxContainer"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 50.0
+script = ExtResource("1_nmuqt")
+bridge_container_prefeb = ExtResource("2_nawsw")
+
+[node name="CharacterVisual" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CharacterImage" type="TextureRect" parent="CharacterVisual"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_t367p")
+layout_mode = 2
+texture = SubResource("AtlasTexture_rc4sj")
+flip_h = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CharacterVisual"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="CharacterVisual/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 13)
+layout_mode = 2
+theme = ExtResource("4_6gv0b")
+theme_override_styles/background = SubResource("StyleBoxEmpty_6gv0b")
+theme_override_styles/fill = SubResource("StyleBoxFlat_vcykk")
+max_value = 1.0
+step = 0.001
+value = 1.0
+
+[node name="UnderHealthBar" type="ProgressBar" parent="CharacterVisual/VBoxContainer/HealthBar"]
+unique_name_in_owner = true
+show_behind_parent = true
+z_as_relative = false
+layout_mode = 0
+offset_right = 150.0
+offset_bottom = 13.0
+theme = ExtResource("4_6gv0b")
+theme_override_styles/fill = SubResource("StyleBoxTexture_bwb66")
+max_value = 1.0
+step = 0.001
+value = 1.0
+
+[node name="EnergyBar" type="ProgressBar" parent="CharacterVisual/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("4_6gv0b")
+theme_override_styles/fill = SubResource("StyleBoxTexture_ui2yr")
+max_value = 1.0
+step = 0.001
+value = 1.0
+
+[node name="Label" type="Label" parent="CharacterVisual/VBoxContainer/EnergyBar"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_right = 141.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(1, 1, 0.2784314, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 1
+theme_override_font_sizes/font_size = 10
+text = "1/2"
+horizontal_alignment = 1
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 2
+
+[node name="HCircularContainer" type="Container" parent="Control"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 120.0
+offset_top = -3.0
+offset_right = 120.0
+offset_bottom = -3.0
+script = ExtResource("3_t367p")
+wraparound_radius = 30.0
+wraparound_height = 0.0
+spacing = 50.0
+metadata/_custom_type_script = "uid://kwumifryx81h"
+
+[connection signal="resized" from="CharacterVisual/VBoxContainer/HealthBar" to="." method="_on_health_bar_resized"]
