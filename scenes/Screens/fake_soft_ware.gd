@@ -17,11 +17,11 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton && event.button_index == MOUSE_BUTTON_LEFT && event.is_pressed():
 		if can_spawn_muti or current_windows.is_empty():
 			var window :DefaultWindow= opes_window.instantiate()
+			window.spawner = self
 			current_windows.append(window)
 			window.close_requested.connect(current_windows.erase.bind(window))
 			# 额外确保队列释放也能清空引用（例如达到进入次数限制由管理器直接销毁）
 			window.tree_exited.connect(_on_window_freed.bind(window))
-			window.initial_position = Window.WINDOW_INITIAL_POSITION_CENTER_MAIN_WINDOW_SCREEN
 			# 注册到窗口管理器下
 			var mgr = get_tree().get_first_node_in_group("window_manager")
 			if mgr != null and mgr.has_method("add_managed_window"):

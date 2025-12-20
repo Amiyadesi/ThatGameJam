@@ -19,6 +19,7 @@ signal request_push_out(win: Window)
 signal request_force_exit(win: Window)
 
 @export_group("基础")
+@export var spawner: Node
 @export var fixed_enabled: bool = false
 @export var enter_limit: int = 0    ## 达到次数后，在下一次退出时销毁
 
@@ -94,7 +95,6 @@ func _ready() -> void:
 	# 初始位置为编辑器场景坐标 + 主窗口屏幕位置
 	minimize_disabled = true
 	maximize_disabled = true
-	always_on_top = true
 	_last_valid_pos = Vector2(position)
 	# 若启用了移动限制，初始时将窗口夹取到限制矩形内
 	_ensure_within_movement_bounds()
@@ -134,6 +134,8 @@ func _ready() -> void:
 	# 监听尺寸变化以适配假标题
 	if has_signal("size_changed") and not is_connected("size_changed", Callable(self, "_on_window_size_changed")):
 		connect("size_changed", Callable(self, "_on_window_size_changed"))
+	if transient == false:
+		always_on_top = true
 	
 	# 初始化时创建锚点节点
 	_create_anchor_node()

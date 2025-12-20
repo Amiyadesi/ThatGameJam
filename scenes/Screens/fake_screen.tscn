@@ -1,12 +1,13 @@
-[gd_scene load_steps=10 format=3 uid="uid://cyys12kj3xhsw"]
+[gd_scene load_steps=11 format=3 uid="uid://cyys12kj3xhsw"]
 
 [ext_resource type="Script" uid="uid://b3fptiynw6pp" path="res://scenes/Screens/fake_screen.gd" id="1_57o32"]
 [ext_resource type="Texture2D" uid="uid://bsyy8lkpwql5k" path="res://assets/fake_screen.png" id="1_tdgyf"]
 [ext_resource type="PackedScene" uid="uid://csfye7dt2ri6c" path="res://scenes/Characters/player.tscn" id="2_xeryt"]
 [ext_resource type="Script" uid="uid://b0flrotv656gq" path="res://scenes/Screens/world_down.gd" id="3_4g51m"]
 [ext_resource type="PackedScene" uid="uid://c71q1jijlnj3a" path="res://scenes/Windows/default_window.tscn" id="5_6wd6p"]
-[ext_resource type="PackedScene" uid="uid://cmm2f3b4fns7m" path="res://scenes/Windows/transition_windows_parents.tscn" id="5_7dk17"]
+[ext_resource type="PackedScene" uid="uid://cmm2f3b4fns7m" path="res://scenes/Windows/transition_windows_manager.tscn" id="5_7dk17"]
 [ext_resource type="PackedScene" uid="uid://e3og3m0osppr" path="res://scenes/Screens/fake_soft_ware.tscn" id="6_1w1h8"]
+[ext_resource type="PackedScene" uid="uid://b5eoo0daf6cvp" path="res://scenes/Screens/fake_task_column.tscn" id="8_57o32"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_f40aw"]
 
@@ -75,3 +76,15 @@ shape = SubResource("WorldBoundaryShape2D_1w1h8")
 layout_mode = 0
 
 [node name="Foreground" type="Node2D" parent="."]
+
+[node name="FakeTaskColumn" parent="." instance=ExtResource("8_57o32")]
+layout_mode = 1
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_left = 771.0
+offset_top = 558.0
+offset_right = 1841.0
+offset_bottom = 792.0
+theme_override_font_sizes/font_size = 171
+text = "NewGame"

@@ -8,7 +8,7 @@
 
 [node name="SettingWindow" type="Window"]
 oversampling_override = 1.0
-position = Vector2i(0, 36)
+initial_position = 2
 size = Vector2i(1920, 1080)
 script = ExtResource("1_hfdvo")
 icon = ExtResource("2_wq727")

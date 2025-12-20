@@ -110,8 +110,8 @@ func _ready() -> void:
 		# 启动一次快速检查并打印结果
 		_quick_check()
 
-	# 共享文件管理状态节点（若不存在则创建）
-	_ensure_explorer_state()
+	## 共享文件管理状态节点（若不存在则创建）
+	#_ensure_explorer_state()
 
 
 func _discover_windows() -> void:
@@ -189,6 +189,7 @@ func spawn_window_ahead_of(spawner: Node2D) -> void:
 	var center_os := spawner_os + Vector2(ahead * dir, 0.0)
 	var origin_os := center_os - Vector2(size) / 2.0
 	var win := DefaultWindow.new()
+	win.spawner = spawner
 	_spawn_seq += 1
 	win.name = "SkillWindow_%d" % _spawn_seq
 	win.size = size
@@ -226,18 +227,18 @@ func clear_recyclebin(win: Window) -> void:
 		get_tree().quit()
 		return
 
-func _ensure_explorer_state() -> void:
-	# 查找已有共享状态节点
-	var state := get_tree().get_first_node_in_group("explorer_state")
-	if state != null:
-		return
-	# 创建并附加
-	var State = preload("res://scenes/Windows/explorer_state.gd")
-	if State == null:
-		return
-	var inst = State.new()
-	inst.name = "ExplorerState"
-	add_child(inst)
+#func _ensure_explorer_state() -> void:
+	## 查找已有共享状态节点
+	#var state := get_tree().get_first_node_in_group("explorer_state")
+	#if state != null:
+		#return
+	## 创建并附加
+	#var State = preload("res://scenes/Windows/explorer_state.gd")
+	#if State == null:
+		#return
+	#var inst = State.new()
+	#inst.name = "ExplorerState"
+	#add_child(inst)
 
 
 
@@ -1005,6 +1006,11 @@ func _on_window_close(win: Window) -> void:
 	if win.is_connected("close_requested", Callable(self, "_on_window_close")):
 		win.disconnect("close_requested", Callable(self, "_on_window_close"))
 	# 删除窗口节点
+	if win.popup_wm_hint:
+		var tween = win.create_tween()
+		tween.tween_property(win, "position", win.initial_pos, 0.5)
+		tween.finished.connect(win.queue_free)
+		return
 	win.queue_free()
 
 func _on_game_over() -> void:

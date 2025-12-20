@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://bnul1d4m70hrh"]
+[gd_scene load_steps=4 format=3 uid="uid://bnul1d4m70hrh"]
 
 [ext_resource type="Texture2D" uid="uid://kh026nuka6qr" path="res://icon.svg" id="1_8purn"]
 [ext_resource type="Theme" uid="uid://bvhsvci8fr287" path="res://resources/main_theme.tres" id="1_ti206"]
+[ext_resource type="Script" uid="uid://dxppts2jns1cw" path="res://scenes/Screens/fake_soft_ware.gd" id="3_d1d7s"]
 
 [node name="FakeTaskIcon" type="Button"]
 custom_minimum_size = Vector2(80, 0)
@@ -13,6 +14,7 @@ offset_bottom = -1000.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_ti206")
+script = ExtResource("3_d1d7s")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1

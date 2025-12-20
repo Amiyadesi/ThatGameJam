@@ -27,64 +27,64 @@ const DIALOGUE_NAME_POS = {
 }
 
 const DIALOGUE_TEXTURE = {
-	Anchor = {
-		BS = preload("res://assets/dialogue/Anchor.png"),
-		JY = preload("res://assets/dialogue/Anchor/Anchor_jy.png"), ##坚毅,但感觉好像没差和BS比?
-		O = preload("res://assets/dialogue/Anchor/Anchor_O.png"), ##😮
-		Wink = preload("res://assets/dialogue/Anchor/Anchor_Wink.png") ##Wink~
-		},
-	Lucien = {
-		BS = preload("res://assets/dialogue/Lucien.png"),
-		JY = preload("res://assets/dialogue/L/L_jy.png"), ##惊讶
-		KZ = preload("res://assets/dialogue/L/L_kz.png"), ##狂躁
-		SW = preload("res://assets/dialogue/L/L_sw.png"), ##失望
-		ZM = preload("res://assets/dialogue/L/L_zm.png"), ##皱眉
-		SR = preload("res://assets/dialogue/L/L_sr.png") ##释然
-		},
-	Creep = {
-		BS = preload("res://assets/dialogue/C-basic.png"),
-		SR = preload("res://assets/dialogue/C/C_sr.png"), ##释然
-		HAN = preload("res://assets/dialogue/C/C_han.png"), ##汗😓
-		HJ = preload("res://assets/dialogue/C/C_hj.png"), ##幻觉
-		ZZ = preload("res://assets/dialogue/C/C_zz.png"), ##自责
-		KX = preload("res://assets/dialogue/C/C_kx.png") ##苦笑
-	},
-	"？？？" = {
-		BS = preload("res://assets/dialogue/B/black.png")
-	},
-	旁白 = {
-		BS = preload("res://assets/dialogue/pb.png")
-	}
+	#Anchor = {
+		#BS = preload("res://assets/dialogue/Anchor.png"),
+		#JY = preload("res://assets/dialogue/Anchor/Anchor_jy.png"), ##坚毅,但感觉好像没差和BS比?
+		#O = preload("res://assets/dialogue/Anchor/Anchor_O.png"), ##😮
+		#Wink = preload("res://assets/dialogue/Anchor/Anchor_Wink.png") ##Wink~
+		#},
+	#Lucien = {
+		#BS = preload("res://assets/dialogue/Lucien.png"),
+		#JY = preload("res://assets/dialogue/L/L_jy.png"), ##惊讶
+		#KZ = preload("res://assets/dialogue/L/L_kz.png"), ##狂躁
+		#SW = preload("res://assets/dialogue/L/L_sw.png"), ##失望
+		#ZM = preload("res://assets/dialogue/L/L_zm.png"), ##皱眉
+		#SR = preload("res://assets/dialogue/L/L_sr.png") ##释然
+		#},
+	#Creep = {
+		#BS = preload("res://assets/dialogue/C-basic.png"),
+		#SR = preload("res://assets/dialogue/C/C_sr.png"), ##释然
+		#HAN = preload("res://assets/dialogue/C/C_han.png"), ##汗😓
+		#HJ = preload("res://assets/dialogue/C/C_hj.png"), ##幻觉
+		#ZZ = preload("res://assets/dialogue/C/C_zz.png"), ##自责
+		#KX = preload("res://assets/dialogue/C/C_kx.png") ##苦笑
+	#},
+	#"？？？" = {
+		#BS = preload("res://assets/dialogue/B/black.png")
+	#},
+	#旁白 = {
+		#BS = preload("res://assets/dialogue/pb.png")
+	#}
 }
 
-const DIALOGUE_BG_TEXTURE = {
-	Anchor = {
-		BG = preload("res://assets/dialogue/zhujue_duihua.png"),
-		NAME = preload("res://assets/dialogue/zhujue_mingzi.png"),
-		HEAD = preload("res://assets/dialogue/zhujue_touxiang.png")
-		},
-	旁白 = {
-		BG = preload("res://assets/dialogue/zhujue_duihua.png"),
-		NAME = preload("res://assets/dialogue/zhujue_mingzi.png"),
-		HEAD = preload("res://assets/dialogue/zhujue_touxiang.png")
-	},
-	Lucien = {
-		BG = preload("res://assets/dialogue/lucien_duihua.png"),
-		NAME = preload("res://assets/dialogue/L_mingzi.png"),
-		HEAD = preload("res://assets/dialogue/L_touxiang.png")
-		},
-	Creep = {
-		BG = preload("res://assets/dialogue/C/C_bg.png"),
-		NAME = preload("res://assets/dialogue/C/C_name.png"),
-		HEAD = preload("res://assets/dialogue/C/C_head.png")
-	},
-	"？？？" = {
-		BG = preload("res://assets/dialogue/B/B_duihua.png"),
-		NAME = preload("res://assets/dialogue/B/B_xingming.png"),
-		HEAD = preload("res://assets/dialogue/B/B_touxiang.png")
-		
-	}
-}
+const DIALOGUE_BG_TEXTURE = {}
+	#Anchor = {
+		#BG = preload("res://assets/dialogue/zhujue_duihua.png"),
+		#NAME = preload("res://assets/dialogue/zhujue_mingzi.png"),
+		#HEAD = preload("res://assets/dialogue/zhujue_touxiang.png")
+		#},
+	#旁白 = {
+		#BG = preload("res://assets/dialogue/zhujue_duihua.png"),
+		#NAME = preload("res://assets/dialogue/zhujue_mingzi.png"),
+		#HEAD = preload("res://assets/dialogue/zhujue_touxiang.png")
+	#},
+	#Lucien = {
+		#BG = preload("res://assets/dialogue/lucien_duihua.png"),
+		#NAME = preload("res://assets/dialogue/L_mingzi.png"),
+		#HEAD = preload("res://assets/dialogue/L_touxiang.png")
+		#},
+	#Creep = {
+		#BG = preload("res://assets/dialogue/C/C_bg.png"),
+		#NAME = preload("res://assets/dialogue/C/C_name.png"),
+		#HEAD = preload("res://assets/dialogue/C/C_head.png")
+	#},
+	#"？？？" = {
+		#BG = preload("res://assets/dialogue/B/B_duihua.png"),
+		#NAME = preload("res://assets/dialogue/B/B_xingming.png"),
+		#HEAD = preload("res://assets/dialogue/B/B_touxiang.png")
+		#
+	#}
+#}
 
 
 @export var response_template: Node
@@ -185,7 +185,6 @@ var dialogue_line: DialogueLine:
 func _ready() -> void :
 	response_template.hide()
 	balloon.hide()
-	DialogHandler.current_balloon = self
 	dialogue_label.meta_clicked.connect( func(meta): OS.shell_open(str(meta)))
 	Engine.get_singleton("DialogueManager").mutated.connect(_on_mutated)
 
