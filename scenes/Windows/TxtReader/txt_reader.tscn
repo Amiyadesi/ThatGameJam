@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3 uid="uid://c2juslj6p4804"]
+
+[ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_hw84b"]
+[ext_resource type="Script" uid="uid://lu7itewlgodp" path="res://scenes/Windows/TxtReader/tet_reader.gd" id="2_gb367"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hw84b"]
+bg_color = Color(0.78332704, 0.8417907, 0.9136694, 1)
+
+[node name="TxtReader" type="Window"]
+oversampling_override = 1.0
+position = Vector2i(0, 36)
+size = Vector2i(1080, 720)
+script = ExtResource("1_hw84b")
+metadata/_custom_type_script = "uid://faq4aabonqir"
+
+[node name="TetReader" type="PanelContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hw84b")
+script = ExtResource("2_gb367")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="TetReader"]
+layout_mode = 2
+
+[node name="vb" type="VBoxContainer" parent="TetReader/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="TetReader/ScrollContainer/vb"]
+modulate = Color(0, 0, 0, 1)
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+text = "哈岁的卢卡斯基地啊设计大佬卡萨丁杰拉德巨大石块立即打开拉萨就打开拉萨简单快乐大家撒赖扩大艰苦拉萨建档立卡设计大佬看的就是卡拉就打开拉萨的艰苦拉萨大家离开的就是卡拉就打开拉萨就打开拉萨简单快乐的就是卡拉就打开拉萨的艰苦拉萨四大皆空的就是卡拉就打开拉萨机的卡拉老师的就是1.txt"
+autowrap_mode = 3

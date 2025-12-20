@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://crdf1vikgoyu0"]
+
+[ext_resource type="Texture2D" uid="uid://b8nqyevsofyx4" path="res://assets/5e6f71f17c146d1514a07d2322ebf933.jpg" id="1_7qqav"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2coiv"]
+atlas = ExtResource("1_7qqav")
+region = Rect2(40, 168, 180, 180)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7qqav"]
+size = Vector2(27, 27)
+
+[node name="food" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.15, 0.15)
+texture = SubResource("AtlasTexture_2coiv")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_7qqav")

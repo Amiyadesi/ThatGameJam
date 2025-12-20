@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3 uid="uid://dkksajooa5qcf"]
+
+[ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_156hn"]
+[ext_resource type="Script" uid="uid://chj3hq0oj6kri" path="res://scenes/Windows/Snake/snake_game_manager.gd" id="2_3rqvp"]
+[ext_resource type="Script" uid="uid://8jh414no580d" path="res://scenes/Windows/Snake/line_manager.gd" id="2_j6j2q"]
+[ext_resource type="Script" uid="uid://bsf08opvep7l6" path="res://scenes/Windows/Snake/animate_line.gd" id="3_ckh80"]
+[ext_resource type="PackedScene" uid="uid://brl7w8pwsptoc" path="res://scenes/Windows/Snake/snakehead/snake.tscn" id="4_yu5ya"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_ouxij"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_5voc5"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_hcdsp"]
+normal = Vector2(-1, 0)
+
+[node name="SnakeWindow" type="Window"]
+oversampling_override = 1.0
+title = "贪吃蛇"
+initial_position = 2
+size = Vector2i(800, 800)
+script = ExtResource("1_156hn")
+priority = 10
+lock_resize = true
+metadata/_custom_type_script = "uid://faq4aabonqir"
+
+[node name="SnakeGameManager" type="Node2D" parent="."]
+script = ExtResource("2_3rqvp")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="SnakeGameManager"]
+position = Vector2(0, 798)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SnakeGameManager/StaticBody2D"]
+shape = SubResource("WorldBoundaryShape2D_ouxij")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="SnakeGameManager"]
+position = Vector2(0, 459)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SnakeGameManager/StaticBody2D2"]
+shape = SubResource("WorldBoundaryShape2D_5voc5")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="SnakeGameManager"]
+position = Vector2(800, 459)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SnakeGameManager/StaticBody2D3"]
+shape = SubResource("WorldBoundaryShape2D_hcdsp")
+
+[node name="LineManager" type="Node2D" parent="SnakeGameManager"]
+script = ExtResource("2_j6j2q")
+
+[node name="Line2D" type="Line2D" parent="SnakeGameManager/LineManager"]
+width = 1.0
+script = ExtResource("3_ckh80")
+
+[node name="snake" parent="SnakeGameManager" instance=ExtResource("4_yu5ya")]

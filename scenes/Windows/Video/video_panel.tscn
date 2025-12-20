@@ -1,0 +1,87 @@
+[gd_scene load_steps=4 format=3 uid="uid://bxkr8k6ad682x"]
+
+[ext_resource type="Script" uid="uid://181ye6gctoeo" path="res://scenes/Windows/popup_window.gd" id="1_8acv2"]
+[ext_resource type="Script" uid="uid://d0f4gl0twv338" path="res://scenes/Windows/Video/viedo_panel.gd" id="2_8acv2"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_04as2"]
+
+[node name="ViedoPanel" type="PopupPanel"]
+oversampling_override = 1.0
+size = Vector2i(397, 150)
+visible = true
+content_scale_mode = 1
+content_scale_aspect = 4
+script = ExtResource("1_8acv2")
+distance = 100
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_8acv2")
+
+[node name="VBox" type="VBoxContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -38.5
+offset_bottom = 38.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RowMaster" type="HBoxContainer" parent="Control/VBox"]
+layout_mode = 2
+
+[node name="LabelMaster" type="Label" parent="Control/VBox/RowMaster"]
+layout_mode = 2
+text = "Master"
+
+[node name="SliderMaster" type="HSlider" parent="Control/VBox/RowMaster"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.001
+value = 0.5
+
+[node name="RowMusic" type="HBoxContainer" parent="Control/VBox"]
+layout_mode = 2
+
+[node name="LabelMusic" type="Label" parent="Control/VBox/RowMusic"]
+layout_mode = 2
+text = "Music  "
+
+[node name="SliderMusic" type="HSlider" parent="Control/VBox/RowMusic"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.001
+value = 0.5
+
+[node name="RowSFX" type="HBoxContainer" parent="Control/VBox"]
+layout_mode = 2
+
+[node name="LabelSFX" type="Label" parent="Control/VBox/RowSFX"]
+layout_mode = 2
+text = "SFX      "
+
+[node name="SliderSFX" type="HSlider" parent="Control/VBox/RowSFX"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.001
+value = 0.5
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+position = Vector2(0, 147)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+shape = SubResource("WorldBoundaryShape2D_04as2")

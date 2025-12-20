@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://b5eoo0daf6cvp"]
 
 [ext_resource type="PackedScene" uid="uid://bnul1d4m70hrh" path="res://scenes/Screens/fake_task_icon.tscn" id="1_b68mb"]
-[ext_resource type="PackedScene" uid="uid://bxkr8k6ad682x" path="res://scenes/Windows/video_panel.tscn" id="2_eq4mp"]
+[ext_resource type="PackedScene" uid="uid://bxkr8k6ad682x" path="res://scenes/Windows/Video/video_panel.tscn" id="2_eq4mp"]
 
 [node name="FakeTaskColumn" type="Control"]
 layout_mode = 3
@@ -39,6 +39,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 alignment = 2
 
 [node name="FakeTaskIcon2" parent="HBoxContainer2" instance=ExtResource("1_b68mb")]

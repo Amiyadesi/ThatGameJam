@@ -1,0 +1,117 @@
+[gd_scene load_steps=5 format=3 uid="uid://b0iv0yr38vyp2"]
+
+[ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_4cji4"]
+[ext_resource type="Texture2D" uid="uid://dug1t4h5bhmm2" path="res://assets/Music.png" id="2_eb8ih"]
+[ext_resource type="Script" uid="uid://54fjr3dfha4c" path="res://scenes/Windows/AudioPlayer/audio_player.gd" id="3_ypnun"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p7ybi"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.75)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 500
+corner_radius_top_right = 500
+corner_radius_bottom_right = 500
+corner_radius_bottom_left = 500
+corner_detail = 5
+
+[node name="AudioPlayer" type="Window"]
+oversampling_override = 1.0
+title = "音频管理器"
+size = Vector2i(1080, 640)
+borderless = true
+script = ExtResource("1_4cji4")
+icon = ExtResource("2_eb8ih")
+metadata/_custom_type_script = "uid://faq4aabonqir"
+
+[node name="AudioPlayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_ypnun")
+metadata/_edit_use_anchors_ = true
+
+[node name="PanelContainer" type="PanelContainer" parent="AudioPlayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="AudioPlayer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -214.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 54
+
+[node name="MusicText" type="Label" parent="AudioPlayer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+text = "啦啦啦啦啦啦啦，我是卖报的小当家"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="AudioPlayer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="StartTime" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+text = "0：00：00"
+
+[node name="MusicSlider" type="HSlider" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+
+[node name="EndTime" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+text = "0：00：00"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="AudioPlayer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="NameLabel" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "123123123131232132132131"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="AudioPlayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Button" type="Button" parent="AudioPlayer/HBoxContainer3"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_p7ybi")
+theme_override_styles/focus = SubResource("StyleBoxFlat_p7ybi")
+text = "▶"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"BGM"

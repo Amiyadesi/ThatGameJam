@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://e3og3m0osppr"]
 
 [ext_resource type="Script" uid="uid://dxppts2jns1cw" path="res://scenes/Screens/fake_soft_ware.gd" id="1_sc3cy"]
-[ext_resource type="PackedScene" uid="uid://cj6ul71il5p35" path="res://scenes/Windows/file_explorer.tscn" id="2_sc3cy"]
+[ext_resource type="PackedScene" uid="uid://cj6ul71il5p35" path="res://scenes/Windows/FileExplorer/file_explorer.tscn" id="2_sc3cy"]
 [ext_resource type="Texture2D" uid="uid://kh026nuka6qr" path="res://icon.svg" id="3_x3s4d"]
 
 [node name="FakeSoftWare" type="Control"]
@@ -12,6 +12,7 @@ offset_bottom = 100.0
 theme_type_variation = &"FlatButton"
 script = ExtResource("1_sc3cy")
 opes_window = ExtResource("2_sc3cy")
+text = "文件管理器"
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1
@@ -22,18 +23,24 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.85105014, 0.85105014, 0.85105014, 0.2)
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
 texture = ExtResource("3_x3s4d")
 expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBoxContainer"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "文件管理器"
+horizontal_alignment = 1
+autowrap_mode = 3

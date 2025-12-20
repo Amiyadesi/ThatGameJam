@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3 uid="uid://bm3nrvxpds1je"]
+
+[ext_resource type="Script" uid="uid://c8qnruxiky8lx" path="res://scenes/Windows/Snake/snakebody/body.gd" id="1_k1o64"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2ambi"]
+size = Vector2(64, 64)
+
+[sub_resource type="Gradient" id="Gradient_jr76p"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0.0627451, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_43oxl"]
+gradient = SubResource("Gradient_jr76p")
+fill_from = Vector2(0, 0.0031152647)
+fill_to = Vector2(0, 0.009345794)
+
+[node name="Body" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1_k1o64")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_2ambi")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("GradientTexture2D_43oxl")
+
+[connection signal="area_entered" from="." to="." method="_on_body_entered"]
