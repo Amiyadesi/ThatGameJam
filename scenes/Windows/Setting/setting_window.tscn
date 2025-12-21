@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://d3s0dh1gbocha"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_hfdvo"]
-[ext_resource type="Texture2D" uid="uid://dcvrfqnjgpbh5" path="res://assets/Setting.png" id="2_wq727"]
+[ext_resource type="Texture2D" uid="uid://dcvrfqnjgpbh5" path="res://assets/icon/Setting.png" id="2_wq727"]
 [ext_resource type="Script" uid="uid://bq32o7cirtl8g" path="res://scenes/Windows/Setting/setting.gd" id="3_b0jo4"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_wq727"]
@@ -10,6 +10,7 @@
 oversampling_override = 1.0
 initial_position = 2
 size = Vector2i(1920, 1080)
+borderless = true
 script = ExtResource("1_hfdvo")
 icon = ExtResource("2_wq727")
 metadata/_custom_type_script = "uid://faq4aabonqir"

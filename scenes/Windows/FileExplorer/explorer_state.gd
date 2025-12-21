@@ -4,7 +4,7 @@ class_name ExplorerState
 signal files_changed
 signal bin_changed
 
-@export var initial_files: Array[String] = ["readme.txt", "notes.md", "todo.txt"]
+@export var initial_files: Array[String] = ["readme.txt", "owo.mp3", "todo.txt"]
 
 var files: Array[String] = []
 var bin: Array[String] = []

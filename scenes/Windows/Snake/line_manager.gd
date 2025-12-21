@@ -1,6 +1,6 @@
 extends Node2D
 
-const BLOCK_SIZE := 80.0
+const BLOCK_SIZE := 50
 
 @onready var teample: Line2D = $Line2D
 

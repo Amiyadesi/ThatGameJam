@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dxppts2jns1cw" path="res://scenes/Screens/fake_soft_ware.gd" id="1_sc3cy"]
 [ext_resource type="PackedScene" uid="uid://cj6ul71il5p35" path="res://scenes/Windows/FileExplorer/file_explorer.tscn" id="2_sc3cy"]
-[ext_resource type="Texture2D" uid="uid://kh026nuka6qr" path="res://icon.svg" id="3_x3s4d"]
+[ext_resource type="Texture2D" uid="uid://bht1k5lujhngh" path="res://assets/icon/Browser.png" id="3_sc3cy"]
 
 [node name="FakeSoftWare" type="Control"]
 layout_mode = 3
@@ -32,11 +32,12 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="TextureRect" type="TextureRect" parent="VBoxContainer"]
+custom_minimum_size = Vector2(73, 0)
 layout_mode = 2
+size_flags_horizontal = 4
 size_flags_vertical = 3
-texture = ExtResource("3_x3s4d")
+texture = ExtResource("3_sc3cy")
 expand_mode = 1
-stretch_mode = 5
 
 [node name="Label" type="Label" parent="VBoxContainer"]
 custom_minimum_size = Vector2(60, 0)

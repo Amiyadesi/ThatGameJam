@@ -1,12 +1,25 @@
-[gd_scene load_steps=9 format=3 uid="uid://cj6ul71il5p35"]
+[gd_scene load_steps=15 format=3 uid="uid://cj6ul71il5p35"]
 
 [ext_resource type="PackedScene" uid="uid://c71q1jijlnj3a" path="res://scenes/Windows/default_window.tscn" id="1_yq2cf"]
 [ext_resource type="Script" uid="uid://b0ycp0su4m2y7" path="res://scenes/Windows/FileExplorer/file_explorer.gd" id="2_6e6bq"]
-[ext_resource type="Texture2D" uid="uid://k0fppqrnggt2" path="res://assets/FileExplorer.png" id="3_5hhyl"]
-[ext_resource type="Texture2D" uid="uid://mp50exitnnld" path="res://assets/RecycleBin.png" id="4_nkyys"]
+[ext_resource type="Texture2D" uid="uid://dp3ii62d6lt6r" path="res://assets/icon/FileExplorer.png" id="3_5hhyl"]
+[ext_resource type="Texture2D" uid="uid://csweifted666x" path="res://assets/icon/RecycleBin.png" id="4_nkyys"]
+[ext_resource type="Texture2D" uid="uid://hil02yw76wh8" path="res://assets/icon/fdj_resized.png" id="5_6kkq6"]
+[ext_resource type="Script" uid="uid://cfhal8iypx8c1" path="res://scenes/Windows/FileExplorer/folder_manager.gd" id="5_iak81"]
 [ext_resource type="Script" uid="uid://bb8jmfkawtbrm" path="res://scenes/Windows/transient_window.gd" id="5_nkyys"]
-[ext_resource type="PackedScene" uid="uid://cetftgsyjefxx" path="res://scenes/Screens/fake_file.tscn" id="5_tb62g"]
-[ext_resource type="AudioStream" uid="uid://hef511rxvg13" path="res://assets/fdy ULB sans 最后亿口气_爱给网_aigei_com.mp3" id="6_awgmv"]
+[ext_resource type="PackedScene" uid="uid://cr6586vv2suxt" path="res://scenes/Windows/FileExplorer/folder_container.tscn" id="7_p7h0t"]
+[ext_resource type="Resource" uid="uid://c81v4btl8nhar" path="res://resources/file/folder.tres" id="8_levpl"]
+[ext_resource type="Script" uid="uid://cgc7cvxhy5f8j" path="res://scenes/Windows/FileExplorer/recycle_bin.gd" id="10_7v6er"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_awgmv"]
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6kkq6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_p7h0t"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_a76ke"]
 
@@ -36,127 +49,169 @@ grow_horizontal = 2
 grow_vertical = 2
 current_tab = 0
 
-[node name="文件" type="VBoxContainer" parent="Control/Tabs" index="1"]
+[node name="FolderManager" type="VBoxContainer" parent="Control/Tabs" index="1"]
 layout_mode = 2
+script = ExtResource("5_iak81")
 metadata/_tab_index = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/文件" index="0"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/FolderManager" index="0"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="Control/Tabs/文件/HBoxContainer" index="0"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-
-[node name="ScrollContainer" type="ScrollContainer" parent="Control/Tabs/文件" index="1"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="HFlowContainer" type="HFlowContainer" parent="Control/Tabs/文件/ScrollContainer" index="0"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/FolderManager/HBoxContainer" index="0"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/h_separation = 101
-theme_override_constants/v_separation = 120
 
-[node name="File" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="0" instance=ExtResource("5_tb62g")]
+[node name="Panel3" type="Panel" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer" index="0"]
+clip_contents = true
+custom_minimum_size = Vector2(400, 20)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_awgmv")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel3" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 29
+
+[node name="Control" type="Control" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel3/HBoxContainer" index="0"]
+custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 
-[node name="File2" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="1" instance=ExtResource("5_tb62g")]
+[node name="Prev" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel3/HBoxContainer" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
-file_name = "owo牛小.mp3"
-stream = ExtResource("6_awgmv")
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 36
+text = "←"
 
-[node name="File3" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="2" instance=ExtResource("5_tb62g")]
+[node name="Next" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel3/HBoxContainer" index="2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 36
+text = "→"
 
-[node name="File4" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="3" instance=ExtResource("5_tb62g")]
+[node name="Screen" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel3/HBoxContainer" index="3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 36
+text = "↑"
 
-[node name="File5" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="4" instance=ExtResource("5_tb62g")]
+[node name="Relode" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel3/HBoxContainer" index="4"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 36
+text = "🗘"
 
-[node name="File6" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="5" instance=ExtResource("5_tb62g")]
+[node name="Panel" type="Panel" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer" index="1"]
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_awgmv")
 
-[node name="File7" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="6" instance=ExtResource("5_tb62g")]
-layout_mode = 2
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
 
-[node name="File8" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="7" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File9" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="8" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File10" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="9" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File11" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="10" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File12" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="11" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File13" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="12" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File14" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="13" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File15" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="14" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File16" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="15" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File17" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="16" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File18" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="17" instance=ExtResource("5_tb62g")]
+[node name="Control" type="Control" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer" index="0"]
+custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 
-[node name="File19" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="18" instance=ExtResource("5_tb62g")]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer" index="1"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer/HBoxContainer" index="0"]
+layout_mode = 2
+text = "主文件夹  >"
+
+[node name="Button2" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer/HBoxContainer" index="1"]
+layout_mode = 2
+text = "1  >"
+
+[node name="Button3" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer/HBoxContainer" index="2"]
+layout_mode = 2
+text = "2  >"
+
+[node name="Panel2" type="Panel" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer" index="2"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.25
+theme_override_styles/panel = SubResource("StyleBoxFlat_awgmv")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel2" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Control" type="Control" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel2/HBoxContainer" index="0"]
+custom_minimum_size = Vector2(2, 0)
 layout_mode = 2
 
-[node name="File20" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="19" instance=ExtResource("5_tb62g")]
+[node name="SearchLine" type="LineEdit" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel2/HBoxContainer" index="1"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxEmpty_6kkq6")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_p7h0t")
+placeholder_text = "Serach"
+right_icon = ExtResource("5_6kkq6")
+select_all_on_focus = true
+caret_blink = true
 
-[node name="File21" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="20" instance=ExtResource("5_tb62g")]
+[node name="MainFolder" parent="Control/Tabs/FolderManager" index="1" instance=ExtResource("7_p7h0t")]
+unique_name_in_owner = true
 layout_mode = 2
+current_folder = ExtResource("8_levpl")
 
-[node name="File22" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="21" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="File23" parent="Control/Tabs/文件/ScrollContainer/HFlowContainer" index="22" instance=ExtResource("5_tb62g")]
-layout_mode = 2
-
-[node name="回收站" type="VBoxContainer" parent="Control/Tabs" index="2"]
+[node name="RecycleBin" type="VBoxContainer" parent="Control/Tabs" index="2"]
 visible = false
 layout_mode = 2
+script = ExtResource("10_7v6er")
 metadata/_tab_index = 1
 
-[node name="BinVBox" type="VBoxContainer" parent="Control/Tabs/回收站" index="0"]
+[node name="BinVBox" type="VBoxContainer" parent="Control/Tabs/RecycleBin" index="0"]
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="Info" type="Label" parent="Control/Tabs/回收站/BinVBox" index="0"]
+[node name="Info" type="Label" parent="Control/Tabs/RecycleBin/BinVBox" index="0"]
 layout_mode = 2
 text = "回收站：这里可以清空（玩家在此则退出游戏）"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/回收站/BinVBox" index="1"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/RecycleBin/BinVBox" index="1"]
 layout_mode = 2
 
-[node name="RecoverBtn" type="Button" parent="Control/Tabs/回收站/BinVBox/HBoxContainer" index="0"]
+[node name="RecoverBtn" type="Button" parent="Control/Tabs/RecycleBin/BinVBox/HBoxContainer" index="0"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "恢复回收站"
 
-[node name="EmptyBtn" type="Button" parent="Control/Tabs/回收站/BinVBox/HBoxContainer" index="1"]
+[node name="EmptyBtn" type="Button" parent="Control/Tabs/RecycleBin/BinVBox/HBoxContainer" index="1"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "清空回收站"
 
-[node name="HFlowContainer" type="HFlowContainer" parent="Control/Tabs/回收站" index="1"]
+[node name="HFlowContainer" type="HFlowContainer" parent="Control/Tabs/RecycleBin" index="1"]
 layout_mode = 2
 
 [node name="Confirm" type="ConfirmationDialog" parent="Control" index="1"]

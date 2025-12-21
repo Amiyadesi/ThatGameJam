@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3 uid="uid://cr6586vv2suxt"]
+
+[ext_resource type="Script" uid="uid://pvjybafnq7bq" path="res://scenes/Windows/FileExplorer/folder_container.gd" id="1_qfo3p"]
+[ext_resource type="PackedScene" uid="uid://3iuq1ssjsmu3" path="res://scenes/Windows/FileExplorer/fake_folder.tscn" id="2_je8yc"]
+[ext_resource type="PackedScene" uid="uid://cetftgsyjefxx" path="res://scenes/Windows/FileExplorer/fake_file.tscn" id="3_cau5j"]
+[ext_resource type="AudioStream" uid="uid://hef511rxvg13" path="res://assets/music/fdy ULB sans 最后亿口气_爱给网_aigei_com.mp3" id="4_itwp7"]
+
+[node name="MainFolder" type="ScrollContainer"]
+size_flags_vertical = 3
+script = ExtResource("1_qfo3p")
+
+[node name="HFlowContainer" type="HFlowContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 101
+theme_override_constants/v_separation = 120
+
+[node name="fake_folder" parent="HFlowContainer" instance=ExtResource("2_je8yc")]
+layout_mode = 2
+folder_name = "1"
+
+[node name="File" parent="HFlowContainer" instance=ExtResource("3_cau5j")]
+layout_mode = 2
+
+[node name="File2" parent="HFlowContainer" instance=ExtResource("3_cau5j")]
+layout_mode = 2
+file_name = "owo牛小.mp3"
+stream = ExtResource("4_itwp7")

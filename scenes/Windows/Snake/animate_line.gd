@@ -1,7 +1,7 @@
 extends Line2D
 
-const SCREEN_X := 800
-const SCREEN_Y := 800
+const SCREEN_X := 840
+const SCREEN_Y := 840
 
 var fake_value:Vector2:
 	set(v):

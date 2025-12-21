@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://crfmn6sp14ivx"]
 
 [ext_resource type="Script" uid="uid://b3b4q0qbtnxsa" path="res://scenes/Windows/fake_title.gd" id="1_gyc2d"]
-[ext_resource type="Texture2D" uid="uid://k0fppqrnggt2" path="res://assets/FileExplorer.png" id="2_igt7u"]
+[ext_resource type="Texture2D" uid="uid://dp3ii62d6lt6r" path="res://assets/icon/FileExplorer.png" id="2_igt7u"]
 
 [node name="FakeTitle" type="Control"]
 z_index = 4096

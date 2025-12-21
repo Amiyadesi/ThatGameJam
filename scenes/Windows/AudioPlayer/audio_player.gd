@@ -6,13 +6,14 @@ const PLAYING := "‖"
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
 @onready var button: Button = $HBoxContainer3/Button
 @onready var name_label: Label = $VBoxContainer/HBoxContainer/NameLabel
-@onready var start_time: Label = $VBoxContainer/HBoxContainer2/StartTime
-@onready var end_time: Label = $VBoxContainer/HBoxContainer2/EndTime
-@onready var music_slider: HSlider = $VBoxContainer/HBoxContainer2/MusicSlider
+@onready var start_time: Label = %StartTime
+@onready var music_slider: HSlider = %MusicSlider
+@onready var end_time: Label = %EndTime
 @onready var music_text: Label = $VBoxContainer/MusicText
 
 var current_stream:AudioStream
 var is_dragging: bool = false
+var paused_time: float = 0.0
 
 func _ready() -> void:
 	button.pressed.connect(_on_button_pressed)
@@ -48,10 +49,13 @@ func _process(delta: float) -> void:
 
 func _on_button_pressed() -> void:
 	if audio_stream_player.playing:
+		paused_time = audio_stream_player.get_playback_position()
 		audio_stream_player.stop()
 		button.text = PAUSE
 	else:
 		audio_stream_player.play()
+		if paused_time > 0.0:
+			audio_stream_player.seek(paused_time)
 		button.text = PLAYING
 
 func _on_slider_changed(value: float) -> void:
@@ -77,3 +81,7 @@ func format_time(seconds: float) -> String:
 	var secs = int(seconds) % 60
 	var ms = int((seconds - int(seconds)) * 100)
 	return "%d:%02d.%02d" % [mins, secs, ms]
+
+
+func _on_music_slider_mouse_entered() -> void:
+	print("666")

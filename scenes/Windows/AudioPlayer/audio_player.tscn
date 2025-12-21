@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://b0iv0yr38vyp2"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_4cji4"]
-[ext_resource type="Texture2D" uid="uid://dug1t4h5bhmm2" path="res://assets/Music.png" id="2_eb8ih"]
+[ext_resource type="Texture2D" uid="uid://dug1t4h5bhmm2" path="res://assets/icon/Music.png" id="2_eb8ih"]
 [ext_resource type="Script" uid="uid://54fjr3dfha4c" path="res://scenes/Windows/AudioPlayer/audio_player.gd" id="3_ypnun"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p7ybi"]
@@ -47,6 +47,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="AudioPlayer"]
 layout_mode = 1
@@ -57,6 +58,7 @@ anchor_bottom = 1.0
 offset_top = -214.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_constants/separation = 54
 
 [node name="MusicText" type="Label" parent="AudioPlayer/VBoxContainer"]
@@ -68,24 +70,29 @@ autowrap_mode = 3
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="AudioPlayer/VBoxContainer"]
 layout_mode = 2
+mouse_filter = 0
 theme_override_constants/separation = 30
 
 [node name="StartTime" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "0：00：00"
 
 [node name="MusicSlider" type="HSlider" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 
 [node name="EndTime" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "0：00：00"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="AudioPlayer/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 8
+mouse_filter = 2
 
 [node name="NameLabel" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer"]
 custom_minimum_size = Vector2(0, 60)
@@ -102,6 +109,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Button" type="Button" parent="AudioPlayer/HBoxContainer3"]
 custom_minimum_size = Vector2(60, 60)
@@ -115,3 +123,5 @@ text = "▶"
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 bus = &"BGM"
+
+[connection signal="mouse_entered" from="AudioPlayer/VBoxContainer/HBoxContainer2/MusicSlider" to="AudioPlayer" method="_on_music_slider_mouse_entered"]

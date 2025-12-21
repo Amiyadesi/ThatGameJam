@@ -5,15 +5,13 @@ extends Control
 @export var start_in_recycle_bin: bool = false
 
 @onready var _tabs: TabContainer = $Tabs
-@onready var _empty_btn: Button = %EmptyBtn
 @onready var _confirm: ConfirmationDialog = $Confirm
 
 
 func _ready() -> void:
 	if is_instance_valid(_tabs):
 		_tabs.tab_changed.connect(_on_tab_changed)
-	if is_instance_valid(_empty_btn):
-		_empty_btn.pressed.connect(func(): _confirm.popup_centered())
+
 	if is_instance_valid(_confirm):
 		_confirm.confirmed.connect(_on_confirm_empty)
 	# 初始状态

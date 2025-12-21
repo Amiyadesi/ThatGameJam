@@ -6,15 +6,15 @@
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_rwbgx"]
 gradient = SubResource("Gradient_4a4b3")
-width = 80
-height = 80
+width = 50
+height = 50
 fill_to = Vector2(0.0062305294, 0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tjtoc"]
-size = Vector2(80, 80)
+size = Vector2(50, 50)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jtmdx"]
-size = Vector2(80, 80)
+size = Vector2(50, 50)
 
 [node name="snake" type="Area2D"]
 collision_layer = 8
@@ -29,7 +29,7 @@ texture = SubResource("GradientTexture2D_rwbgx")
 centered = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(40, 40)
+position = Vector2(25, 25)
 shape = SubResource("RectangleShape2D_tjtoc")
 
 [node name="Timer" type="Timer" parent="."]
@@ -37,7 +37,7 @@ wait_time = 0.6
 autostart = true
 
 [node name="EatArea" type="Area2D" parent="."]
-position = Vector2(40, 40)
+position = Vector2(25, 25)
 collision_layer = 0
 collision_mask = 4
 monitorable = false

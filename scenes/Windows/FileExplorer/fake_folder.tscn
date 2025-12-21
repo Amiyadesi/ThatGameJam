@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3 uid="uid://3iuq1ssjsmu3"]
+
+[ext_resource type="Script" uid="uid://js8mfi1g7r1s" path="res://scenes/Windows/FileExplorer/fake_folder.gd" id="1_1t0ky"]
+[ext_resource type="Texture2D" uid="uid://dp3ii62d6lt6r" path="res://assets/icon/FileExplorer.png" id="1_155xd"]
+[ext_resource type="PackedScene" uid="uid://cetftgsyjefxx" path="res://scenes/Windows/FileExplorer/fake_file.tscn" id="2_oxlm6"]
+
+[node name="fake_folder" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_1t0ky")
+file = ExtResource("2_oxlm6")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="FileIcon" type="TextureRect" parent="VBoxContainer"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+texture = ExtResource("1_155xd")
+expand_mode = 1
+
+[node name="FileName" type="Label" parent="VBoxContainer"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

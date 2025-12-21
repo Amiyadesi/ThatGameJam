@@ -4,18 +4,17 @@
 [ext_resource type="Texture2D" uid="uid://bsyy8lkpwql5k" path="res://assets/fake_screen.png" id="1_tdgyf"]
 [ext_resource type="PackedScene" uid="uid://csfye7dt2ri6c" path="res://scenes/Characters/player.tscn" id="2_xeryt"]
 [ext_resource type="Script" uid="uid://b0flrotv656gq" path="res://scenes/Screens/world_down.gd" id="3_4g51m"]
-[ext_resource type="PackedScene" uid="uid://c71q1jijlnj3a" path="res://scenes/Windows/default_window.tscn" id="5_6wd6p"]
-[ext_resource type="PackedScene" uid="uid://cmm2f3b4fns7m" path="res://scenes/Windows/transition_windows_manager.tscn" id="5_7dk17"]
+[ext_resource type="PackedScene" uid="uid://cmm2f3b4fns7m" path="res://scenes/Windows/transition_windows_parents.tscn" id="5_7dk17"]
 [ext_resource type="PackedScene" uid="uid://e3og3m0osppr" path="res://scenes/Screens/fake_soft_ware.tscn" id="6_1w1h8"]
 [ext_resource type="PackedScene" uid="uid://dkksajooa5qcf" path="res://scenes/Windows/Snake/snake_window.tscn" id="8_4g51m"]
-[ext_resource type="Texture2D" uid="uid://k0fppqrnggt2" path="res://assets/FileExplorer.png" id="8_7dk17"]
+[ext_resource type="Texture2D" uid="uid://dp3ii62d6lt6r" path="res://assets/icon/FileExplorer.png" id="8_7dk17"]
 [ext_resource type="PackedScene" uid="uid://b5eoo0daf6cvp" path="res://scenes/Screens/fake_task_column.tscn" id="8_57o32"]
-[ext_resource type="Texture2D" uid="uid://mp50exitnnld" path="res://assets/RecycleBin.png" id="9_rq2ib"]
-[ext_resource type="Texture2D" uid="uid://d3lr2uas6ax8v" path="res://addons/dialogue_manager/assets/icon.svg" id="10_rq2ib"]
+[ext_resource type="Texture2D" uid="uid://csweifted666x" path="res://assets/icon/RecycleBin.png" id="9_8wfkx"]
+[ext_resource type="Texture2D" uid="uid://bht1k5lujhngh" path="res://assets/icon/Browser.png" id="10_4ni6a"]
+[ext_resource type="PackedScene" uid="uid://d1qyegdqd6ed7" path="res://scenes/Windows/Browser/browser.tscn" id="10_ugdcf"]
+[ext_resource type="Texture2D" uid="uid://dc0ep4l2oy1wk" path="res://assets/icon/snake.png" id="12_ugdcf"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_f40aw"]
-
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_1w1h8"]
 
 [node name="FakeScreen" type="Control"]
 layout_mode = 3
@@ -56,56 +55,51 @@ proxy_overlap_min_ratio = 0.02
 debug_enabled = false
 safe_rect_ratio = 0.1
 
-[node name="Window" parent="TransitionWindowsManager" instance=ExtResource("5_6wd6p")]
-priority = 9
-resize_handle_thickness = 5.0
-
-[node name="StaticBody2D" type="StaticBody2D" parent="TransitionWindowsManager/Window"]
-position = Vector2(0, 220)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TransitionWindowsManager/Window/StaticBody2D"]
-shape = SubResource("WorldBoundaryShape2D_1w1h8")
-
-[node name="Window2" parent="TransitionWindowsManager" instance=ExtResource("5_6wd6p")]
-position = Vector2i(1291, 129)
-resize_handle_thickness = 5.0
-
-[node name="StaticBody2D" type="StaticBody2D" parent="TransitionWindowsManager/Window2"]
-position = Vector2(0, 220)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TransitionWindowsManager/Window2/StaticBody2D"]
-shape = SubResource("WorldBoundaryShape2D_1w1h8")
-
-[node name="VFlowContainer" type="VFlowContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 2
 
-[node name="FakeSoftWare" parent="." instance=ExtResource("6_1w1h8")]
-layout_mode = 0
+[node name="SoftWareContainer" type="VFlowContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FakeSoftWare" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
 icon = ExtResource("8_7dk17")
 
-[node name="FakeSoftWare3" parent="." instance=ExtResource("6_1w1h8")]
-layout_mode = 0
-offset_top = 208.0
-offset_bottom = 308.0
-icon = ExtResource("9_rq2ib")
+[node name="FakeSoftWare3" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+icon = ExtResource("9_8wfkx")
 text = "回收站"
 start_in_recycle_bin = true
 
-[node name="FakeSoftWare2" parent="." instance=ExtResource("6_1w1h8")]
-layout_mode = 0
-offset_top = 105.0
-offset_bottom = 205.0
+[node name="FakeSoftWare4" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+opes_window = ExtResource("10_ugdcf")
+icon = ExtResource("10_4ni6a")
+text = "浏览器"
+start_in_recycle_bin = true
+
+[node name="FakeSoftWare2" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
 opes_window = ExtResource("8_4g51m")
-icon = ExtResource("10_rq2ib")
+icon = ExtResource("12_ugdcf")
 text = "贪吃蛇"
 
-[node name="Foreground" type="Node2D" parent="."]
+[node name="FakeTaskColumn" parent="VBoxContainer" instance=ExtResource("8_57o32")]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_vertical = 8
 
-[node name="FakeTaskColumn" parent="." instance=ExtResource("8_57o32")]
-layout_mode = 1
+[node name="Foreground" type="Node2D" parent="."]
 
 [node name="Label" type="Label" parent="."]
 layout_mode = 0

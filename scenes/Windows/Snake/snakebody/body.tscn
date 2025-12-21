@@ -3,24 +3,27 @@
 [ext_resource type="Script" uid="uid://c8qnruxiky8lx" path="res://scenes/Windows/Snake/snakebody/body.gd" id="1_k1o64"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2ambi"]
-size = Vector2(64, 64)
+size = Vector2(30, 30)
 
 [sub_resource type="Gradient" id="Gradient_jr76p"]
-colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0.0627451, 1)
+colors = PackedColorArray(5.5350364e-07, 0.5902627, 9.62615e-07, 1, 2.8758125e-06, 0.47935253, 0.013084152, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_43oxl"]
 gradient = SubResource("Gradient_jr76p")
+width = 30
+height = 30
 fill_from = Vector2(0, 0.0031152647)
-fill_to = Vector2(0, 0.009345794)
 
 [node name="Body" type="Area2D"]
 collision_layer = 0
 script = ExtResource("1_k1o64")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(25, 25)
 shape = SubResource("RectangleShape2D_2ambi")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(25, 25)
 texture = SubResource("GradientTexture2D_43oxl")
 
 [connection signal="area_entered" from="." to="." method="_on_body_entered"]

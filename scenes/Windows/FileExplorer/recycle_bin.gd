@@ -4,6 +4,7 @@ var _state: ExplorerState
 @onready var _list: ItemList = $VBox/BinList
 @onready var _restore_btn: Button = $VBox/RestoreBtn
 @onready var _empty_btn: Button = $VBox/EmptyBtn
+@onready var _recover_btn: Button = $BinVBox/HBoxContainer/RecoverBtn
 @onready var _confirm: ConfirmationDialog = $Confirm
 
 func _ready() -> void:
@@ -48,4 +49,4 @@ func _on_confirm_empty() -> void:
 	# 通知管理器判定是否需要退出游戏（若玩家在回收站内）
 	var mgr = get_tree().get_first_node_in_group("window_manager")
 	if mgr != null and mgr.has_method("clear_recyclebin"):
-		mgr.clear_recyclebin(get_parent())
+		mgr.clear_recyclebin(get_window())

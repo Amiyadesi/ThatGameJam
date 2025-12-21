@@ -2,19 +2,19 @@ extends Node2D
 
 @export var food_scene: PackedScene
 
-const BODY_SEGMENT_SIZE = 80
+const BODY_SEGMENT_SIZE = 50
 
-@onready var snake = $SnakeHead
+@onready var snake: Area2D = $"../Game/snake"
 @onready var window: Window = get_parent()
-@onready var line_manager = $LineManager
+@onready var line_manager: Node2D = $"../Game/LineManager"
+@onready var game: Node2D = $"../Game"
 
 var food: Node2D
 var player_size = Vector2(64, 64)  # 假设玩家大小
 var player_inside = false
 
 func _ready() -> void:
-	spawn_food()
-	process_mode = PROCESS_MODE_DISABLED
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _process(delta: float) -> void:
 	var has_player = window.has_node("Player")
@@ -27,9 +27,9 @@ func _process(delta: float) -> void:
 		line_manager.on_player_out_window()
 	
 	if has_player:
-		process_mode = PROCESS_MODE_INHERIT
+		game.process_mode = PROCESS_MODE_INHERIT
 	else:
-		process_mode = PROCESS_MODE_DISABLED
+		game.process_mode = PROCESS_MODE_DISABLED
 		return
 	
 	var player = window.get_node("Player")
@@ -67,8 +67,7 @@ func spawn_food():
 	food = food_scene.instantiate()
 	add_child(food)
 	
-	var half_width = window.size.x / 2
-	var half_height = window.size.y / 2
+
 	
 	var attempts = 0
 	var max_attempts = 100
@@ -76,8 +75,8 @@ func spawn_food():
 	var food_pos: Vector2
 	
 	while not valid_pos and attempts < max_attempts:
-		var x_pos = round(randi_range(-half_width + BODY_SEGMENT_SIZE, half_width - BODY_SEGMENT_SIZE) / BODY_SEGMENT_SIZE) * BODY_SEGMENT_SIZE
-		var y_pos = round(randi_range(-half_height + BODY_SEGMENT_SIZE, half_height - BODY_SEGMENT_SIZE) / BODY_SEGMENT_SIZE) * BODY_SEGMENT_SIZE
+		var x_pos = round(randi_range(0, window.size.x - BODY_SEGMENT_SIZE) / BODY_SEGMENT_SIZE) * BODY_SEGMENT_SIZE
+		var y_pos = round(randi_range(0, window.size.y - BODY_SEGMENT_SIZE) / BODY_SEGMENT_SIZE) * BODY_SEGMENT_SIZE
 		food_pos = Vector2(x_pos, y_pos)
 		
 		valid_pos = true
@@ -107,7 +106,7 @@ func spawn_food():
 		food.position = food_pos
 	else:
 		# 如果找不到位置，放在角落
-		food.position = Vector2(-half_width + BODY_SEGMENT_SIZE, -half_height + BODY_SEGMENT_SIZE)
+		food.position = Vector2(window.size.x - BODY_SEGMENT_SIZE, window.size.y - BODY_SEGMENT_SIZE)
 
 func close_window():
 	window.close_requested.emit()

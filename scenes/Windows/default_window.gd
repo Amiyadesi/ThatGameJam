@@ -12,6 +12,7 @@ class_name DefaultWindow
 #
 # Called when the node enters the scene tree for the first time.
 const FAKE_TITLE_SCENE := preload("uid://crfmn6sp14ivx")
+const WINDOW_BOTTEM := preload("uid://dt78rieeton71")
 
 signal anchor_screen_pos_changed(pos: Vector2)
 
@@ -80,6 +81,8 @@ var _title_dragging_active: bool = false
 var _title_drag_start_mouse: Vector2 = Vector2.ZERO
 var _title_drag_start_pos: Vector2 = Vector2.ZERO
 var _initially_visible: bool = true
+# 自动生成和管理窗口底部条
+var _window_bottem: StaticBody2D = null
 
 func _get_screen_size() -> Vector2:
 	# 使用当前屏幕的物理尺寸，确保相对坐标针对电脑屏幕而非主窗口视口
@@ -139,6 +142,9 @@ func _ready() -> void:
 	
 	# 初始化时创建锚点节点
 	_create_anchor_node()
+
+	# 初始化窗口底部条
+	_create_window_bottem()
 
 func _create_anchor_node() -> void:
 	"""在主场景中创建锚点节点"""
@@ -509,6 +515,21 @@ func _on_window_size_changed() -> void:
 	_update_fake_title_state()
 	_update_resize_handles_layout()
 	_notify_manager_geometry_changed()
+	_update_window_bottem()
+
+
+func _create_window_bottem() -> void:
+	if _window_bottem != null and is_instance_valid(_window_bottem):
+		return
+	_window_bottem = WINDOW_BOTTEM.instantiate()
+	_window_bottem.name = "WindowBottem"
+	add_child(_window_bottem)
+	_update_window_bottem()
+
+func _update_window_bottem() -> void:
+	if _window_bottem == null or not is_instance_valid(_window_bottem):
+		return
+	_window_bottem.position = Vector2(0, size.y - 3)
 
 
 func _update_status_ui() -> void:
