@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://cj6ul71il5p35"]
+[gd_scene load_steps=13 format=3 uid="uid://cj6ul71il5p35"]
 
 [ext_resource type="PackedScene" uid="uid://c71q1jijlnj3a" path="res://scenes/Windows/default_window.tscn" id="1_yq2cf"]
 [ext_resource type="Script" uid="uid://b0ycp0su4m2y7" path="res://scenes/Windows/FileExplorer/file_explorer.gd" id="2_6e6bq"]
@@ -7,8 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://hil02yw76wh8" path="res://assets/icon/fdj_resized.png" id="5_6kkq6"]
 [ext_resource type="Script" uid="uid://cfhal8iypx8c1" path="res://scenes/Windows/FileExplorer/folder_manager.gd" id="5_iak81"]
 [ext_resource type="Script" uid="uid://bb8jmfkawtbrm" path="res://scenes/Windows/transient_window.gd" id="5_nkyys"]
-[ext_resource type="PackedScene" uid="uid://cr6586vv2suxt" path="res://scenes/Windows/FileExplorer/folder_container.tscn" id="7_p7h0t"]
-[ext_resource type="Resource" uid="uid://c81v4btl8nhar" path="res://resources/file/folder.tres" id="8_levpl"]
 [ext_resource type="Script" uid="uid://cgc7cvxhy5f8j" path="res://scenes/Windows/FileExplorer/recycle_bin.gd" id="10_7v6er"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_awgmv"]
@@ -132,21 +130,14 @@ theme_override_constants/separation = 20
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer" index="1"]
+[node name="FolderHierarchy" type="HBoxContainer" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer" index="1"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Button" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer/HBoxContainer" index="0"]
+[node name="Button" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer/FolderHierarchy" index="0"]
 layout_mode = 2
-text = "主文件夹  >"
-
-[node name="Button2" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer/HBoxContainer" index="1"]
-layout_mode = 2
-text = "1  >"
-
-[node name="Button3" type="Button" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer/Panel/HBoxContainer/HBoxContainer" index="2"]
-layout_mode = 2
-text = "2  >"
+text = "main"
 
 [node name="Panel2" type="Panel" parent="Control/Tabs/FolderManager/HBoxContainer/HBoxContainer" index="2"]
 custom_minimum_size = Vector2(0, 20)
@@ -178,11 +169,6 @@ right_icon = ExtResource("5_6kkq6")
 select_all_on_focus = true
 caret_blink = true
 
-[node name="MainFolder" parent="Control/Tabs/FolderManager" index="1" instance=ExtResource("7_p7h0t")]
-unique_name_in_owner = true
-layout_mode = 2
-current_folder = ExtResource("8_levpl")
-
 [node name="RecycleBin" type="VBoxContainer" parent="Control/Tabs" index="2"]
 visible = false
 layout_mode = 2
@@ -201,6 +187,7 @@ text = "回收站：这里可以清空（玩家在此则退出游戏）"
 layout_mode = 2
 
 [node name="RecoverBtn" type="Button" parent="Control/Tabs/RecycleBin/BinVBox/HBoxContainer" index="0"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "恢复回收站"
@@ -215,6 +202,7 @@ text = "清空回收站"
 layout_mode = 2
 
 [node name="Confirm" type="ConfirmationDialog" parent="Control" index="1"]
+unique_name_in_owner = true
 oversampling_override = 1.0
 title = "清空确认"
 initial_position = 2

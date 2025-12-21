@@ -111,7 +111,7 @@ func _ready() -> void:
 		_quick_check()
 
 	## 共享文件管理状态节点（若不存在则创建）
-	#_ensure_explorer_state()
+	_ensure_explorer_state()
 
 
 func _discover_windows() -> void:
@@ -227,18 +227,18 @@ func clear_recyclebin(win: Window) -> void:
 		get_tree().quit()
 		return
 
-#func _ensure_explorer_state() -> void:
-	## 查找已有共享状态节点
-	#var state := get_tree().get_first_node_in_group("explorer_state")
-	#if state != null:
-		#return
-	## 创建并附加
-	#var State = preload("res://scenes/Windows/explorer_state.gd")
-	#if State == null:
-		#return
-	#var inst = State.new()
-	#inst.name = "ExplorerState"
-	#add_child(inst)
+func _ensure_explorer_state() -> void:
+	# 查找已有共享状态节点
+	var state := get_tree().get_first_node_in_group("explorer_state")
+	if state != null:
+		return
+	# 创建并附加
+	var State = preload("uid://gjfs5o5ruksp")
+	if State == null:
+		return
+	var inst = State.new()
+	inst.name = "ExplorerState"
+	add_child(inst)
 
 
 

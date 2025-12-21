@@ -27,5 +27,5 @@ func load_from_resource(res: FolderResource) -> void:
 		return
 	folder_resource = res
 	folder_name = res.folder_name
-	files = res.flies
+	files = res.files
 	sub_folders = res.sub_folders
