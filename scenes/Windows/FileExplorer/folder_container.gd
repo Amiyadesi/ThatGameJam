@@ -100,8 +100,8 @@ func _on_context_action(action: String, target_path: String) -> void:
 	match action:
 		"open":
 			_handle_open_action(target_path)
-		#"rename":
-			#_handle_rename_action(target_path)
+		"rename":
+			_handle_rename_action(target_path)
 		"delete":
 			_handle_delete_action(target_path)
 		"properties":
@@ -118,63 +118,62 @@ func _handle_open_action(path: String) -> void:
 	if item is FolderResource:
 		emit_signal("spawn_container", item)
 	elif item is FileResource:
-		# 文件打开逻辑已在File组件中处理
-		pass
+		for i:File in h_flow_container.get_children():
+			if i.file_name == item.file_name:
+				i.open_file()
 
 # 新增：记录当前重命名的目标路径，避免误用当前路径
 var pending_rename_path: String = ""
 
-func _ensure_no_exclusive_child_window() -> void:
-	var win := get_window()
-	if win:
-		for child in win.get_children():
-			if child is AcceptDialog and child.visible:
-				child.hide()
 
-#func _handle_rename_action(path: String) -> void:
-	#if not explorer_state:
-		#return
-	#
-	## 记录待重命名的目标路径
-	#pending_rename_path = path
-	#
-	## 获取当前项目信息
-	#var item = explorer_state.get_item_at_path(path)
-	#if not item:
-		#return
-	#
-	## 获取当前项目名称
-	#var current_name = ""
-	#if item is FolderResource:
-		#current_name = item.folder_name
-	#elif item is FileResource:
-		#current_name = item.file_name
-	#
-#
-	#
-	## 设置验证函数
-	#var validate_func = func(new_name: String) -> String:
-		#if not explorer_state:
-			#return "验证失败"
-		#
-		## 检查名称唯一性
-		#var parent_path = explorer_state.get_parent_folder(path)
-		#if parent_path:
-			## 构建父路径字符串
-			#var parent_path_str = ""
-			#if parent_path == explorer_state.root_folder:
-				#parent_path_str = "root"
-			#elif folder_manager and folder_manager.has_method("_get_folder_path"):
-				#parent_path_str = folder_manager._get_folder_path(parent_path)
-			#
-			#if not explorer_state.is_name_unique(parent_path_str, new_name):
-				#return "名称已存在"
-		#
-		#return ""
+
+func _handle_rename_action(path: String) -> void:
+	if not explorer_state:
+		return
 	
-	# 弹窗前，关闭当前窗口的其它可见 AcceptDialog，避免“exclusive child”冲突
-	_ensure_no_exclusive_child_window()
+	# 记录待重命名的目标路径
+	pending_rename_path = path
 	
+	# 获取当前项目信息
+	var recource = explorer_state.get_item_at_path(path)
+	if not recource:
+		return
+	
+	# 获取当前项目名称
+	var current_name = ""
+	if recource is FolderResource:
+		current_name = recource.folder_name
+	elif recource is FileResource:
+		current_name = recource.file_name
+	
+	var item
+	for i:File in h_flow_container.get_children():
+			if i.file_name == recource.file_name:
+				item = i
+				break
+
+	item.rename()
+	# 设置验证函数
+	var validate_func = func(new_name: String) -> String:
+		if not explorer_state:
+			return "验证失败"
+		
+		# 检查名称唯一性
+		var parent_path = explorer_state.get_parent_folder(path)
+		if parent_path:
+			# 构建父路径字符串
+			var parent_path_str = ""
+			if parent_path == explorer_state.root_folder:
+				parent_path_str = "root"
+			elif folder_manager and folder_manager.has_method("_get_folder_path"):
+				parent_path_str = folder_manager._get_folder_path(parent_path)
+			
+			if not explorer_state.is_name_unique(parent_path_str, new_name):
+				return "名称已存在"
+		
+		return ""
+	
+	item.rename_line.text_submitted.connect(validate_func)
 
 
 func _handle_delete_action(path: String) -> void:

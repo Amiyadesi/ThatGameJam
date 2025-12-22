@@ -1,10 +1,9 @@
-[gd_scene load_steps=9 format=3 uid="uid://b2uyqmd3mh0nr"]
+[gd_scene load_steps=8 format=3 uid="uid://b2uyqmd3mh0nr"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_cn2qj"]
 [ext_resource type="Texture2D" uid="uid://bg1kfj0dksnrd" path="res://assets/icon/Antivirus.png" id="2_feqt4"]
-[ext_resource type="PackedScene" path="res://conpoments/parallax_background.tscn" id="3_0vwog"]
+[ext_resource type="PackedScene" uid="uid://gogquu14j015" path="res://conpoments/parallax_background.tscn" id="3_0vwog"]
 [ext_resource type="Script" uid="uid://b5lrdhle42bm6" path="res://scenes/Windows/Antivirus/antivirus_game.gd" id="3_n2jgq"]
-[ext_resource type="Texture2D" uid="uid://btr6kvvnc42ef" path="res://assets/bg/2002626657827033088.png" id="4_pk5ta"]
 [ext_resource type="Script" uid="uid://iu1m02g0qi1w" path="res://camera_2d.gd" id="6_sy3vw"]
 
 [sub_resource type="Gradient" id="Gradient_n2jgq"]
@@ -29,44 +28,10 @@ metadata/_custom_type_script = "uid://faq4aabonqir"
 [node name="AntivirusGame" type="Node2D" parent="."]
 script = ExtResource("3_n2jgq")
 
-[node name="ParallaxBackground" parent="AntivirusGame" instance=ExtResource("3_0vwog")]
-
-[node name="SkyLayer" parent="AntivirusGame/ParallaxBackground" index="0"]
-scroll_scale = Vector2(0.1, 1)
-
-[node name="Sprite2D" parent="AntivirusGame/ParallaxBackground/SkyLayer" index="0"]
-texture = ExtResource("4_pk5ta")
-centered = false
-
-[node name="SunLayer" parent="AntivirusGame/ParallaxBackground" index="1"]
-scroll_scale = Vector2(0.2, 1)
-
-[node name="Sprite2D" parent="AntivirusGame/ParallaxBackground/SunLayer" index="0"]
-centered = false
-
-[node name="CloudsLayer" parent="AntivirusGame/ParallaxBackground" index="2"]
-scroll_scale = Vector2(0.3, 1)
-
-[node name="Sprite2D" parent="AntivirusGame/ParallaxBackground/CloudsLayer" index="0"]
-centered = false
-
-[node name="TreesBackLayer" parent="AntivirusGame/ParallaxBackground" index="3"]
-scroll_scale = Vector2(0.6, 1)
-
-[node name="Sprite2D" parent="AntivirusGame/ParallaxBackground/TreesBackLayer" index="0"]
-centered = false
-
-[node name="TreesFrontLayer" parent="AntivirusGame/ParallaxBackground" index="4"]
-scroll_scale = Vector2(0.8, 1)
-
-[node name="Sprite2D" parent="AntivirusGame/ParallaxBackground/TreesFrontLayer" index="0"]
-centered = false
-
-[node name="Sprite2D" parent="AntivirusGame/ParallaxBackground/GroundLayer" index="0"]
-centered = false
+[node name="ParallaxBackground" type="Node2D" parent="AntivirusGame" instance=ExtResource("3_0vwog")]
 
 [node name="PointLight2D" type="PointLight2D" parent="AntivirusGame/ParallaxBackground"]
-position = Vector2(304, 544)
+position = Vector2(480, 280)
 energy = 3.97
 texture = SubResource("GradientTexture2D_sy3vw")
 texture_scale = 4.83
@@ -76,5 +41,3 @@ limit_left = 0
 limit_top = 0
 limit_right = 3000
 script = ExtResource("6_sy3vw")
-
-[editable path="AntivirusGame/ParallaxBackground"]

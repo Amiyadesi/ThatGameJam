@@ -37,16 +37,17 @@ func _process(delta: float) -> void:
 func on_rename_submit(new_text:String) -> void:
 	file_name = new_text
 	filename.text = new_text
+	rename_line.visible = false
 	
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton && event.button_index == MOUSE_BUTTON_LEFT && event.is_pressed():
 		if use_single_click:
-			_open_file()
+			open_file()
 		else:
 			var current_time = Time.get_ticks_msec()
 			if current_time - last_click_time < max_double_click_time:
-				_open_file()
+				open_file()
 				last_click_time = 0.0
 			else:
 				last_click_time = current_time
@@ -89,7 +90,7 @@ func _gui_input(event: InputEvent) -> void:
 			#return false
 	#
 	#return true
-func _open_file():
+func open_file():
 	var ext = file_name.get_extension().to_lower()
 	var window_scene: PackedScene
 	if ext == "txt":
