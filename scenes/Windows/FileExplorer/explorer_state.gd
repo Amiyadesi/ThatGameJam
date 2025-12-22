@@ -7,9 +7,6 @@ signal navigation_changed()
 signal recycle_bin_changed()
 signal screen_folder_synced()
 
-# 向后兼容的信号
-signal files_changed
-signal bin_changed
 
 # 文件系统根节点
 var root_folder: FolderResource
@@ -45,7 +42,6 @@ var screen_folder_mirror: Array = []
 # 向后兼容的数据
 @export var initial_files: Array[String] = ["readme.txt", "owo.mp3", "todo.txt"]
 var files: Array[String] = []
-var bin: Array[String] = []
 
 func _ready() -> void:
 	files = initial_files.duplicate()
@@ -217,7 +213,7 @@ func create_folder(parent_path: String, folder_name: String) -> bool:
 	
 	var full_path = parent_path + "/" + folder_name if parent_path != "root" else "root/" + folder_name
 	emit_signal("file_system_changed", "created", full_path)
-	emit_signal("files_changed")  # 向后兼容
+	
 	
 	return true
 
@@ -253,14 +249,13 @@ func delete_item(item_path: String) -> bool:
 	
 	# 向后兼容：添加到旧的bin数组
 	var item_name = item_path.rsplit("/", true, 1)[-1]
-	bin.append(item_name)
 	
 	parent.modified_time = int(Time.get_unix_time_from_system())
 	
 	emit_signal("file_system_changed", "deleted", item_path)
 	emit_signal("recycle_bin_changed")
-	emit_signal("files_changed")  # 向后兼容
-	emit_signal("bin_changed")  # 向后兼容
+	
+
 	
 	return true
 
@@ -299,7 +294,7 @@ func rename_item(old_path: String, new_name: String) -> bool:
 	
 	var new_path = old_path.rsplit("/", true, 1)[0] + "/" + new_name
 	emit_signal("file_system_changed", "renamed", new_path)
-	emit_signal("files_changed")  # 向后兼容
+	
 	
 	return true
 
@@ -337,7 +332,7 @@ func move_item(from_path: String, to_path: String) -> bool:
 	# 发出变化事件并返回
 	var new_full_path = (to_path + "/" + item_name) if to_path != "root" else ("root/" + item_name)
 	emit_signal("file_system_changed", "moved", new_full_path)
-	emit_signal("files_changed")  # 向后兼容
+	
 	return true
 
 # ============ 回收站操作 ============
@@ -372,14 +367,12 @@ func restore_from_bin(deleted_item: DeletedItem) -> bool:
 	
 	recycle_bin.erase(deleted_item)
 	
-	# 向后兼容
-	bin.erase(deleted_item.item_name)
 	files.append(deleted_item.item_name)
 	
 	emit_signal("file_system_changed", "restored", deleted_item.original_path)
 	emit_signal("recycle_bin_changed")
-	emit_signal("bin_changed")  # 向后兼容
-	emit_signal("files_changed")  # 向后兼容
+
+	
 	
 	return true
 
@@ -408,10 +401,9 @@ func _rebuild_parent_path(path: String) -> bool:
 func empty_recycle_bin() -> void:
 	"""清空回收站"""
 	recycle_bin.clear()
-	bin.clear()  # 向后兼容
 	
 	emit_signal("recycle_bin_changed")
-	emit_signal("bin_changed")  # 向后兼容
+
 
 # ============ 屏幕文件夹同步 ============
 
@@ -430,59 +422,3 @@ func sync_screen_folder() -> void:
 	# 这需要访问主屏幕的软件容器
 	
 	emit_signal("screen_folder_synced")
-
-# ============ 向后兼容方法 ============
-
-func add_file(file_name: String) -> void:
-	"""向后兼容：添加文件到Documents文件夹"""
-	file_name = file_name.strip_edges()
-	if file_name == "":
-		return
-	if file_name in files:
-		return
-	
-	var file_res = FileResource.new()
-	file_res.file_name = file_name
-	file_res.file_type = file_name.get_extension()
-	file_res.created_time = int(Time.get_unix_time_from_system())
-	file_res.modified_time = file_res.created_time
-	
-	var documents = get_item_at_path("root/Documents")
-	if documents is FolderResource:
-		documents.files.append(file_res)
-	
-	files.append(file_name)
-	emit_signal("files_changed")
-
-func delete_file(file_name: String) -> void:
-	"""向后兼容：删除文件"""
-	if file_name in files:
-		# 尝试在Documents文件夹中找到并删除
-		var path = "root/Documents/" + file_name
-		if path_exists(path):
-			delete_item(path)
-		else:
-			# 如果找不到，只更新旧数据
-			files.erase(file_name)
-			bin.append(file_name)
-			emit_signal("files_changed")
-			emit_signal("bin_changed")
-
-func restore_file(file_name: String) -> void:
-	"""向后兼容：恢复文件"""
-	if file_name in bin:
-		# 尝试找到对应的DeletedItem
-		for item in recycle_bin:
-			if item.item_name == file_name:
-				restore_from_bin(item)
-				return
-		
-		# 如果找不到，只更新旧数据
-		bin.erase(file_name)
-		files.append(file_name)
-		emit_signal("bin_changed")
-		emit_signal("files_changed")
-
-func empty_bin() -> void:
-	"""向后兼容：清空回收站"""
-	empty_recycle_bin()

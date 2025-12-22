@@ -6,9 +6,7 @@ var is_following: bool = true  # 控制是否跟随玩家
 var last_position: Vector2  # 记录玩家离开主窗口时的位置
 var follow_resume_time: float = 0.0  # 延迟恢复跟随的计时器（秒）
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	player = get_tree().get_first_node_in_group("player")
+
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

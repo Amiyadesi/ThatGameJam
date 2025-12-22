@@ -55,6 +55,7 @@ func _ready() -> void:
 	main_folder = FileContainerScene.instantiate()
 	# 原先这里用 preload 的资源作为 root，改为使用 explorer_state.root_folder 保证一致
 	main_folder.current_folder = preload("res://resources/file/folder.tres")
+	main_folder.gui_input.connect(_on_container_gui_input.bind(main_folder))
 	containers.clear()
 	containers.append(main_folder)
 	main_folder.visible = true
@@ -101,6 +102,8 @@ func _ready() -> void:
 	if explorer_state:
 		explorer_state.file_system_changed.connect(_on_file_system_changed)
 		explorer_state.navigation_changed.connect(_on_navigation_changed)
+	
+	_update_breadcrumb()
 
 func _on_spawn_container(folder_res: FolderResource) -> void:
 	# 查找是否已存在该容器
@@ -130,11 +133,12 @@ func _on_spawn_container(folder_res: FolderResource) -> void:
 	container.explorer_state = explorer_state
 	container.context_menu = context_menu
 	context_menu.action_selected.connect(container._on_context_action)
-	if container.has_method("load_and_add_folder"):
-		container.load_and_add_folder()
+	
 	container.visible = true
 	add_child(container)
 	containers.append(container)
+	if container.has_method("load_and_add_folder"):
+		container.load_and_add_folder()
 	# 隐藏其他容器，仅显示目标容器
 	for c in containers:
 		if c != container:

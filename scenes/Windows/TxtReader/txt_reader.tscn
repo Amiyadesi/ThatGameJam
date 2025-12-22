@@ -10,6 +10,7 @@ bg_color = Color(0.78332704, 0.8417907, 0.9136694, 1)
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 size = Vector2i(1080, 720)
+borderless = true
 script = ExtResource("1_hw84b")
 metadata/_custom_type_script = "uid://faq4aabonqir"
 

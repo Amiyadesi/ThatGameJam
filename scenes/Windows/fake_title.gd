@@ -23,14 +23,17 @@ func _ready() -> void:
 
 
 
-func set_title(text: String) -> void:
+func set_title(text: String, hor_allgnment:HorizontalAlignment = HorizontalAlignment.HORIZONTAL_ALIGNMENT_LEFT,color: Color = Color.WHITE) -> void:
 	if _title_label:
 		_title_label.text = text
+		_title_label.horizontal_alignment = hor_allgnment
+		_title_label.modulate = color
 	else:
-		# _ready 还未调用，延迟设置
 		await ready
 		if _title_label:
 			_title_label.text = text
+			_title_label.horizontal_alignment = hor_allgnment
+			_title_label.modulate = color
 
 func set_icon(tex: Texture2D) -> void:
 	_icon.texture = tex

@@ -1,27 +1,34 @@
 extends Control
 
-const PAUSE := "▶"
-const PLAYING := "‖"
+const PAUSE := preload("res://assets/icon/pause.png")
+const PLAYING := preload("res://assets/icon/playing.png")
 
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
-@onready var button: Button = $HBoxContainer3/Button
-@onready var name_label: Label = $VBoxContainer/HBoxContainer/NameLabel
+@onready var button: Button = %Playing
+@onready var name_label: Label = %NameLabel
 @onready var start_time: Label = %StartTime
 @onready var music_slider: HSlider = %MusicSlider
 @onready var end_time: Label = %EndTime
-@onready var music_text: Label = $VBoxContainer/MusicText
+@onready var music_text: Label = %music_text
+@onready var left: Button = %Left
+@onready var right: Button = %Right
+@onready var disc: Panel = %Disc
 
 var current_stream:AudioStream
 var is_dragging: bool = false
 var paused_time: float = 0.0
+var tween:Tween
 
 func _ready() -> void:
 	button.pressed.connect(_on_button_pressed)
+	left.pressed.connect(_on_left_pressed)
+	right.pressed.connect(_on_right_pressed)
 	music_slider.value_changed.connect(_on_slider_changed)
 	music_slider.drag_started.connect(_on_drag_started)
 	music_slider.drag_ended.connect(_on_drag_ended)
 	audio_stream_player.finished.connect(_on_finished)
 	await get_parent().ready
+	
 	position = Vector2.ZERO
 
 func set_content(file_name: String, file_icon: Texture2D, stream: AudioStream):
@@ -41,6 +48,14 @@ func set_content(file_name: String, file_icon: Texture2D, stream: AudioStream):
 		music_slider.value = 0
 		start_time.text = "0:00"
 
+func _on_left_pressed() -> void:
+	var pos = audio_stream_player.get_playback_position()
+	audio_stream_player.seek(clampf(pos - 10,0,audio_stream_player.stream.get_length()))
+
+func _on_right_pressed() -> void:
+	var pos = audio_stream_player.get_playback_position()
+	audio_stream_player.seek(clampf(pos + 10,0,audio_stream_player.stream.get_length()))
+
 func _process(delta: float) -> void:
 	if audio_stream_player.playing and not is_dragging:
 		var pos = audio_stream_player.get_playback_position()
@@ -49,17 +64,23 @@ func _process(delta: float) -> void:
 
 func _on_button_pressed() -> void:
 	if audio_stream_player.playing:
+		tween.kill()
 		paused_time = audio_stream_player.get_playback_position()
 		audio_stream_player.stop()
-		button.text = PAUSE
+		button.icon = PAUSE
 	else:
 		audio_stream_player.play()
 		if paused_time > 0.0:
 			audio_stream_player.seek(paused_time)
-		button.text = PLAYING
+		button.icon = PLAYING
+		disc.pivot_offset = disc.size/2
+		tween = create_tween()
+		tween.set_loops()
+		tween.tween_property(disc,"rotation_degrees",360,audio_stream_player.stream.get_length()*.02).from(0)    
 
 func _on_slider_changed(value: float) -> void:
 	if is_dragging:
+		tween.kill()
 		start_time.text = format_time(value)
 	else:
 		start_time.text = format_time(value)
@@ -70,9 +91,14 @@ func _on_drag_started() -> void:
 func _on_drag_ended(changed: bool) -> void:
 	is_dragging = false
 	audio_stream_player.seek(music_slider.value)
+	tween = create_tween()
+	tween.tween_property(disc,"rotation_degrees",360,audio_stream_player.stream.get_length()*.02)   
+	tween.set_loops()
+	tween.tween_property(disc,"rotation_degrees",360,audio_stream_player.stream.get_length()*.02).from(0)    
+
 
 func _on_finished() -> void:
-	button.text = PAUSE
+	button.icon = PAUSE
 	music_slider.value = 0
 	start_time.text = "0:00"
 

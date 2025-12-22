@@ -5,7 +5,6 @@ signal spawn_container(folder:FolderResource)
 
 const FileScene := preload("uid://cetftgsyjefxx")
 const FolderScene := preload("uid://3iuq1ssjsmu3")
-const RenameDialog = preload("res://scenes/Windows/FileExplorer/rename_dialog.gd")
 
 @export var current_folder:FolderResource
 
@@ -14,7 +13,6 @@ const RenameDialog = preload("res://scenes/Windows/FileExplorer/rename_dialog.gd
 var explorer_state: ExplorerState
 var context_menu: ContextMenu
 var folder_manager: VBoxContainer
-var rename_dialog: RenameDialog
 
 func _ready() -> void:
 	name = current_folder.folder_name
@@ -43,6 +41,7 @@ func load_and_add_folder() -> void:
 			folder.load_from_resource(sub_folder_res)
 		h_flow_container.add_child(folder)
 		# 监听双击事件，发送信号
+		folder.folder_open.connect(spawn_container.emit)
 		folder.connect("gui_input", Callable(self, "_on_folder_gui_input").bind(folder, sub_folder_res))
 		folder.folder_resource = sub_folder_res
 		
@@ -55,19 +54,8 @@ func load_and_add_folder() -> void:
 		file.connect("gui_input", Callable(self, "_on_file_gui_input").bind(file, file_res))
 
 func _on_folder_gui_input(event: InputEvent, folder: Folder, folder_res: FolderResource) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
-			var current_time = Time.get_ticks_msec()
-			if not folder.has_meta("last_click_time"):
-				folder.set_meta("last_click_time", 0.0)
-			var last_click_time = folder.get_meta("last_click_time")
-			if current_time - last_click_time < 300:
-				emit_signal("spawn_container", folder_res)
-				folder.set_meta("last_click_time", 0.0)
-			else:
-				folder.set_meta("last_click_time", current_time)
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
-			_show_item_context_menu(event.global_position, folder_res, "folder")
+	if event is InputEventMouseButton && event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
+		_show_item_context_menu(event.global_position, folder_res, "folder")
 
 func _on_file_gui_input(event: InputEvent, file: File, file_res: FileResource) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
@@ -112,8 +100,8 @@ func _on_context_action(action: String, target_path: String) -> void:
 	match action:
 		"open":
 			_handle_open_action(target_path)
-		"rename":
-			_handle_rename_action(target_path)
+		#"rename":
+			#_handle_rename_action(target_path)
 		"delete":
 			_handle_delete_action(target_path)
 		"properties":
@@ -143,57 +131,51 @@ func _ensure_no_exclusive_child_window() -> void:
 			if child is AcceptDialog and child.visible:
 				child.hide()
 
-func _handle_rename_action(path: String) -> void:
-	if not explorer_state:
-		return
-	
-	# 记录待重命名的目标路径
-	pending_rename_path = path
-	
-	# 获取当前项目信息
-	var item = explorer_state.get_item_at_path(path)
-	if not item:
-		return
-	
-	# 获取当前项目名称
-	var current_name = ""
-	if item is FolderResource:
-		current_name = item.folder_name
-	elif item is FileResource:
-		current_name = item.file_name
-	
-	# 创建重命名对话框
-	if not rename_dialog:
-		rename_dialog = RenameDialog.new()
-		add_child(rename_dialog)
-		rename_dialog.rename_confirmed.connect(_on_rename_confirmed)
-	
-	# 设置验证函数
-	var validate_func = func(new_name: String) -> String:
-		if not explorer_state:
-			return "验证失败"
-		
-		# 检查名称唯一性
-		var parent_path = explorer_state.get_parent_folder(path)
-		if parent_path:
-			# 构建父路径字符串
-			var parent_path_str = ""
-			if parent_path == explorer_state.root_folder:
-				parent_path_str = "root"
-			elif folder_manager and folder_manager.has_method("_get_folder_path"):
-				parent_path_str = folder_manager._get_folder_path(parent_path)
-			
-			if not explorer_state.is_name_unique(parent_path_str, new_name):
-				return "名称已存在"
-		
-		return ""
+#func _handle_rename_action(path: String) -> void:
+	#if not explorer_state:
+		#return
+	#
+	## 记录待重命名的目标路径
+	#pending_rename_path = path
+	#
+	## 获取当前项目信息
+	#var item = explorer_state.get_item_at_path(path)
+	#if not item:
+		#return
+	#
+	## 获取当前项目名称
+	#var current_name = ""
+	#if item is FolderResource:
+		#current_name = item.folder_name
+	#elif item is FileResource:
+		#current_name = item.file_name
+	#
+#
+	#
+	## 设置验证函数
+	#var validate_func = func(new_name: String) -> String:
+		#if not explorer_state:
+			#return "验证失败"
+		#
+		## 检查名称唯一性
+		#var parent_path = explorer_state.get_parent_folder(path)
+		#if parent_path:
+			## 构建父路径字符串
+			#var parent_path_str = ""
+			#if parent_path == explorer_state.root_folder:
+				#parent_path_str = "root"
+			#elif folder_manager and folder_manager.has_method("_get_folder_path"):
+				#parent_path_str = folder_manager._get_folder_path(parent_path)
+			#
+			#if not explorer_state.is_name_unique(parent_path_str, new_name):
+				#return "名称已存在"
+		#
+		#return ""
 	
 	# 弹窗前，关闭当前窗口的其它可见 AcceptDialog，避免“exclusive child”冲突
 	_ensure_no_exclusive_child_window()
 	
-	# 设置并显示对话框
-	rename_dialog.setup_rename(current_name, validate_func)
-	rename_dialog.popup_centered()
+
 
 func _handle_delete_action(path: String) -> void:
 	# 禁止删除根目录或空路径，避免报错

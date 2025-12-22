@@ -57,10 +57,6 @@ func _refresh_display() -> void:
 		empty_label.text = tr("FileExplorer_RecycleBinEmpty")
 		empty_label.add_theme_font_size_override("font_size", 16)
 		_item_container.add_child(empty_label)
-		if _restore_btn:
-			_restore_btn.disabled = true
-		if _empty_btn:
-			_empty_btn.disabled = true
 		return
 	
 	if _restore_btn:
@@ -153,7 +149,7 @@ func _restore_item(deleted_item: ExplorerState.DeletedItem) -> void:
 func _on_confirm_empty() -> void:
 	if _state == null:
 		return
-	_state.empty_bin()
+	_state.empty_recycle_bin()
 	selected_items.clear()
 	_refresh_display()
 	

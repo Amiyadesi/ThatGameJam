@@ -1,25 +1,53 @@
-[gd_scene load_steps=5 format=3 uid="uid://b0iv0yr38vyp2"]
+[gd_scene load_steps=15 format=3 uid="uid://b0iv0yr38vyp2"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_4cji4"]
 [ext_resource type="Texture2D" uid="uid://dug1t4h5bhmm2" path="res://assets/icon/Music.png" id="2_eb8ih"]
 [ext_resource type="Script" uid="uid://54fjr3dfha4c" path="res://scenes/Windows/AudioPlayer/audio_player.gd" id="3_ypnun"]
+[ext_resource type="Texture2D" uid="uid://clbvswno7pinh" path="res://assets/icon/disc.png" id="4_wh3go"]
+[ext_resource type="Texture2D" uid="uid://ca8bmrcfk4fgd" path="res://assets/icon/2222.png" id="5_pbg2k"]
+[ext_resource type="Texture2D" uid="uid://d35rgy5iqshyt" path="res://assets/icon/pause.png" id="6_n5b1m"]
+[ext_resource type="Texture2D" uid="uid://c74kmnbcot1ab" path="res://assets/icon/222.png" id="7_5aa4o"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p7ybi"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 0.75)
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 500
-corner_radius_top_right = 500
-corner_radius_bottom_right = 500
-corner_radius_bottom_left = 500
-corner_detail = 5
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0snlb"]
+bg_color = Color(0.8405293, 0.7045545, 0.6977343, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tctn6"]
+bg_color = Color(0.92535293, 0.9253528, 0.9253529, 1)
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_width_bottom = 10
+border_color = Color(0.0012604409, 7.0724265e-05, 0.00013828553, 1)
+corner_radius_top_left = 340
+corner_radius_top_right = 340
+corner_radius_bottom_right = 340
+corner_radius_bottom_left = 340
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ueals"]
+bg_color = Color(0.17017996, 0.17017996, 0.17017996, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tfwiw"]
+bg_color = Color(3.6065397, 3.6065397, 3.6065397, 1)
+corner_radius_top_left = 66
+corner_radius_top_right = 66
+corner_radius_bottom_right = 66
+corner_radius_bottom_left = 66
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qu2o1"]
+bg_color = Color(0.56242096, 0.56242096, 0.56242096, 1)
+corner_radius_top_left = 66
+corner_radius_top_right = 66
+corner_radius_bottom_right = 66
+corner_radius_bottom_left = 66
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_01nww"]
+bg_color = Color(3.3163161, 1.6664462, 0.00028056177, 1)
+corner_radius_top_left = 66
+corner_radius_top_right = 66
+corner_radius_bottom_right = 66
+corner_radius_bottom_left = 66
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_thab6"]
 
 [node name="AudioPlayer" type="Window"]
 oversampling_override = 1.0
@@ -40,61 +68,200 @@ grow_vertical = 2
 script = ExtResource("3_ypnun")
 metadata/_edit_use_anchors_ = true
 
-[node name="PanelContainer" type="PanelContainer" parent="AudioPlayer"]
+[node name="Panel" type="Panel" parent="AudioPlayer"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_0snlb")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="AudioPlayer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="AudioPlayer/Panel"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -214.0
 grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 54
+grow_vertical = 2
 
-[node name="MusicText" type="Label" parent="AudioPlayer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 20)
+[node name="HBoxContainer" type="HBoxContainer" parent="AudioPlayer/Panel/VBoxContainer"]
 layout_mode = 2
-text = "啦啦啦啦啦啦啦，我是卖报的小当家"
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 50
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Disc" type="Panel" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer/MarginContainer/AspectRatioContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tctn6")
+
+[node name="MarginContainer" type="MarginContainer" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer/MarginContainer/AspectRatioContainer/Disc"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 70
+theme_override_constants/margin_top = 70
+theme_override_constants/margin_right = 70
+theme_override_constants/margin_bottom = 70
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer/MarginContainer/AspectRatioContainer/Disc/MarginContainer"]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer/MarginContainer/AspectRatioContainer/Disc/MarginContainer/AspectRatioContainer"]
+layout_mode = 2
+texture = ExtResource("4_wh3go")
+expand_mode = 1
+
+[node name="Panel" type="Panel" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="music_text" type="Label" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 32
+text = "歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词歌词"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="AudioPlayer/VBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="AudioPlayer/Panel/VBoxContainer"]
 layout_mode = 2
 mouse_filter = 0
 theme_override_constants/separation = 30
 
-[node name="StartTime" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+[node name="StartTime" type="Label" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer2"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0：00：00"
 
-[node name="MusicSlider" type="HSlider" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+[node name="MusicSlider" type="HSlider" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer2"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 
-[node name="EndTime" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer2"]
+[node name="EndTime" type="Label" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer2"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0：00：00"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="AudioPlayer/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="AudioPlayer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
+size_flags_vertical = 8
+
+[node name="Panel2" type="Panel" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_ueals")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+theme_override_constants/separation = 66
+alignment = 1
+
+[node name="KuaiTui" type="Panel" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2/HBoxContainer"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_tfwiw")
+
+[node name="Left" type="Button" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2/HBoxContainer/KuaiTui"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_tfwiw")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qu2o1")
+theme_override_styles/hover = SubResource("StyleBoxFlat_01nww")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_thab6")
+icon = ExtResource("5_pbg2k")
+expand_icon = true
+
+[node name="BoFang" type="Panel" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2/HBoxContainer"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tfwiw")
+
+[node name="Playing" type="Button" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2/HBoxContainer/BoFang"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_tfwiw")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qu2o1")
+theme_override_styles/hover = SubResource("StyleBoxFlat_01nww")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_thab6")
+icon = ExtResource("6_n5b1m")
+icon_alignment = 1
+expand_icon = true
+
+[node name="KuaiJin" type="Panel" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2/HBoxContainer"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tfwiw")
+
+[node name="Right" type="Button" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2/HBoxContainer/KuaiJin"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_tfwiw")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qu2o1")
+theme_override_styles/hover = SubResource("StyleBoxFlat_01nww")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_thab6")
+icon = ExtResource("7_5aa4o")
+icon_alignment = 2
+expand_icon = true
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_vertical = 8
 mouse_filter = 2
 
-[node name="NameLabel" type="Label" parent="AudioPlayer/VBoxContainer/HBoxContainer"]
+[node name="NameLabel" type="Label" parent="AudioPlayer/Panel/VBoxContainer/VBoxContainer/Panel2/HBoxContainer2"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -102,26 +269,6 @@ text = "123123123131232132132131"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="AudioPlayer"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Button" type="Button" parent="AudioPlayer/HBoxContainer3"]
-custom_minimum_size = Vector2(60, 60)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_p7ybi")
-theme_override_styles/focus = SubResource("StyleBoxFlat_p7ybi")
-text = "▶"
-
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 bus = &"BGM"
-
-[connection signal="mouse_entered" from="AudioPlayer/VBoxContainer/HBoxContainer2/MusicSlider" to="AudioPlayer" method="_on_music_slider_mouse_entered"]

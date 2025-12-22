@@ -10,6 +10,7 @@ metadata/_custom_type_script = "uid://djo374a5w1b18"
 
 [node name="MainFolderContainer" type="ScrollContainer"]
 size_flags_vertical = 3
+mouse_filter = 0
 script = ExtResource("1_qfo3p")
 current_folder = SubResource("Resource_yq2ya")
 

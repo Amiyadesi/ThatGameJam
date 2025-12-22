@@ -1,7 +1,33 @@
-[gd_scene load_steps=3 format=3 uid="uid://crfmn6sp14ivx"]
+[gd_scene load_steps=6 format=3 uid="uid://crfmn6sp14ivx"]
 
 [ext_resource type="Script" uid="uid://b3b4q0qbtnxsa" path="res://scenes/Windows/fake_title.gd" id="1_gyc2d"]
 [ext_resource type="Texture2D" uid="uid://dp3ii62d6lt6r" path="res://assets/icon/FileExplorer.png" id="2_igt7u"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_igt7u"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eae1w"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.7529412, 0, 0, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cksfn"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.26666668)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
 
 [node name="FakeTitle" type="Control"]
 z_index = 4096
@@ -44,4 +70,10 @@ text = "Window"
 [node name="Close" type="Button" parent="HBoxContainer"]
 custom_minimum_size = Vector2(32, 24)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.15727374, 0.1572741, 0.15727377, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxEmpty_igt7u")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_eae1w")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cksfn")
+theme_override_styles/focus = SubResource("StyleBoxFlat_eae1w")
 text = "✕"

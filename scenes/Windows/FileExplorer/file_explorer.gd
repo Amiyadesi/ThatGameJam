@@ -16,6 +16,8 @@ func _ready() -> void:
 		_confirm.confirmed.connect(_on_confirm_empty)
 	# 初始状态
 	set_recycle_bin_state(start_in_recycle_bin)
+	await get_parent().ready
+	position = Vector2.ZERO + Vector2(0,10)
 
 func set_recycle_bin_state(is_bin: bool) -> void:
 	if not is_instance_valid(_tabs):

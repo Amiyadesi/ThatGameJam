@@ -7,14 +7,15 @@
 [node name="FakeSoftWare" type="Control"]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 100.0
-offset_bottom = 100.0
+offset_right = 130.0
+offset_bottom = 130.0
 theme_type_variation = &"FlatButton"
 script = ExtResource("1_sc3cy")
 opes_window = ExtResource("2_sc3cy")
 text = "文件管理器"
 
 [node name="ColorRect" type="ColorRect" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,13 +36,16 @@ grow_vertical = 2
 custom_minimum_size = Vector2(73, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 3
+size_flags_vertical = 7
 texture = ExtResource("3_sc3cy")
 expand_mode = 1
+stretch_mode = 6
 
 [node name="Label" type="Label" parent="VBoxContainer"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 25
 text = "文件管理器"
 horizontal_alignment = 1
 autowrap_mode = 3

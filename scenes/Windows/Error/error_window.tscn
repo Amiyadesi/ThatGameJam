@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3 uid="uid://dwvl3wic4ojwc"]
+
+[ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_k6k3v"]
+[ext_resource type="Script" uid="uid://cvi2yvs215fy1" path="res://scenes/Windows/Error/error.gd" id="2_aldw7"]
+
+[node name="ErrorWindow" type="AcceptDialog"]
+oversampling_override = 1.0
+title = "Error"
+size = Vector2i(200, 100)
+visible = true
+wrap_controls = false
+script = ExtResource("1_k6k3v")
+title_color = Color(1, 0, 0, 1)
+hor_alignment = 1
+lock_resize = true
+
+[node name="Error" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_aldw7")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Error"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Reason" type="Label" parent="Error/VBoxContainer"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Reason:"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Error/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2

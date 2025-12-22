@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="FolderResource" load_steps=12 format=3 uid="uid://c81v4btl8nhar"]
+[gd_resource type="Resource" script_class="FolderResource" load_steps=16 format=3 uid="uid://c81v4btl8nhar"]
 
 [ext_resource type="Script" uid="uid://cg01hpoqebbsu" path="res://resources/file/file_resource.gd" id="1_01bv6"]
 [ext_resource type="Script" uid="uid://djo374a5w1b18" path="res://resources/file/folder_resource.gd" id="1_vnhb6"]
 [ext_resource type="AudioStream" uid="uid://8dqbx2liccig" path="res://assets/music/Untitled.mp3" id="2_jnikq"]
 [ext_resource type="AudioStream" uid="uid://hef511rxvg13" path="res://assets/music/fdy ULB sans 最后亿口气_爱给网_aigei_com.mp3" id="3_hef51"]
+[ext_resource type="AudioStream" uid="uid://b0plefeu4220a" path="res://assets/music/Untitled (1).mp3" id="5_aol88"]
 
 [sub_resource type="Resource" id="Resource_jnikq"]
 script = ExtResource("1_01bv6")
@@ -31,9 +32,16 @@ file_name = "music.mp3"
 stream = ExtResource("3_hef51")
 metadata/_custom_type_script = "uid://cg01hpoqebbsu"
 
+[sub_resource type="Resource" id="Resource_qxgkp"]
+script = ExtResource("1_01bv6")
+file_name = "32sd.txt"
+text = "saidklajdlwajddlkaskdjwli"
+metadata/_custom_type_script = "uid://cg01hpoqebbsu"
+
 [sub_resource type="Resource" id="Resource_vnhb6"]
 script = ExtResource("1_vnhb6")
 folder_name = "Documents"
+files = Array[ExtResource("1_01bv6")]([SubResource("Resource_qxgkp")])
 metadata/_custom_type_script = "uid://djo374a5w1b18"
 
 [sub_resource type="Resource" id="Resource_6ghi7"]
@@ -41,9 +49,22 @@ script = ExtResource("1_vnhb6")
 folder_name = "Pictures"
 metadata/_custom_type_script = "uid://djo374a5w1b18"
 
+[sub_resource type="Resource" id="Resource_07xnn"]
+script = ExtResource("1_01bv6")
+file_name = "020.mp3"
+stream = ExtResource("5_aol88")
+metadata/_custom_type_script = "uid://cg01hpoqebbsu"
+
+[sub_resource type="Resource" id="Resource_3rne4"]
+script = ExtResource("1_vnhb6")
+folder_name = "666444"
+metadata/_custom_type_script = "uid://djo374a5w1b18"
+
 [sub_resource type="Resource" id="Resource_8jkl9"]
 script = ExtResource("1_vnhb6")
 folder_name = "Music"
+files = Array[ExtResource("1_01bv6")]([SubResource("Resource_07xnn")])
+sub_folders = Array[ExtResource("1_vnhb6")]([SubResource("Resource_3rne4")])
 metadata/_custom_type_script = "uid://djo374a5w1b18"
 
 [resource]

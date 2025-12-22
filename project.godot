@@ -53,6 +53,10 @@ enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg", "res://add
 
 portal_travelers="可穿越窗口的节点"
 
+[gui]
+
+theme/custom_font="uid://b2rprl8jjpovj"
+
 [gui_transitions]
 
 config/default/auto_start=true

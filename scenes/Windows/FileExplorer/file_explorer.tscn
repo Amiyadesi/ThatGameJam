@@ -206,11 +206,11 @@ unique_name_in_owner = true
 oversampling_override = 1.0
 title = "清空确认"
 initial_position = 2
+wrap_controls = false
 dialog_text = "确定要清空回收站吗？"
 script = ExtResource("5_nkyys")
 close_behavior = "hide"
 priority = 10
-use_native_window = true
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." index="1"]
 position = Vector2(0, 1080)

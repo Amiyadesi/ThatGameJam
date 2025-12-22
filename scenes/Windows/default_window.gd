@@ -37,14 +37,19 @@ signal request_force_exit(win: Window)
 
 @export_group("DEBUG")
 @export var debug: bool
-@export_group("外观与行为")
+@export_group("外观")
 @export var icon: Texture2D
 @export var priority: int = 0
+@export var title_color: Color
+@export var hor_alignment:HorizontalAlignment
+@export_group("行为")
 @export var lock_resize: bool = false   # 玩家生成的窗口将置为 true 禁止拉伸
+@export var use_native_window: bool = false  # 是否启用原生窗口（不生成假标题和拉伸逻辑，无边框设为false）
 @export var resize_handle_thickness: float = 6.0
 @export var min_size_x: int = 100
 @export var min_size_y: int = 100
-@export var use_native_window: bool = false  # 是否启用原生窗口（不生成假标题和拉伸逻辑，无边框设为false）
+
+
 
 var pinned_to_screen: bool = true
 var _pin_locked_pos: Vector2
@@ -731,7 +736,7 @@ func _setup_fake_title() -> void:
 	_fake_title.z_index = 10
 	# 设定标题文本与目标窗口引用
 	if _fake_title.has_method("set_title"):
-		_fake_title.set_title(String(title))
+		_fake_title.set_title(String(title),hor_alignment,title_color)
 	if _fake_title.has_method("set_target_window"):
 		_fake_title.set_target_window(self)
 	
@@ -1122,3 +1127,20 @@ func _stabilize_visibility_deferred() -> void:
 	# 仅在创建时原本可见的窗口才恢复显示，避免被管理器自动显示临时窗口
 	if _initially_visible and is_instance_valid(self):
 		show()
+
+func shake(amplitude: int, frequency: float, duration: float, damped: bool = false) -> void:
+	var initial_pos = position
+	var time_elapsed = 0.0
+	var delta_time = 1.0 / 60.0
+	while time_elapsed < duration:
+		var current_amplitude = float(amplitude)
+		if damped:
+			current_amplitude *= exp(-time_elapsed / duration * 2.0)
+		var offset_x = sin(time_elapsed * frequency * 2 * PI) * current_amplitude
+		var offset_y = cos(time_elapsed * frequency * 2 * PI) * current_amplitude
+		position = initial_pos + Vector2(offset_x, offset_y)
+		await get_tree().create_timer(delta_time).timeout
+		time_elapsed += delta_time
+	# 回到初始位置
+	var tween = create_tween()
+	tween.tween_property(self, "position", initial_pos, 0.2).set_trans(Tween.TRANS_SINE)
