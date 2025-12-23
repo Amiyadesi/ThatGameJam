@@ -1,0 +1,25 @@
+Keys,zh_CN,zh_HK,en,ja
+NewGame,新游戏,新的游戏,NewGame,ニューゲーム
+FileExplorer_Open,打开,開啟,Open,開く
+FileExplorer_Rename,重命名,重新命名,Rename,名前変更
+FileExplorer_Delete,删除,刪除,Delete,削除
+FileExplorer_Properties,属性,屬性,Properties,プロパティ
+FileExplorer_NewFolder,新建文件夹,新建資料夾,New Folder,新しいフォルダ
+FileExplorer_NewFile,新建文本文档,新建文字檔案,New Text Document,新しいテキストドキュメント
+FileExplorer_Paste,粘贴,貼上,Paste,貼り付け
+FileExplorer_Copy,复制,複製,Copy,コピー
+FileExplorer_Cut,剪切,剪下,Cut,切り取り
+FileExplorer_Refresh,刷新,重新整理,Refresh,更新
+FileExplorer_Search,搜索,搜尋,Search,検索
+FileExplorer_RecycleBin,回收站,資源回收筒,Recycle Bin,ごみ箱
+FileExplorer_RecycleBinEmpty,回收站为空,資源回收筒為空,Recycle Bin is empty,ごみ箱は空です
+FileExplorer_Restore,恢复,還原,Restore,復元
+FileExplorer_EmptyBin,清空回收站,清空資源回收筒,Empty Recycle Bin,ごみ箱を空にする
+FileExplorer_ConfirmEmpty,确定要清空回收站吗？,確定要清空資源回收筒嗎？,Are you sure to empty the Recycle Bin?,ごみ箱を空にしますか？
+FileExplorer_OK,确定,確定,OK,OK
+FileExplorer_Cancel,取消,取消,Cancel,キャンセル
+FileExplorer_EnterNewName,请输入新名称,請輸入新名稱,Enter new name,新しい名前を入力
+FileExplorer_NameEmpty,名称不能为空,名稱不能為空,Name cannot be empty,名前を空にできません
+FileExplorer_NameExists,名称已存在,名稱已存在,Name already exists,名前は既に存在します
+FileExplorer_InvalidChar,名称包含非法字符,名稱包含非法字元,Name contains invalid characters,名前に無効な文字が含まれています
+FileExplorer_NoResults,未找到匹配的文件或文件夹,未找到匹配的檔案或資料夾,No matching files or folders found,一致するファイルまたはフォルダが見つかりません

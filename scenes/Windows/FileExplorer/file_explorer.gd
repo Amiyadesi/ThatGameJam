@@ -18,6 +18,18 @@ func _ready() -> void:
 	set_recycle_bin_state(start_in_recycle_bin)
 	await get_parent().ready
 	position = Vector2.ZERO + Vector2(0,10)
+	var title := _tabs.current_tab
+	var win := get_parent()
+	if win != null and win is DefaultWindow:
+		var tex: Texture2D = null
+		if title == 1:
+			tex = icon_recycle_bin
+		else:
+			tex = icon_explorer
+		if win.has_method("set_window_icon"):
+			win.set_window_icon(tex)
+		else:
+			win.icon = tex
 
 func set_recycle_bin_state(is_bin: bool) -> void:
 	if not is_instance_valid(_tabs):

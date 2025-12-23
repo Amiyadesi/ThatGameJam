@@ -55,6 +55,7 @@ portal_travelers="可穿越窗口的节点"
 
 [gui]
 
+theme/custom="uid://bvhsvci8fr287"
 theme/custom_font="uid://b2rprl8jjpovj"
 
 [gui_transitions]

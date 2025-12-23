@@ -707,31 +707,32 @@ func _exit_window_for_traveler(traveler: Node, win: Window, camera_delta: Vector
 
 func _push_window_out_of_safe_zone(win: Window, camera_delta: Vector2) -> void:
 	# 安全矩形（屏幕中心区域），基于主窗口实际屏幕尺寸
-	var screen_size = Vector2(get_window().size)
-	var safe_size = screen_size * safe_rect_ratio
-	var safe_rect = Rect2((screen_size - safe_size) / 2.0, safe_size)
+	if win.size < Vector2i(1080,720):
+		var screen_size = Vector2(get_window().size)
+		var safe_size = screen_size * safe_rect_ratio
+		var safe_rect = Rect2((screen_size - safe_size) / 2.0, safe_size)
 
-	var win_rect = Rect2(Vector2(win.position), win.size)
-	if not win_rect.intersects(safe_rect):
-		return
+		var win_rect = Rect2(Vector2(win.position), win.size)
+		if not win_rect.intersects(safe_rect):
+			return
 
-	var direction = -camera_delta
-	if direction.length() < 0.001:
-		direction = (win_rect.get_center() - safe_rect.get_center())
-	if direction.length() < 0.001:
-		direction = Vector2.RIGHT
-	direction = direction.normalized()
+		var direction = -camera_delta
+		if direction.length() < 0.001:
+			direction = (win_rect.get_center() - safe_rect.get_center())
+		if direction.length() < 0.001:
+			direction = Vector2.RIGHT
+		direction = direction.normalized()
 
-	# 计算沿 direction 推出的最小距离，使窗口离开 safe_rect
-	var t = _compute_push_t(win_rect, safe_rect, direction)
-	var target_pos = win_rect.position + direction * t
-	# 防止推到屏幕外，夹到屏幕范围内
-	var clamped = Vector2(
-		clamp(target_pos.x, 0.0, screen_size.x - win_rect.size.x),
-		clamp(target_pos.y, 0.0, screen_size.y - win_rect.size.y)
-	)
-	var tween = create_tween()
-	tween.tween_property(win, "position", Vector2i(clamped), 0.3)
+		# 计算沿 direction 推出的最小距离，使窗口离开 safe_rect
+		var t = _compute_push_t(win_rect, safe_rect, direction)
+		var target_pos = win_rect.position + direction * t
+		# 防止推到屏幕外，夹到屏幕范围内
+		var clamped = Vector2(
+			clamp(target_pos.x, 0.0, screen_size.x - win_rect.size.x),
+			clamp(target_pos.y, 0.0, screen_size.y - win_rect.size.y)
+		)
+		var tween = create_tween()
+		tween.tween_property(win, "position", Vector2i(clamped), 0.3)
 
 func _on_request_push_out(win: Window) -> void:
 	# 使用最近一次相机移动量反向推离安全区

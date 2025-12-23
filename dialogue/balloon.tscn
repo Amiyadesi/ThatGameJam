@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3 uid="uid://yus1loxriev2"]
+[gd_scene load_steps=7 format=3 uid="uid://yus1loxriev2"]
 
 [ext_resource type="Script" uid="uid://bx0faoy706jbh" path="res://dialogue/balloon.gd" id="1_hrjo7"]
 [ext_resource type="AudioStream" uid="uid://cbfeejaywbyai" path="res://dialogue/00002b17.wav" id="2_fud8g"]
+[ext_resource type="Texture2D" uid="uid://crw64phwuclnv" path="res://assets/dialogue/dialogue.png" id="3_3fodd"]
 [ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/dialogue_label.tscn" id="4_m3ccg"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oj3c8"]
@@ -29,19 +30,22 @@ stream = ExtResource("2_fud8g")
 
 [node name="Balloon" type="ColorRect" parent="."]
 texture_filter = 2
-offset_right = 1152.0
+anchors_preset = -1
+anchor_right = 0.583
+anchor_bottom = 0.412
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_horizontal = 3
 color = Color(1, 1, 1, 0)
 
 [node name="BGtexture" type="TextureRect" parent="Balloon"]
-custom_minimum_size = Vector2(0, 192)
 layout_mode = 0
 offset_left = 5.0
 offset_top = -18.0
 offset_right = 1117.0
-offset_bottom = 174.0
-expand_mode = 2
-stretch_mode = 6
+offset_bottom = 448.06
+pivot_offset = Vector2(556, 233.03)
+texture = ExtResource("3_3fodd")
 
 [node name="Margin" type="MarginContainer" parent="Balloon"]
 custom_minimum_size = Vector2(0, 190)
@@ -57,41 +61,6 @@ metadata/_edit_layout_mode = 1
 [node name="HBox" type="HBoxContainer" parent="Balloon/Margin"]
 layout_mode = 2
 
-[node name="Portrait" type="Control" parent="Balloon/Margin/HBox"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-
-[node name="HeadTexture" type="TextureRect" parent="Balloon/Margin/HBox/Portrait"]
-z_index = 9
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = -1.0
-offset_right = 4.0
-offset_bottom = -3.0
-grow_horizontal = 2
-grow_vertical = 2
-expand_mode = 1
-
-[node name="TextureRect" type="TextureRect" parent="Balloon/Margin/HBox/Portrait"]
-z_index = 9
-custom_minimum_size = Vector2(150, 150)
-layout_mode = 0
-offset_right = 150.0
-offset_bottom = 150.0
-expand_mode = 1
-stretch_mode = 6
-
-[node name="NameTexture" type="TextureRect" parent="Balloon/Margin/HBox/Portrait"]
-layout_mode = 0
-offset_left = 155.0
-offset_top = 6.0
-offset_right = 231.0
-offset_bottom = 46.0
-scale = Vector2(1.28, 1.2)
-
 [node name="VBox" type="VBoxContainer" parent="Balloon/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -102,6 +71,7 @@ custom_minimum_size = Vector2(954, 28)
 layout_mode = 2
 
 [node name="CharacterLabel" type="RichTextLabel" parent="Balloon/Margin/HBox/VBox/Control"]
+visible = false
 self_modulate = Color(3, 3, 3, 1)
 z_index = 1
 layout_mode = 0
@@ -120,15 +90,24 @@ text = "Character"
 fit_content = true
 scroll_active = false
 
-[node name="DialogueLabel" parent="Balloon/Margin/HBox/VBox" instance=ExtResource("4_m3ccg")]
+[node name="HBoxContainer" type="HBoxContainer" parent="Balloon/Margin/HBox/VBox"]
+layout_mode = 2
+
+[node name="Control2" type="Control" parent="Balloon/Margin/HBox/VBox/HBoxContainer"]
+custom_minimum_size = Vector2(33, 0)
+layout_mode = 2
+
+[node name="DialogueLabel" parent="Balloon/Margin/HBox/VBox/HBoxContainer" instance=ExtResource("4_m3ccg")]
 unique_name_in_owner = true
 z_index = 9
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 35
-theme_override_font_sizes/bold_font_size = 35
-theme_override_font_sizes/bold_italics_font_size = 35
-theme_override_font_sizes/italics_font_size = 35
-theme_override_font_sizes/mono_font_size = 35
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/normal_font_size = 40
+theme_override_font_sizes/bold_font_size = 40
+theme_override_font_sizes/bold_italics_font_size = 40
+theme_override_font_sizes/italics_font_size = 40
+theme_override_font_sizes/mono_font_size = 40
 text = "Dialogue"
 
 [node name="Responses" type="VBoxContainer" parent="Balloon/Margin/HBox/VBox"]
@@ -152,9 +131,6 @@ shortcut_keys_enabled = false
 meta_underlined = false
 hint_underlined = false
 
-[node name="Temp" type="Control" parent="Balloon/Margin/HBox"]
-layout_mode = 2
-
 [connection signal="gui_input" from="Balloon" to="." method="_on_balloon_gui_input"]
 [connection signal="resized" from="Balloon/Margin" to="." method="_on_margin_resized"]
-[connection signal="spoke" from="Balloon/Margin/HBox/VBox/DialogueLabel" to="." method="_on_dialogue_label_spoke"]
+[connection signal="spoke" from="Balloon/Margin/HBox/VBox/HBoxContainer/DialogueLabel" to="." method="_on_dialogue_label_spoke"]

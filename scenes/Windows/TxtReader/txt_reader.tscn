@@ -1,10 +1,14 @@
-[gd_scene load_steps=4 format=3 uid="uid://c2juslj6p4804"]
+[gd_scene load_steps=6 format=3 uid="uid://c2juslj6p4804"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_hw84b"]
 [ext_resource type="Script" uid="uid://lu7itewlgodp" path="res://scenes/Windows/TxtReader/tet_reader.gd" id="2_gb367"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hw84b"]
 bg_color = Color(0.78332704, 0.8417907, 0.9136694, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gb367"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aoojn"]
 
 [node name="TxtReader" type="Window"]
 oversampling_override = 1.0
@@ -29,10 +33,17 @@ layout_mode = 2
 [node name="vb" type="VBoxContainer" parent="TetReader/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="Label" type="Label" parent="TetReader/ScrollContainer/vb"]
-modulate = Color(0, 0, 0, 1)
-custom_minimum_size = Vector2(0, 1)
+[node name="TextEdit" type="TextEdit" parent="TetReader/ScrollContainer/vb"]
+custom_minimum_size = Vector2(0, 600)
 layout_mode = 2
-text = "哈岁的卢卡斯基地啊设计大佬卡萨丁杰拉德巨大石块立即打开拉萨就打开拉萨简单快乐大家撒赖扩大艰苦拉萨建档立卡设计大佬看的就是卡拉就打开拉萨的艰苦拉萨大家离开的就是卡拉就打开拉萨就打开拉萨简单快乐的就是卡拉就打开拉萨的艰苦拉萨四大皆空的就是卡拉就打开拉萨机的卡拉老师的就是1.txt"
-autowrap_mode = 3
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxEmpty_gb367")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_aoojn")
+placeholder_text = "在此输入文本..."
+wrap_mode = 1

@@ -31,7 +31,8 @@ func get_direction() -> void:
 		move_direction = Vector2.RIGHT
 	
 
-
+func die() -> void:
+	get_window().close_requested.emit()
 
 func _on_timer_timeout() -> void:
 	var new_head_position = position + move_direction * BODY_SEGMENT_SIZE

@@ -5,10 +5,11 @@
 [ext_resource type="Texture2D" uid="uid://bht1k5lujhngh" path="res://assets/icon/Browser.png" id="3_sc3cy"]
 
 [node name="FakeSoftWare" type="Control"]
+custom_minimum_size = Vector2(150, 150)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 130.0
-offset_bottom = 130.0
+offset_right = 150.0
+offset_bottom = 150.0
 theme_type_variation = &"FlatButton"
 script = ExtResource("1_sc3cy")
 opes_window = ExtResource("2_sc3cy")
@@ -44,8 +45,8 @@ stretch_mode = 6
 [node name="Label" type="Label" parent="VBoxContainer"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 25
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 30
 text = "文件管理器"
 horizontal_alignment = 1
 autowrap_mode = 3

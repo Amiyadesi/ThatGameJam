@@ -1,3 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://bvhsvci8fr287"]
 
 [resource]
+Button/font_sizes/font_size = 30
+Label/font_sizes/font_size = 24
+LineEdit/font_sizes/font_size = 30
+PopupMenu/font_sizes/font_size = 24

@@ -51,13 +51,13 @@ func _refresh_display() -> void:
 	
 	selected_items.clear()
 	
-	# 显示回收站中的项目
-	if _state.recycle_bin.is_empty():
-		var empty_label = Label.new()
-		empty_label.text = tr("FileExplorer_RecycleBinEmpty")
-		empty_label.add_theme_font_size_override("font_size", 16)
-		_item_container.add_child(empty_label)
-		return
+	## 显示回收站中的项目
+	#if _state.recycle_bin.is_empty():
+		#var empty_label = Label.new()
+		#empty_label.text = tr("FileExplorer_RecycleBinEmpty")
+		#empty_label.add_theme_font_size_override("font_size", 16)
+		#_item_container.add_child(empty_label)
+		#return
 	
 	if _restore_btn:
 		_restore_btn.disabled = false

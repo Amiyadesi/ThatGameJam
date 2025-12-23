@@ -5,6 +5,9 @@ class_name Main
 @onready var soft_ware_container: VFlowContainer = $VBoxContainer/SoftWareContainer
 
 func _ready() -> void:
+	# 添加到 main_screen 组，供 explorer_state 查找
+	add_to_group("main_screen")
+	
 	Global.main = self
 	# 加载设置
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(Global.current_setting["MASTER"]))

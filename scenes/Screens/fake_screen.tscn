@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://cyys12kj3xhsw"]
+[gd_scene load_steps=17 format=3 uid="uid://cyys12kj3xhsw"]
 
 [ext_resource type="Script" uid="uid://b3fptiynw6pp" path="res://scenes/Screens/fake_screen.gd" id="1_57o32"]
 [ext_resource type="Texture2D" uid="uid://bue81wq0aox8x" path="res://assets/wallpaper.png" id="2_8wfkx"]
@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" uid="uid://bht1k5lujhngh" path="res://assets/icon/Browser.png" id="10_4ni6a"]
 [ext_resource type="PackedScene" uid="uid://d1qyegdqd6ed7" path="res://scenes/Windows/Browser/browser.tscn" id="10_ugdcf"]
 [ext_resource type="Texture2D" uid="uid://dc0ep4l2oy1wk" path="res://assets/icon/snake.png" id="12_ugdcf"]
+[ext_resource type="Texture2D" uid="uid://bg1kfj0dksnrd" path="res://assets/icon/Antivirus.png" id="13_4ni6a"]
+[ext_resource type="PackedScene" uid="uid://b2uyqmd3mh0nr" path="res://scenes/Windows/Antivirus/antivirus_window.tscn" id="13_ugdcf"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_f40aw"]
 
@@ -72,6 +74,7 @@ size_flags_vertical = 3
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 icon = ExtResource("8_7dk17")
+metadata/system_icon = true
 
 [node name="FakeSoftWare3" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
@@ -79,6 +82,7 @@ layout_mode = 2
 icon = ExtResource("9_8wfkx")
 text = "回收站"
 start_in_recycle_bin = true
+metadata/system_icon = true
 
 [node name="FakeSoftWare4" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
@@ -86,7 +90,7 @@ layout_mode = 2
 opes_window = ExtResource("10_ugdcf")
 icon = ExtResource("10_4ni6a")
 text = "浏览器"
-start_in_recycle_bin = true
+metadata/system_icon = true
 
 [node name="FakeSoftWare2" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
@@ -94,6 +98,15 @@ layout_mode = 2
 opes_window = ExtResource("8_4g51m")
 icon = ExtResource("12_ugdcf")
 text = "贪吃蛇"
+metadata/system_icon = true
+
+[node name="FakeSoftWare5" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+custom_minimum_size = Vector2(130, 130)
+layout_mode = 2
+opes_window = ExtResource("13_ugdcf")
+icon = ExtResource("13_4ni6a")
+text = "杀毒软件"
+metadata/system_icon = true
 
 [node name="FakeTaskColumn" parent="VBoxContainer" instance=ExtResource("8_57o32")]
 custom_minimum_size = Vector2(0, 80)

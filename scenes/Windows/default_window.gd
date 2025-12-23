@@ -40,7 +40,7 @@ signal request_force_exit(win: Window)
 @export_group("外观")
 @export var icon: Texture2D
 @export var priority: int = 0
-@export var title_color: Color
+@export var title_color: Color = Color.BLACK
 @export var hor_alignment:HorizontalAlignment
 @export_group("行为")
 @export var lock_resize: bool = false   # 玩家生成的窗口将置为 true 禁止拉伸
@@ -88,6 +88,7 @@ var _title_drag_start_pos: Vector2 = Vector2.ZERO
 var _initially_visible: bool = true
 # 自动生成和管理窗口底部条
 var _window_bottem: StaticBody2D = null
+var canvaslayer:CanvasLayer
 
 func _get_screen_size() -> Vector2:
 	# 使用当前屏幕的物理尺寸，确保相对坐标针对电脑屏幕而非主窗口视口
@@ -718,6 +719,10 @@ func _setup_fake_title() -> void:
 	# 创建并内置假标题到窗口内部，增加可视标题高度并下移内容
 	if _fake_title != null and is_instance_valid(_fake_title):
 		return
+	
+	canvaslayer = CanvasLayer.new()
+	canvaslayer.layer = 100
+	add_child(canvaslayer)
 	# 先计算标题高度
 	_title_height = _get_title_height()
 	_content_offset = _title_height
@@ -744,7 +749,7 @@ func _setup_fake_title() -> void:
 	if _fake_title.has_signal("request_close") and not _fake_title.is_connected("request_close", Callable(self, "_on_fake_title_request_close")):
 		_fake_title.connect("request_close", Callable(self, "_on_fake_title_request_close"))
 	# 添加到窗口
-	add_child(_fake_title)
+	canvaslayer.add_child(_fake_title)
 	print("[DefaultWindow] 创建假标题: ", _fake_title.name, " 高度=", _title_height)
 	# 将现有子节点整体下移一个标题高度（仅在创建时执行一次）
 	for child in get_children():
@@ -843,7 +848,7 @@ func _init_resize_handles() -> void:
 		h.mouse_filter = Control.MOUSE_FILTER_STOP
 		h.z_index = 2001
 		h.focus_mode = Control.FOCUS_NONE
-		add_child(h)
+		canvaslayer.add_child(h)
 		h.gui_input.connect(Callable(self, "_on_corner_gui_input").bind(dir))
 		# 悬停/离开时手动切换系统光标
 		h.mouse_entered.connect(Callable(self, "_on_corner_mouse_enter").bind(dir))

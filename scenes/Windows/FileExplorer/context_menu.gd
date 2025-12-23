@@ -2,7 +2,7 @@ extends PopupMenu
 class_name ContextMenu
 
 ## 选中菜单动作时触发
-## @param action: 动作名称 (open, rename, delete, properties, new_folder, paste, refresh)
+## @param action: 动作名称 (open, rename, delete, properties, new_folder, paste, refresh, copy, cut)
 ## @param target_path: 操作的目标路径，如果是空白区域则为空字符串
 signal action_selected(action: String, target_path: String)
 
@@ -17,9 +17,12 @@ enum MenuAction {
 	RENAME = 1,
 	DELETE = 2,
 	PROPERTIES = 3,
+	COPY = 4,
+	CUT = 5,
 	NEW_FOLDER = 10,
 	PASTE = 11,
-	REFRESH = 12
+	REFRESH = 12,
+	NEW_FILE = 13
 }
 
 func _ready() -> void:
@@ -39,7 +42,12 @@ func show_for_item(item_path: String, screen_position: Vector2, is_protected: bo
 	add_item(tr("FileExplorer_Open"), MenuAction.OPEN)
 	add_separator()
 	
-	# 2. 修改操作 (重命名、删除)
+	# 2. 剪切、复制操作
+	add_item(tr("FileExplorer_Cut"), MenuAction.CUT)
+	add_item(tr("FileExplorer_Copy"), MenuAction.COPY)
+	add_separator()
+	
+	# 3. 修改操作 (重命名、删除)
 	add_item(tr("FileExplorer_Rename"), MenuAction.RENAME)
 	add_item(tr("FileExplorer_Delete"), MenuAction.DELETE)
 	
@@ -47,14 +55,15 @@ func show_for_item(item_path: String, screen_position: Vector2, is_protected: bo
 	if is_protected:
 		var rename_idx = get_item_index(MenuAction.RENAME)
 		var delete_idx = get_item_index(MenuAction.DELETE)
+		var cut_idx = get_item_index(MenuAction.CUT)
 		set_item_disabled(rename_idx, true)
 		set_item_disabled(delete_idx, true)
-		# 可选：设置提示文本或颜色
+		set_item_disabled(cut_idx, true)
 	
 	add_separator()
 	
-	# 3. 属性
-	add_item(tr("FileExplorer_Properties"), MenuAction.PROPERTIES)
+	# 4. 属性（暂时注释掉）
+	# add_item(tr("FileExplorer_Properties"), MenuAction.PROPERTIES)
 	
 	# 弹出菜单
 	popup(Rect2(screen_position, Vector2.ZERO))
@@ -67,8 +76,12 @@ func show_for_empty_space(screen_position: Vector2, can_paste: bool = true) -> v
 	target_item_path = ""
 	is_on_item = false
 	
-	# 1. 新建与粘贴
+	# 1. 新建操作
 	add_item(tr("FileExplorer_NewFolder"), MenuAction.NEW_FOLDER)
+	add_item(tr("FileExplorer_NewFile"), MenuAction.NEW_FILE)
+	add_separator()
+	
+	# 2. 粘贴
 	add_item(tr("FileExplorer_Paste"), MenuAction.PASTE)
 	
 	if not can_paste:
@@ -76,7 +89,7 @@ func show_for_empty_space(screen_position: Vector2, can_paste: bool = true) -> v
 	
 	add_separator()
 	
-	# 2. 刷新
+	# 3. 刷新
 	add_item(tr("FileExplorer_Refresh"), MenuAction.REFRESH)
 	
 	# 弹出菜单
@@ -95,8 +108,14 @@ func _on_id_pressed(id: int) -> void:
 			action_name = "delete"
 		MenuAction.PROPERTIES:
 			action_name = "properties"
+		MenuAction.COPY:
+			action_name = "copy"
+		MenuAction.CUT:
+			action_name = "cut"
 		MenuAction.NEW_FOLDER:
 			action_name = "new_folder"
+		MenuAction.NEW_FILE:
+			action_name = "new_file"
 		MenuAction.PASTE:
 			action_name = "paste"
 		MenuAction.REFRESH:

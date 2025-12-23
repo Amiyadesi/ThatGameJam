@@ -6,39 +6,41 @@
 [node name="ErrorWindow" type="AcceptDialog"]
 oversampling_override = 1.0
 title = "Error"
+position = Vector2i(0, 36)
 size = Vector2i(200, 100)
 visible = true
 wrap_controls = false
+transient = false
+exclusive = false
+borderless = true
+always_on_top = true
 script = ExtResource("1_k6k3v")
 title_color = Color(1, 0, 0, 1)
 hor_alignment = 1
 lock_resize = true
 
-[node name="Error" type="Control" parent="."]
-layout_mode = 3
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_aldw7")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Error"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Reason" type="Label" parent="Error/VBoxContainer"]
+[node name="Reason" type="Label" parent="VBoxContainer"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_font_sizes/font_size = 30
 text = "Reason:"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Control" type="Control" parent="Error/VBoxContainer"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Control" type="Control" parent="VBoxContainer"]
 layout_mode = 2
+
+[connection signal="focus_exited" from="." to="VBoxContainer" method="_on_error_window_focus_exited"]

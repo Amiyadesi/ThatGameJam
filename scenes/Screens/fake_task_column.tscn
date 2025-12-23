@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://b5eoo0daf6cvp"]
+[gd_scene load_steps=4 format=3 uid="uid://b5eoo0daf6cvp"]
 
 [ext_resource type="PackedScene" uid="uid://bnul1d4m70hrh" path="res://scenes/Screens/fake_task_icon.tscn" id="1_b68mb"]
+[ext_resource type="Texture2D" uid="uid://cgb47h54uen10" path="res://assets/icon/Audio.png" id="2_3o10p"]
 [ext_resource type="PackedScene" uid="uid://bxkr8k6ad682x" path="res://scenes/Windows/Video/video_panel.tscn" id="2_eq4mp"]
 
 [node name="FakeTaskColumn" type="Control"]
@@ -47,4 +48,6 @@ layout_mode = 2
 
 [node name="FakeTaskIcon3" parent="HBoxContainer2" instance=ExtResource("1_b68mb")]
 layout_mode = 2
+icon = ExtResource("2_3o10p")
 opes_window = ExtResource("2_eq4mp")
+icon = ExtResource("2_3o10p")

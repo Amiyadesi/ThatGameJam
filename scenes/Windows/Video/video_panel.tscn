@@ -3,7 +3,12 @@
 [ext_resource type="Script" uid="uid://181ye6gctoeo" path="res://scenes/Windows/popup_window.gd" id="1_8acv2"]
 [ext_resource type="Script" uid="uid://d0f4gl0twv338" path="res://scenes/Windows/Video/viedo_panel.gd" id="2_8acv2"]
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_04as2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_04as2"]
+bg_color = Color(0.78332704, 0.8417907, 0.9136694, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="ViedoPanel" type="PopupPanel"]
 oversampling_override = 1.0
@@ -11,6 +16,7 @@ size = Vector2i(397, 150)
 visible = true
 content_scale_mode = 1
 content_scale_aspect = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_04as2")
 script = ExtResource("1_8acv2")
 distance = 100
 
@@ -19,10 +25,6 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = -4.0
-offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_8acv2")
@@ -53,6 +55,10 @@ max_value = 1.0
 step = 0.001
 value = 0.5
 
+[node name="Control" type="Control" parent="Control/VBox/RowMaster"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+
 [node name="RowMusic" type="HBoxContainer" parent="Control/VBox"]
 layout_mode = 2
 
@@ -67,6 +73,10 @@ size_flags_horizontal = 3
 max_value = 1.0
 step = 0.001
 value = 0.5
+
+[node name="Control2" type="Control" parent="Control/VBox/RowMusic"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
 
 [node name="RowSFX" type="HBoxContainer" parent="Control/VBox"]
 layout_mode = 2
@@ -83,8 +93,6 @@ max_value = 1.0
 step = 0.001
 value = 0.5
 
-[node name="StaticBody2D" type="StaticBody2D" parent="."]
-position = Vector2(0, 147)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-shape = SubResource("WorldBoundaryShape2D_04as2")
+[node name="Control3" type="Control" parent="Control/VBox/RowSFX"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2

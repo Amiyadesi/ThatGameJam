@@ -80,7 +80,8 @@ func _on_button_pressed() -> void:
 
 func _on_slider_changed(value: float) -> void:
 	if is_dragging:
-		tween.kill()
+		if tween.is_valid() && tween.is_running():
+			tween.kill()
 		start_time.text = format_time(value)
 	else:
 		start_time.text = format_time(value)

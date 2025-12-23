@@ -8,7 +8,7 @@ extends VBoxContainer
 @onready var folder_hierarchy: HBoxContainer = %FolderHierarchy
 
 const FileContainerScene := preload("uid://cr6586vv2suxt")
-const SearchEngine = preload("res://scenes/Windows/FileExplorer/search_engine.gd")
+const SearchEngineScript = preload("res://scenes/Windows/FileExplorer/search_engine.gd")
 
 class NavigationStack:
 	var history: Array[String] = []
@@ -48,19 +48,9 @@ var containers:Array[FolderContainer]
 var navigation_stack: NavigationStack
 var current_path: String = "root"
 var explorer_state: ExplorerState
-var context_menu: ContextMenu
 var main_folder: FolderContainer
 
 func _ready() -> void:
-	main_folder = FileContainerScene.instantiate()
-	# 原先这里用 preload 的资源作为 root，改为使用 explorer_state.root_folder 保证一致
-	main_folder.current_folder = preload("res://resources/file/folder.tres")
-	main_folder.gui_input.connect(_on_container_gui_input.bind(main_folder))
-	containers.clear()
-	containers.append(main_folder)
-	main_folder.visible = true
-	main_folder.connect("spawn_container", Callable(self, "_on_spawn_container"))
-	add_child(main_folder)
 	# 初始化导航栈
 	navigation_stack = NavigationStack.new()
 	navigation_stack.push("root")
@@ -68,10 +58,14 @@ func _ready() -> void:
 	# 获取全局状态
 	explorer_state = get_tree().get_first_node_in_group("explorer_state")
 	
-	# 创建右键菜单
-	context_menu = ContextMenu.new()
-	add_child(context_menu)
-	context_menu.action_selected.connect(_on_context_action)
+	# 创建主文件夹容器
+	main_folder = FileContainerScene.instantiate()
+	main_folder.current_folder = preload("res://resources/file/folder.tres")
+	containers.clear()
+	containers.append(main_folder)
+	main_folder.visible = true
+	main_folder.connect("spawn_container", Callable(self, "_on_spawn_container"))
+	add_child(main_folder)
 
 	# 为容器注入依赖，设置当前路径并加载
 	current_path = "root"
@@ -79,11 +73,10 @@ func _ready() -> void:
 		# 用 explorer_state 的 root_folder 替换 preload 的 root，避免路径不一致
 		if explorer_state.root_folder:
 			main_folder.current_folder = explorer_state.root_folder
-		# 注入依赖：容器需要访问 manager/explorer_state/context_menu
+		# 注入依赖：容器需要访问 manager/explorer_state
 		if main_folder.has_method("load_and_add_folder"):
 			main_folder.folder_manager = self
 			main_folder.explorer_state = explorer_state
-			main_folder.context_menu = context_menu
 			main_folder.load_and_add_folder()
 
 	# 连接按钮信号
@@ -124,6 +117,8 @@ func _on_spawn_container(folder_res: FolderResource) -> void:
 		# 更新导航栈
 		if navigation_stack:
 			navigation_stack.push(current_path)
+		_update_navigation_buttons()
+		_update_breadcrumb()
 		return
 
 	# 不存在则新建
@@ -131,10 +126,11 @@ func _on_spawn_container(folder_res: FolderResource) -> void:
 	container.current_folder = folder_res
 	container.folder_manager = self
 	container.explorer_state = explorer_state
-	container.context_menu = context_menu
-	context_menu.action_selected.connect(container._on_context_action)
+	# 容器会在自己的_ready中创建context_menu
 	
 	container.visible = true
+	# 连接spawn_container信号，这样子文件夹也能打开
+	container.connect("spawn_container", Callable(self, "_on_spawn_container"))
 	add_child(container)
 	containers.append(container)
 	if container.has_method("load_and_add_folder"):
@@ -151,6 +147,8 @@ func _on_spawn_container(folder_res: FolderResource) -> void:
 	# 更新导航栈
 	if navigation_stack:
 		navigation_stack.push(current_path)
+	_update_navigation_buttons()
+	_update_breadcrumb()
 
 func navigate_to(path: String, add_to_history: bool = true) -> void:
 	# 打开指定路径的文件夹，显示其容器
@@ -245,25 +243,82 @@ func _update_breadcrumb() -> void:
 	if not folder_hierarchy:
 		return
 	
-	# 清除现有按钮
-	for child in folder_hierarchy.get_children():
-		child.queue_free()
+	# 解析当前路径
+	var path_parts: Array[String] = []
+	if current_path == "root" or current_path == "":
+		path_parts = ["root"]
+	else:
+		var parts = current_path.split("/")
+		for p in parts:
+			if p != "":
+				path_parts.append(p)
 	
-	# 分割路径并创建按钮
-	var parts = current_path.replace("root/", "").split("/")
+	# 获取现有子节点
+	var existing_children = folder_hierarchy.get_children()
+	var existing_count = existing_children.size()
+	
+	# 更新或创建按钮和分隔符
 	var accumulated_path = ""
+	var child_index = 0
 	
-	for i in range(parts.size()):
+	for i in range(path_parts.size()):
+		# 添加分隔符（除了第一个）
 		if i > 0:
-			var separator = Label.new()
-			separator.text = " > "
-			folder_hierarchy.add_child(separator)
+			if child_index < existing_count:
+				var separator = existing_children[child_index]
+				if separator is Label:
+					separator.text = " > "
+				else:
+					# 类型不对，替换
+					separator.queue_free()
+					var new_sep = Label.new()
+					new_sep.text = " > "
+					folder_hierarchy.add_child(new_sep)
+					folder_hierarchy.move_child(new_sep, child_index)
+			else:
+				var separator = Label.new()
+				separator.text = " > "
+				folder_hierarchy.add_child(separator)
+			child_index += 1
 		
-		var btn = Button.new()
-		btn.text = parts[i] if parts[i] != "" else "main"
-		accumulated_path += parts[i] if i == 0 else "/" + parts[i]
-		btn.pressed.connect(_on_breadcrumb_pressed.bind("root/" + accumulated_path if accumulated_path != "" else "root"))
-		folder_hierarchy.add_child(btn)
+		# 计算路径
+		if i == 0:
+			accumulated_path = path_parts[i]
+		else:
+			accumulated_path += "/" + path_parts[i]
+		
+		var btn_path = accumulated_path if accumulated_path == "root" else accumulated_path
+		var btn_text = path_parts[i] if path_parts[i] != "root" else "main"
+		
+		# 添加或更新按钮
+		if child_index < existing_count:
+			var btn = existing_children[child_index]
+			if btn is Button:
+				btn.text = btn_text
+				# 断开旧连接，重新连接
+				if btn.pressed.is_connected(_on_breadcrumb_pressed):
+					btn.pressed.disconnect(_on_breadcrumb_pressed)
+				btn.pressed.connect(_on_breadcrumb_pressed.bind(btn_path))
+			else:
+				# 类型不对，替换
+				btn.queue_free()
+				var new_btn = Button.new()
+				new_btn.text = btn_text
+				new_btn.pressed.connect(_on_breadcrumb_pressed.bind(btn_path))
+				folder_hierarchy.add_child(new_btn)
+				folder_hierarchy.move_child(new_btn, child_index)
+		else:
+			var btn = Button.new()
+			btn.text = btn_text
+			btn.pressed.connect(_on_breadcrumb_pressed.bind(btn_path))
+			folder_hierarchy.add_child(btn)
+		child_index += 1
+	
+	# 删除多余的子节点
+	while child_index < existing_children.size():
+		var extra = existing_children[child_index]
+		extra.queue_free()
+		child_index += 1
 
 func _on_breadcrumb_pressed(path: String) -> void:
 	navigate_to(path)
@@ -299,7 +354,7 @@ func _on_search_changed(text: String) -> void:
 	else:
 		perform_search(text.strip_edges())
 
-func _on_file_system_changed(change_type: String, item_path: String) -> void:
+func _on_file_system_changed(_change_type: String, _item_path: String) -> void:
 	# 文件系统变化时刷新当前视图
 	refresh_current_folder()
 
@@ -308,52 +363,17 @@ func _on_navigation_changed() -> void:
 	_update_navigation_buttons()
 	_update_breadcrumb()
 
-func _on_container_gui_input(event: InputEvent, container: FolderContainer) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
-		var global_pos = DisplayServer.mouse_get_position()
-		context_menu.show_for_empty_space(global_pos)
-
-func _on_context_action(action: String, target_path: String) -> void:
-	match action:
-		"new_folder":
-			_create_new_folder()
-		"refresh":
-			refresh_current_folder()
-		"paste":
-			# TODO: 实现粘贴功能
-			pass
-
-func _create_new_folder() -> void:
-	if not explorer_state:
-		return
-	
-	# 生成唯一的文件夹名称
-	var base_name = "新建文件夹"
-	var folder_name = base_name
-	var counter = 1
-	
-	while not explorer_state.is_name_unique(current_path, folder_name):
-		folder_name = base_name + str(counter)
-		counter += 1
-	
-	# 创建文件夹
-	if explorer_state.create_folder(current_path, folder_name):
-		refresh_current_folder()
-		# TODO: 进入重命名模式
-
-
-
 func perform_search(query: String) -> void:
 	if not explorer_state or not explorer_state.root_folder:
 		return
 	
 	# 使用搜索引擎进行搜索
-	var results = SearchEngine.search_recursive(query, explorer_state.root_folder)
+	var results = SearchEngineScript.search_recursive(query, explorer_state.root_folder)
 	
 	# 显示搜索结果
 	_display_search_results(results)
 
-func _display_search_results(results: Array[SearchEngine.SearchResult]) -> void:
+func _display_search_results(results: Array[SearchEngineScript.SearchResult]) -> void:
 	# 清除当前显示的容器
 	for container in containers:
 		if container.visible:
@@ -372,7 +392,7 @@ func _display_search_results(results: Array[SearchEngine.SearchResult]) -> void:
 					_display_search_result(container, result)
 			break
 
-func _display_search_result(container: FolderContainer, result: SearchEngine.SearchResult) -> void:
+func _display_search_result(container: FolderContainer, result: SearchEngineScript.SearchResult) -> void:
 	var item_node: Control
 	
 	if result.item_type == "folder":
@@ -391,7 +411,7 @@ func _display_search_result(container: FolderContainer, result: SearchEngine.Sea
 	
 	container.h_flow_container.add_child(item_node)
 
-func _on_search_result_input(event: InputEvent, result: SearchEngine.SearchResult) -> void:
+func _on_search_result_input(event: InputEvent, result: SearchEngineScript.SearchResult) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		# 点击搜索结果时导航到对应文件夹
 		var target_path = result.item_path
@@ -403,6 +423,12 @@ func _on_search_result_input(event: InputEvent, result: SearchEngine.SearchResul
 			navigate_to(result.parent_path)
 
 # ============ 键盘快捷键支持 ============
+
+# 当前选中的项目路径
+var selected_item_path: String = ""
+
+func set_selected_item(path: String) -> void:
+	selected_item_path = path
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not visible:
@@ -435,7 +461,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		
 		# Ctrl + N: 新建文件夹
 		elif event.keycode == KEY_N and event.ctrl_pressed:
-			_create_new_folder()
+			# 在当前可见容器中创建新文件夹
+			for container in containers:
+				if container.visible:
+					container._handle_new_folder_action()
+					break
 			handled = true
 		
 		# F5: 刷新
@@ -443,5 +473,49 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			refresh_current_folder()
 			handled = true
 		
+		# Ctrl + C: 复制
+		elif event.keycode == KEY_C and event.ctrl_pressed:
+			if selected_item_path != "" and explorer_state:
+				explorer_state.copy_item(selected_item_path)
+			handled = true
+		
+		# Ctrl + X: 剪切
+		elif event.keycode == KEY_X and event.ctrl_pressed:
+			if selected_item_path != "" and explorer_state:
+				explorer_state.cut_item(selected_item_path)
+			handled = true
+		
+		# Ctrl + V: 粘贴
+		elif event.keycode == KEY_V and event.ctrl_pressed:
+			# 在当前可见容器中粘贴
+			for container in containers:
+				if container.visible:
+					container._handle_paste_action()
+					break
+			handled = true
+		
+		# Delete: 删除
+		elif event.keycode == KEY_DELETE:
+			if selected_item_path != "":
+				if explorer_state:
+					explorer_state.delete_item(selected_item_path)
+					selected_item_path = ""
+					refresh_current_folder()
+			handled = true
+		
+		# F2: 重命名
+		elif event.keycode == KEY_F2:
+			if selected_item_path != "":
+				_start_rename(selected_item_path)
+			handled = true
+		
 		if handled:
 			get_viewport().set_input_as_handled()
+
+func _start_rename(path: String) -> void:
+	"""开始重命名操作"""
+	# 找到对应的容器和项目
+	for container in containers:
+		if container.visible and container.has_method("start_rename_for_path"):
+			container.start_rename_for_path(path)
+			break
