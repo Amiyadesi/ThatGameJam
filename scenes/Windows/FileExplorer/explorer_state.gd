@@ -59,6 +59,9 @@ func _ready() -> void:
 	files = initial_files.duplicate()
 	add_to_group("explorer_state")
 	_initialize_file_system()
+	
+	# 监听文件系统变化，自动同步 Screen 文件夹
+	file_system_changed.connect(_on_file_system_changed)
 
 func _initialize_file_system() -> void:
 	# 创建根文件夹
@@ -165,11 +168,17 @@ func get_path_of_item(res: Resource) -> String:
 
 func get_item_at_path(path: String) -> Resource:
 	"""获取指定路径的文件或文件夹"""
+	var debug_console = get_tree().get_first_node_in_group("debug_console")
+	
 	if path == "root" or path == "":
 		return root_folder
 	
 	var parts = parse_path(path)
 	var current: Resource = root_folder
+	
+	if debug_console:
+		debug_console.add_info("[ExplorerState.get_item_at_path] Looking for: " + path)
+		debug_console.add_info("[ExplorerState.get_item_at_path] Path parts: " + str(parts))
 	
 	for part in parts:
 		if current is FolderResource:
@@ -178,6 +187,8 @@ func get_item_at_path(path: String) -> Resource:
 				if subfolder.folder_name == part:
 					current = subfolder
 					found = true
+					if debug_console:
+						debug_console.add_info("[ExplorerState.get_item_at_path] Found folder: " + part)
 					break
 			
 			if not found:
@@ -185,11 +196,19 @@ func get_item_at_path(path: String) -> Resource:
 					if file.file_name == part:
 						current = file
 						found = true
+						if debug_console:
+							debug_console.add_info("[ExplorerState.get_item_at_path] Found file: " + part)
+							if file.file_type == "txt":
+								debug_console.add_info("[ExplorerState.get_item_at_path] File text length: " + str(file.text.length()))
 						break
 			
 			if not found:
+				if debug_console:
+					debug_console.add_error("[ExplorerState.get_item_at_path] Part not found: " + part)
 				return null
 		else:
+			if debug_console:
+				debug_console.add_error("[ExplorerState.get_item_at_path] Current is not a folder")
 			return null
 	
 	return current
@@ -610,6 +629,13 @@ func can_add_to_screen(item: Resource) -> bool:
 					return false
 	return true
 
+func _on_file_system_changed(_change_type: String, item_path: String) -> void:
+	"""当文件系统变化时，检查是否需要同步 Screen 文件夹"""
+	# 如果变化发生在 Screen 文件夹中，重新同步桌面
+	if item_path.begins_with("root/Screen"):
+		print("[ExplorerState] Screen folder changed, syncing desktop...")
+		call_deferred("sync_screen_folder")
+
 func _delayed_sync_screen() -> void:
 	"""延迟同步 Screen 文件夹，等待主屏幕准备好"""
 	await get_tree().process_frame
@@ -618,11 +644,41 @@ func _delayed_sync_screen() -> void:
 	# 首次启动时，从桌面读取现有软件到 Screen 文件夹
 	_read_desktop_to_screen()
 	
+	# 添加调试控制台到 Screen 文件夹（如果不存在）
+	_ensure_debug_console_in_screen()
+	
 	# 删除桌面上除了文件管理器之外的所有系统图标
 	_remove_desktop_system_icons()
 	
 	# 然后同步 Screen 文件夹到桌面
 	sync_screen_folder()
+
+func _ensure_debug_console_in_screen() -> void:
+	"""确保调试控制台在 Screen 文件夹中（仅在编辑器中）"""
+	# 只在编辑器中添加调试控制台
+	if not OS.is_debug_build():
+		return
+	
+	var screen_folder = get_item_at_path("root/Screen")
+	if not (screen_folder is FolderResource):
+		return
+	
+	# 检查是否已经存在调试控制台
+	for file in screen_folder.files:
+		if file.file_name == "DebugConsole.exe":
+			return  # 已存在，不需要添加
+	
+	# 创建调试控制台 .exe 文件
+	var debug_console = FileResource.new()
+	debug_console.file_name = "DebugConsole.exe"
+	debug_console.file_type = "exe"
+	debug_console.icon = load("res://assets/icon/webicon.png")
+	debug_console.created_time = int(Time.get_unix_time_from_system())
+	debug_console.modified_time = debug_console.created_time
+	debug_console.text = "res://scenes/Windows/DebugConsole/debug_console_window.tscn"
+	
+	screen_folder.files.append(debug_console)
+	print("Added DebugConsole to Screen folder (Debug mode only)")
 
 func _remove_desktop_system_icons() -> void:
 	"""删除桌面上除了文件管理器之外的所有系统图标"""
@@ -917,13 +973,120 @@ func create_file(parent_path: String, file_name: String, file_type: String = "tx
 
 func update_file_content(file_path: String, new_content: String) -> bool:
 	"""更新文件内容"""
+	var debug_console = get_tree().get_first_node_in_group("debug_console")
+	
+	if debug_console:
+		debug_console.add_info("[ExplorerState] Updating file: " + file_path)
+		debug_console.add_info("[ExplorerState] New content length: " + str(new_content.length()))
+	
+	print("ExplorerState.update_file_content called:")
+	print("  file_path: ", file_path)
+	print("  new_content length: ", new_content.length())
+	
 	var item = get_item_at_path(file_path)
 	if not (item is FileResource):
-		push_error("Item is not a file: " + file_path)
+		var msg = "Item is not a file: " + file_path
+		push_error(msg)
+		if debug_console:
+			debug_console.add_error("[ExplorerState] " + msg)
 		return false
+	
+	print("  Found file resource, updating content")
+	if debug_console:
+		debug_console.add_info("[ExplorerState] Found FileResource, updating...")
 	
 	item.text = new_content
 	item.modified_time = int(Time.get_unix_time_from_system())
 	
 	emit_signal("file_system_changed", "modified", file_path)
+	print("  File content updated successfully")
+	if debug_console:
+		debug_console.add_success("[ExplorerState] File content updated in resource!")
+	
 	return true
+
+# ============ 存档系统支持 ============
+
+func save_file_system() -> Dictionary:
+	"""保存文件系统状态到字典"""
+	var data = {
+		"root_folder": _deep_copy_folder_for_save(root_folder),
+		"recycle_bin": _serialize_recycle_bin()
+	}
+	return data
+
+func load_file_system(saved_root: FolderResource, saved_recycle_bin: Array) -> void:
+	"""从保存的数据加载文件系统"""
+	if saved_root != null:
+		root_folder = saved_root
+		_ensure_metadata(root_folder)
+		_ensure_screen_folder()
+	
+	# 加载回收站
+	recycle_bin.clear()
+	for item_data in saved_recycle_bin:
+		if item_data is Dictionary:
+			var deleted_item = _deserialize_deleted_item(item_data)
+			if deleted_item:
+				recycle_bin.append(deleted_item)
+	
+	# 重新同步 Screen 文件夹
+	call_deferred("_delayed_sync_screen")
+	
+	emit_signal("file_system_changed", "loaded", "root")
+	print("File system loaded from save")
+
+func _deep_copy_folder_for_save(folder: FolderResource) -> FolderResource:
+	"""为保存创建文件夹的深度副本"""
+	var new_folder = FolderResource.new()
+	new_folder.folder_name = folder.folder_name
+	new_folder.is_special = folder.is_special
+	new_folder.created_time = folder.created_time
+	new_folder.modified_time = folder.modified_time
+	
+	# 复制子文件夹
+	for sub in folder.sub_folders:
+		var copied_sub = _deep_copy_folder_for_save(sub)
+		new_folder.sub_folders.append(copied_sub)
+	
+	# 复制文件
+	for file in folder.files:
+		var copied_file = _copy_file(file, file.file_name)
+		new_folder.files.append(copied_file)
+	
+	return new_folder
+
+func _serialize_recycle_bin() -> Array:
+	"""序列化回收站数据"""
+	var serialized: Array = []
+	for item in recycle_bin:
+		var item_dict = {
+			"original_path": item.original_path,
+			"item_name": item.item_name,
+			"item_type": item.item_type,
+			"deleted_time": item.deleted_time,
+			"parent_path": item.parent_path,
+			"resource_data": item.resource_data
+		}
+		serialized.append(item_dict)
+	return serialized
+
+func _deserialize_deleted_item(data: Dictionary) -> DeletedItem:
+	"""反序列化回收站项目"""
+	if not data.has("original_path") or not data.has("item_type") or not data.has("resource_data"):
+		return null
+	
+	var deleted_item = DeletedItem.new(
+		data.get("original_path", ""),
+		data.get("item_type", "file"),
+		data.get("resource_data", null)
+	)
+	
+	if data.has("item_name"):
+		deleted_item.item_name = data["item_name"]
+	if data.has("deleted_time"):
+		deleted_item.deleted_time = data["deleted_time"]
+	if data.has("parent_path"):
+		deleted_item.parent_path = data["parent_path"]
+	
+	return deleted_item

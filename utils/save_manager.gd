@@ -29,6 +29,14 @@ func save_game():
 	var saved_data: Array[SavedData] = []
 	get_tree().call_group("Can_Save", "on_save_game", saved_data)
 	saved_game.saved_data = saved_data
+	
+	# 保存文件系统状态
+	var explorer_state = get_tree().get_first_node_in_group("explorer_state")
+	if explorer_state and explorer_state.has_method("save_file_system"):
+		var fs_data = explorer_state.save_file_system()
+		saved_game.file_system_root = fs_data["root_folder"]
+		saved_game.recycle_bin_data = fs_data["recycle_bin"]
+		print("已保存文件系统状态")
 
 	ResourceSaver.save(saved_game, "user://savegame.tres")
 	print("已存档")
@@ -44,9 +52,6 @@ func load_set() -> void :
 			"MASTER": 0.5,
 			"BGM": 0.5, 
 			"SFX": 0.5, 
-			"SIZE": Vector2(1280,720),
-			"MODE": 1,
-			"UNLOCK": false,
 			"Language": "en",
 			"LanguageDetected": false,
 		}
@@ -58,6 +63,14 @@ func load_game() -> bool :
 	var saved_game: SaveGame = load("user://savegame.tres")
 	if saved_game != null:
 		Global.current_stage_name = saved_game.current_stage_name
+		
+		# 加载文件系统状态
+		var explorer_state = get_tree().get_first_node_in_group("explorer_state")
+		if explorer_state and explorer_state.has_method("load_file_system"):
+			if saved_game.file_system_root != null:
+				explorer_state.load_file_system(saved_game.file_system_root, saved_game.recycle_bin_data)
+				print("已加载文件系统状态")
+		
 		await GameEvents.stage_entered
 		return true
 	else:

@@ -1,10 +1,13 @@
-[gd_scene load_steps=6 format=3 uid="uid://cetftgsyjefxx"]
+[gd_scene load_steps=7 format=3 uid="uid://cetftgsyjefxx"]
 
 [ext_resource type="Script" uid="uid://c8y05xwnw2o8y" path="res://scenes/Windows/FileExplorer/fake_file.gd" id="1_8phc2"]
-[ext_resource type="Texture2D" uid="uid://kh026nuka6qr" path="res://icon.svg" id="1_njjwy"]
 [ext_resource type="PackedScene" uid="uid://c2juslj6p4804" path="res://scenes/Windows/TxtReader/txt_reader.tscn" id="2_fn22d"]
 [ext_resource type="PackedScene" uid="uid://b0iv0yr38vyp2" path="res://scenes/Windows/AudioPlayer/audio_player.tscn" id="3_dra6f"]
 [ext_resource type="PackedScene" uid="uid://dwvl3wic4ojwc" path="res://scenes/Windows/Error/error_window.tscn" id="4_nhhte"]
+[ext_resource type="Texture2D" uid="uid://c4jht2gx818qq" path="res://assets/icon/text_file.png" id="5_nhhte"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nhhte"]
+bg_color = Color(0.20598418, 0.20598418, 0.20598418, 0.48200002)
 
 [node name="File" type="Control"]
 layout_mode = 3
@@ -24,13 +27,15 @@ offset_bottom = 168.0
 [node name="FileIcon" type="TextureRect" parent="VBoxContainer"]
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
-texture = ExtResource("1_njjwy")
+texture = ExtResource("5_nhhte")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="FileName" type="Label" parent="VBoxContainer"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
 text = "1.txt"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -44,3 +49,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/focus = SubResource("StyleBoxFlat_nhhte")
+caret_blink = true

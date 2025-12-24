@@ -22,7 +22,9 @@ offset_left = -48.0
 offset_top = 56.0
 offset_right = -8.0
 offset_bottom = 79.0
-text = "1"
+theme_override_colors/font_color = Color(0.004899827, 0.004899827, 0.004899827, 1)
+text = "123"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="collsition" type="CollisionShape2D" parent="."]

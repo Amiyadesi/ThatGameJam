@@ -15,18 +15,18 @@ var start_delay: float = 5.0  # 玩家进入后等待3秒开始
 var start_timer: float = 0.0
 
 # 敌人移动相关
-var enemy_base_speed: float = 100.0  # 基础速度（缓慢向右）
+var enemy_base_speed: float = 120.0  # 基础速度（缓慢向右）
 var enemy_current_speed: float = 0.0
 var enemy_accelerated: bool = false
 var enemy_acceleration_timer: float = 0.0
-var enemy_acceleration_duration: float = 2.0  # 加速持续2秒
-var enemy_acceleration_multiplier: float = 5.0  # 5倍速
+var enemy_acceleration_duration: float = 4.0  # 加速持续4秒
+var enemy_acceleration_multiplier: float = 10.0  # 5倍速
 
 # 光源扫描相关
 var light_scanning: bool = false
 var light_pause_timer: float = 0.0
 var light_pause_interval: float = 7.5  # 5-10秒的中间值
-var light_scan_speed: float = 300.0  # 光源扫描速度
+var light_scan_speed: float = 1500.0 # 光源扫描速度
 var camera_right_limit: float = 0.0
 
 # 文件夹生成相关
@@ -111,7 +111,7 @@ func _update_light_scanning(delta: float) -> void:
 		if light_global_x >= camera_right_limit:
 			# 到达右限制，停止扫描，重置位置
 			light_scanning = false
-			point_light_2d.position.x = 0
+			point_light_2d.position.x = enemy.position.x
 			light_pause_timer = 0.0
 			# 随机下次暂停时间（5-10秒）
 			light_pause_interval = randf_range(5.0, 10.0)
@@ -187,9 +187,17 @@ func _on_scan_area_exited(body: Node) -> void:
 func _on_death_area_entered(body: Node) -> void:
 	if body is Player:
 		print("Player caught by enemy - closing window!")
-		# 关闭窗口
+		# 延迟触发关闭请求，避免在物理回调中直接操作节点树
 		if win:
-			win.close_requested.emit()
+			# 使用 call_deferred 延迟到物理帧结束后再发出关闭请求
+			call_deferred("_request_window_close")
+
+func _request_window_close() -> void:
+	"""延迟调用的窗口关闭请求函数"""
+	if win and is_instance_valid(win):
+		win.close_requested.emit()
+	if death_area and is_instance_valid(death_area):
+		death_area.queue_free()
 
 func _on_folder_cover(type: String) -> void:
 	print("Folder cover: ", type)
@@ -220,7 +228,7 @@ func _on_folder_scanned(folder: Node) -> void:
 	if folder.has_meta("scan_count"):
 		var count = folder.get_meta("scan_count") + 1
 		folder.set_meta("scan_count", count)
-		if count >= 2:
+		if count >= 1:
 			print("Folder scanned twice, removing")
 			active_folders.erase(folder)
 			folder.queue_free()

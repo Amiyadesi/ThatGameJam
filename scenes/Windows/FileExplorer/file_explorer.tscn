@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://cj6ul71il5p35"]
+[gd_scene load_steps=15 format=3 uid="uid://cj6ul71il5p35"]
 
 [ext_resource type="PackedScene" uid="uid://c71q1jijlnj3a" path="res://scenes/Windows/default_window.tscn" id="1_yq2cf"]
 [ext_resource type="Script" uid="uid://b0ycp0su4m2y7" path="res://scenes/Windows/FileExplorer/file_explorer.gd" id="2_6e6bq"]
@@ -8,6 +8,11 @@
 [ext_resource type="Script" uid="uid://cfhal8iypx8c1" path="res://scenes/Windows/FileExplorer/folder_manager.gd" id="5_iak81"]
 [ext_resource type="Script" uid="uid://bb8jmfkawtbrm" path="res://scenes/Windows/transient_window.gd" id="5_nkyys"]
 [ext_resource type="Script" uid="uid://cgc7cvxhy5f8j" path="res://scenes/Windows/FileExplorer/recycle_bin.gd" id="10_7v6er"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6kkq6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p7h0t"]
+bg_color = Color(0.9882218, 0.9882218, 0.9882218, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_awgmv"]
 corner_radius_top_left = 20
@@ -38,13 +43,23 @@ script = ExtResource("2_6e6bq")
 icon_explorer = ExtResource("3_5hhyl")
 icon_recycle_bin = ExtResource("4_nkyys")
 
-[node name="Tabs" type="TabContainer" parent="Control" index="0"]
+[node name="Panel" type="Panel" parent="Control" index="0"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_6kkq6")
+
+[node name="Tabs" type="TabContainer" parent="Control" index="1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_p7h0t")
 current_tab = 0
 
 [node name="FolderManager" type="VBoxContainer" parent="Control/Tabs" index="1"]
@@ -201,7 +216,7 @@ text = "清空回收站"
 [node name="HFlowContainer" type="HFlowContainer" parent="Control/Tabs/RecycleBin" index="1"]
 layout_mode = 2
 
-[node name="Confirm" type="ConfirmationDialog" parent="Control" index="1"]
+[node name="Confirm" type="ConfirmationDialog" parent="Control" index="2"]
 unique_name_in_owner = true
 oversampling_override = 1.0
 title = "清空确认"

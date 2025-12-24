@@ -19,36 +19,16 @@ func _ready() -> void:
 	body_entered.connect(on_player_entered)
 
 
-func on_player_entered(body: Player) -> void:
-	monitoring = false
-	_add_file()
+func on_player_entered(_body: Player) -> void:
+	set_deferred("monitoring", false)
+	_add_file_to_player_bag(_body)
 	die()
 
-func _add_file() -> void:
-	var explorer_state = get_tree().get_first_node_in_group("explorer_state")
-	if not explorer_state:
-		return
-	
-	# 确定文件类型和目标文件夹
-	var file_type = ""
-	var target_folder_path = "root/Documents"  # 默认
-	
-	if text != "":
-		file_type = "txt"
-		target_folder_path = "root/Documents"
-	elif texture != null:
-		file_type = "png"
-		target_folder_path = "root/Pictures"
-	elif stream != null:
-		file_type = "mp3"
-		target_folder_path = "root/Music"
-	else:
-		file_type = "err"  # 默认
-	
-	# 创建 FileResource
+func _add_file_to_player_bag(player: Player) -> void:
+	# Create FileResource with all properties from ActFile
 	var file_res = FileResource.new()
 	file_res.file_name = file_name
-	file_res.file_type = file_type
+	file_res.file_type = _determine_file_type()
 	file_res.icon = icon
 	file_res.text = text
 	file_res.texture = texture
@@ -56,12 +36,19 @@ func _add_file() -> void:
 	file_res.created_time = int(Time.get_unix_time_from_system())
 	file_res.modified_time = file_res.created_time
 	
-	# 获取目标文件夹
-	var target_folder = explorer_state.get_item_at_path(target_folder_path)
-	if target_folder and target_folder is FolderResource:
-		target_folder.files.append(file_res)
-		target_folder.modified_time = int(Time.get_unix_time_from_system())
-		explorer_state.emit_signal("file_system_changed", "created", target_folder_path + "/" + file_name)
+	# Add to player's bag
+	player.add_file_to_bag(file_res)
+
+func _determine_file_type() -> String:
+	"""Determine file type based on content"""
+	if text != "":
+		return "txt"
+	elif texture != null:
+		return "png"
+	elif stream != null:
+		return "mp3"
+	else:
+		return "err"
 
 func die() -> void:
 	var tween := create_tween()

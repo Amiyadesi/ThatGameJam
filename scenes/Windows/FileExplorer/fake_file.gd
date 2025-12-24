@@ -25,20 +25,58 @@ var file_resource: FileResource = null
 
 
 func _ready() -> void:
-	if icon != null:
-		fileicon.texture = icon
-	filename.text = file_name
+	# 根据文件扩展名自动设置图标
+	_update_icon_by_extension()
+	
+	# 显示文件名，如果是 .exe 文件则隐藏后缀
+	var display_name = file_name
+	if file_name.get_extension().to_lower() == "exe":
+		display_name = file_name.get_basename()  # 使用 get_basename() 去掉扩展名
+	filename.text = display_name
 	rename_line.text_submitted.connect(on_rename_submit)
 
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
-		if icon != null:
-			fileicon.texture = icon
-		filename.text = file_name
+		# 根据文件扩展名自动设置图标
+		_update_icon_by_extension()
+		
+		# 显示文件名，如果是 .exe 文件则隐藏后缀
+		var display_name = file_name
+		if file_name.get_extension().to_lower() == "exe":
+			display_name = file_name.get_basename()  # 使用 get_basename() 去掉扩展名
+		filename.text = display_name
+
+func _update_icon_by_extension() -> void:
+	"""根据文件扩展名自动设置图标"""
+	# 如果已经手动设置了图标，则不自动更新
+	if icon != null:
+		fileicon.texture = icon
+		return
+	
+	# 根据扩展名选择图标
+	var ext = file_name.get_extension().to_lower()
+	var icon_path = ""
+	
+	match ext:
+		"txt":
+			icon_path = "res://assets/icon/text_file.png"
+		"mp3":
+			icon_path = "res://assets/icon/music_file.png"
+		"png":
+			icon_path = "res://assets/icon/picture_file.png"
+		_:
+			icon_path = "res://assets/icon/webicon.png"
+	
+	# 加载并设置图标
+	if ResourceLoader.exists(icon_path):
+		var loaded_icon = load(icon_path)
+		if loaded_icon:
+			fileicon.texture = loaded_icon
 
 func on_rename_submit(_new_text:String) -> void:
 	"""处理重命名提交 - 只更新UI，实际重命名由 folder_container 处理"""
 	rename_line.visible = false
+	
 	
 
 func _gui_input(event: InputEvent) -> void:
@@ -53,44 +91,6 @@ func _gui_input(event: InputEvent) -> void:
 			else:
 				last_click_time = current_time
 
-#func _on_text_changed(new_text: String) -> void:
-#
-	#
-	#var text_name = new_text.strip_edges()
-	#
-	## 基本验证
-	#if text_name == "":
-		#_show_error(tr("FileExplorer_NameEmpty"))
-		#return
-	#
-	#if text_name == original_name:
-		#return  # 和原名相同不算错误，只是不需要重命名
-	#
-	## 自定义验证
-	#if validation_func.is_valid():
-		#var result = validation_func.call(text_name)
-		#if result is String and result != "":
-			#_show_error(result)
-			#return
-#
-#func _validate_name(text_name: String) -> bool:
-	#"""验证名称合法性"""
-	#if text_name == "":
-		#if error_label:
-			#_show_error(tr("FileExplorer_NameEmpty"))
-		#return false
-	#
-	#if text_name == original_name:
-		#return false  # 和原名相同不允许
-	#
-	## 检查非法字符
-	#var invalid_chars = ['/', '\\', ':', '*', '?', '"', '<', '>', '|']
-	#for c in invalid_chars:
-		#if text_name.contains(c):
-			#_show_error(tr("FileExplorer_InvalidChar") + ": " + c)
-			#return false
-	#
-	#return true
 func open_file():
 	var ext = file_name.get_extension().to_lower()
 	var window_scene: PackedScene
@@ -105,7 +105,7 @@ func open_file():
 		if window_path != "":
 			window_scene = load(window_path)
 			if window_scene:
-				var window = window_scene.instantiate()
+				var window :DefaultWindow= window_scene.instantiate()
 				window.spawner = self
 				var mgr = get_tree().get_first_node_in_group("window_manager")
 				if mgr != null:
@@ -121,11 +121,16 @@ func open_file():
 					elif window.position.y + window.size.y > screen_size.y:
 						window.position.y = screen_size.y - window.size.y
 					mgr.add_managed_window(window)
+					# 设置窗口标题和图标，.exe 文件去掉后缀
+					var window_title = file_name.get_basename()  # 去掉 .exe 后缀
+					window.set_window_title_and_icon(window_title, icon)
 				else:
 					add_child(window)
-				
-				# 如果是回收站，设置回收站状态
+			
+			# 如果是回收站，设置回收站状态
 				if is_recycle_bin:
+					var recycle_icon_tex = icon if icon else load("res://assets/icon/RecycleBin.png")
+					window.set_window_icon(recycle_icon_tex)
 					var ctrl = window.get_node_or_null("Control")
 					if ctrl and ctrl.has_method("set_recycle_bin_state"):
 						ctrl.set_recycle_bin_state(true)
@@ -136,15 +141,15 @@ func open_file():
 		window_scene = txt_window
 	elif ext == "mp3":
 		window_scene = mp3_window
-	elif ext == "png":
-		window_scene = png_window
+	#elif ext == "png":
+		#window_scene = png_window
 	else:
 		_show_error("format is not supported")
 		return
 		
 	
 	if window_scene:
-		var window = window_scene.instantiate()
+		var window :DefaultWindow= window_scene.instantiate()
 		window.spawner = self
 		var mgr = get_tree().get_first_node_in_group("window_manager")
 		if mgr != null:
@@ -160,6 +165,7 @@ func open_file():
 			elif window.position.y + window.size.y > screen_size.y:
 				window.position.y = screen_size.y - window.size.y
 			mgr.add_managed_window(window)
+			
 		else:
 			add_child(window)
 		
@@ -194,6 +200,7 @@ func _get_file_path() -> String:
 
 func rename() -> void:
 	rename_line.visible = true
+	filename.text = ""
 	
 func _show_error(new_text:String) -> void:
 	var window :DefaultWindow= err_window.instantiate()
@@ -235,10 +242,14 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	"""开始拖动时返回拖动数据"""
 	# 创建拖动预览
 	var preview = TextureRect.new()
-	if icon:
-		preview.texture = icon
+	
+	# 使用当前显示的图标（fileicon.texture）
+	if fileicon and fileicon.texture:
+		preview.texture = fileicon.texture
 	else:
-		preview.texture = preload("res://assets/icon/webicon.png") if ResourceLoader.exists("res://assets/icon/file.png") else null
+		# 如果没有图标，使用默认图标
+		preview.texture = load("res://assets/icon/webicon.png") if ResourceLoader.exists("res://assets/icon/webicon.png") else null
+	
 	preview.custom_minimum_size = Vector2(48, 48)
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

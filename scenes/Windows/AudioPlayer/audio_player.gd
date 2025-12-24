@@ -14,10 +14,10 @@ const PLAYING := preload("res://assets/icon/playing.png")
 @onready var right: Button = %Right
 @onready var disc: Panel = %Disc
 
-var current_stream:AudioStream
+var current_stream: AudioStream
 var is_dragging: bool = false
-var paused_time: float = 0.0
-var tween:Tween
+var rotation_speed: float = 180.0  # 每秒旋转180度（0.5圈/秒）
+var is_rotating: bool = false  # 控制disc是否旋转
 
 func _ready() -> void:
 	button.pressed.connect(_on_button_pressed)
@@ -27,6 +27,9 @@ func _ready() -> void:
 	music_slider.drag_started.connect(_on_drag_started)
 	music_slider.drag_ended.connect(_on_drag_ended)
 	audio_stream_player.finished.connect(_on_finished)
+	
+	# 设置disc的旋转中心
+	
 	await get_parent().ready
 	
 	position = Vector2.ZERO
@@ -57,48 +60,58 @@ func _on_right_pressed() -> void:
 	audio_stream_player.seek(clampf(pos + 10,0,audio_stream_player.stream.get_length()))
 
 func _process(delta: float) -> void:
+	# 更新播放进度
 	if audio_stream_player.playing and not is_dragging:
 		var pos = audio_stream_player.get_playback_position()
 		music_slider.value = pos
 		start_time.text = format_time(pos)
+	
+	# 旋转disc（使用角速度）
+	if is_rotating:
+		disc.pivot_offset = disc.size / 2
+		disc.rotation_degrees += rotation_speed * delta
+		# 保持角度在0-360范围内（可选，防止数值过大）
+		if disc.rotation_degrees >= 360:
+			disc.rotation_degrees -= 360
 
 func _on_button_pressed() -> void:
 	if audio_stream_player.playing:
-		tween.kill()
-		paused_time = audio_stream_player.get_playback_position()
-		audio_stream_player.stop()
+		# 暂停播放和disc旋转
+		audio_stream_player.stream_paused = true
+		is_rotating = false
 		button.icon = PAUSE
 	else:
-		audio_stream_player.play()
-		if paused_time > 0.0:
-			audio_stream_player.seek(paused_time)
-		button.icon = PLAYING
-		disc.pivot_offset = disc.size/2
-		tween = create_tween()
-		tween.set_loops()
-		tween.tween_property(disc,"rotation_degrees",360,audio_stream_player.stream.get_length()*.02).from(0)    
+		# 开始/恢复播放和disc旋转
+		if audio_stream_player.stream_paused:
+			# 从暂停状态恢复
+			audio_stream_player.stream_paused = false
+		else:
+			# 首次播放
+			audio_stream_player.play()
+		is_rotating = true
+		button.icon = PLAYING    
 
 func _on_slider_changed(value: float) -> void:
-	if is_dragging:
-		if tween.is_valid() && tween.is_running():
-			tween.kill()
-		start_time.text = format_time(value)
-	else:
-		start_time.text = format_time(value)
+	start_time.text = format_time(value)
 
 func _on_drag_started() -> void:
 	is_dragging = true
+	# 拖拽时暂停disc旋转
+	is_rotating = false
 
-func _on_drag_ended(changed: bool) -> void:
+func _on_drag_ended(_changed: bool) -> void:
 	is_dragging = false
+	# 拖拽结束后，跳转到新位置
 	audio_stream_player.seek(music_slider.value)
-	tween = create_tween()
-	tween.tween_property(disc,"rotation_degrees",360,audio_stream_player.stream.get_length()*.02)   
-	tween.set_loops()
-	tween.tween_property(disc,"rotation_degrees",360,audio_stream_player.stream.get_length()*.02).from(0)    
+	
+	# 如果音频正在播放，恢复disc旋转（从当前角度继续）
+	if audio_stream_player.playing:
+		is_rotating = true    
 
 
 func _on_finished() -> void:
+	# 音频播放完成时停止disc旋转
+	is_rotating = false
 	button.icon = PAUSE
 	music_slider.value = 0
 	start_time.text = "0:00"
@@ -108,7 +121,3 @@ func format_time(seconds: float) -> String:
 	var secs = int(seconds) % 60
 	var ms = int((seconds - int(seconds)) * 100)
 	return "%d:%02d.%02d" % [mins, secs, ms]
-
-
-func _on_music_slider_mouse_entered() -> void:
-	print("666")

@@ -13,6 +13,7 @@ class_name DefaultWindow
 # Called when the node enters the scene tree for the first time.
 const FAKE_TITLE_SCENE := preload("uid://crfmn6sp14ivx")
 const WINDOW_BOTTEM := preload("uid://dt78rieeton71")
+const SLIDER_PHYSICS_MANAGER := preload("res://scenes/Windows/SliderPhysics/slider_physics_manager.gd")
 
 signal anchor_screen_pos_changed(pos: Vector2)
 
@@ -89,6 +90,7 @@ var _initially_visible: bool = true
 # 自动生成和管理窗口底部条
 var _window_bottem: StaticBody2D = null
 var canvaslayer:CanvasLayer
+var slider_physics_manager: Node = null
 
 func _get_screen_size() -> Vector2:
 	# 使用当前屏幕的物理尺寸，确保相对坐标针对电脑屏幕而非主窗口视口
@@ -151,6 +153,12 @@ func _ready() -> void:
 
 	# 初始化窗口底部条
 	_create_window_bottem()
+	
+	# 创建并设置 SliderPhysicsManager
+	slider_physics_manager = SLIDER_PHYSICS_MANAGER.new()
+	slider_physics_manager.name = "SliderPhysicsManager"
+	add_child(slider_physics_manager)
+	slider_physics_manager.setup(self)
 
 func _create_anchor_node() -> void:
 	"""在主场景中创建锚点节点"""
@@ -423,6 +431,11 @@ func _register_traveler_enter(traveler: Node) -> void:
 		# 首个进入时重置共享倒计时
 		if _travelers_inside.size() == 1:
 			_inside_time_left = inside_time_limit
+		
+		# 通知 SliderPhysicsManager 玩家进入
+		if slider_physics_manager != null and traveler.is_in_group("portal_travelers"):
+			slider_physics_manager.on_player_entered(traveler)
+	
 	_enter_count += 1
 	_show_transition_effect(true)
 
@@ -431,6 +444,11 @@ func _register_traveler_exit(traveler: Node) -> void:
 		_travelers_inside.clear()
 	else:
 		_travelers_inside.erase(traveler)
+		
+		# 通知 SliderPhysicsManager 玩家退出
+		if slider_physics_manager != null and traveler.is_in_group("portal_travelers"):
+			slider_physics_manager.on_player_exited(traveler)
+	
 	# 无人时重置倒计时
 	if _travelers_inside.is_empty():
 		_inside_time_left = inside_time_limit
@@ -535,7 +553,7 @@ func _create_window_bottem() -> void:
 func _update_window_bottem() -> void:
 	if _window_bottem == null or not is_instance_valid(_window_bottem):
 		return
-	_window_bottem.position = Vector2(0, size.y - 3)
+	_window_bottem.position = Vector2(0, size.y - 5)
 
 
 func _update_status_ui() -> void:
@@ -819,6 +837,22 @@ func set_window_icon(tex: Texture2D) -> void:
 	icon = tex
 	if _fake_title != null and is_instance_valid(_fake_title) and _fake_title.has_method("set_icon"):
 		_fake_title.set_icon(tex)
+
+func set_window_title(new_title: String) -> void:
+	"""设置窗口标题并更新假标题"""
+	title = new_title
+	if _fake_title != null and is_instance_valid(_fake_title) and _fake_title.has_method("set_title"):
+		_fake_title.set_title(new_title, hor_alignment, title_color)
+
+func set_window_title_and_icon(new_title: String, new_icon: Texture2D) -> void:
+	"""同时设置窗口标题和图标并更新假标题"""
+	title = new_title
+	icon = new_icon
+	if _fake_title != null and is_instance_valid(_fake_title):
+		if _fake_title.has_method("set_title"):
+			_fake_title.set_title(new_title, hor_alignment, title_color)
+		if _fake_title.has_method("set_icon"):
+			_fake_title.set_icon(new_icon)
 
 func _init_resize_handles() -> void:
 	if lock_resize:
@@ -1117,6 +1151,10 @@ func _sync_anchor_to_position_if_pinned() -> void:
 		_anchor_world_pos = Vector2(position)
 
 func _exit_tree() -> void:
+	# 清理 SliderPhysicsManager
+	if slider_physics_manager != null and is_instance_valid(slider_physics_manager):
+		slider_physics_manager.cleanup()
+	
 	# 释放时清理锚点，避免重名锚点残留导致后续窗口无法正常重建
 	if _anchor_node != null and is_instance_valid(_anchor_node):
 		_anchor_node.queue_free()

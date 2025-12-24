@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://d0tnf8ief854p"]
 
-[ext_resource type="Script" uid="uid://y3etwsqoh2pj" path="res://tests/test_explorer_state.gd" id="1_37kl0"]
+[ext_resource type="Script" uid="uid://0jyl4sajvpl5" path="res://tests/run_integration_tests.gd" id="1_37kl0"]
 
 [node name="Node2D" type="Node2D"]
 script = ExtResource("1_37kl0")

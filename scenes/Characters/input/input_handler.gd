@@ -43,7 +43,10 @@ func _ready() -> void:
 		_sync_abilities_from_character()
 	
 	if debug_mode:
-		print("[InputHandler] 输入处理器已初始化，角色: %s" % (character.name if character else "None"))
+		var char_name: String = "None"
+		if character:
+			char_name = character.name
+		print("[InputHandler] 输入处理器已初始化，角色: %s" % char_name)
 
 func _process(delta: float) -> void:
 	_handle_movement_input()
@@ -78,8 +81,8 @@ func _handle_action_input() -> void:
 	if Input.is_action_just_pressed("jump") and can_jump:
 		is_jump_held = true
 		jump_hold_time = 0.0
-		jump_pressed.emit()
 		_buffer_input("jump", true)
+		jump_pressed.emit()
 	
 	if Input.is_action_just_released("jump") && can_jump:
 		is_jump_held = false
@@ -89,8 +92,8 @@ func _handle_action_input() -> void:
 	if Input.is_action_just_pressed("dash") and can_dash:
 		is_dash_held = true
 		dash_hold_time = 0.0
-		dash_pressed.emit()
 		_buffer_input("dash", true)
+		dash_pressed.emit()
 	
 	if Input.is_action_just_released("dash") && can_dash:
 		is_dash_held = false

@@ -161,10 +161,11 @@ autowrap_mode = 3
 [node name="HBoxContainer2" type="HBoxContainer" parent="AudioPlayer/Panel/VBoxContainer"]
 layout_mode = 2
 mouse_filter = 0
-theme_override_constants/separation = 30
+theme_override_constants/separation = 20
 
 [node name="StartTime" type="Label" parent="AudioPlayer/Panel/VBoxContainer/HBoxContainer2"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "0：00：00"
 

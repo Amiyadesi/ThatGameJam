@@ -21,7 +21,7 @@ func enter(_data: Dictionary = {}) -> void:
 		animation.play("move")
 		is_move = true
 		MusicPlayer.play_sfx("Move")
-	character.can_jump = false
+	character.can_jump = true
 	if character.current_dash_count < 1:
 		character.restore_dash(1)
 	# 获取输入处理器
@@ -66,17 +66,16 @@ func _on_movement_input(direction: Vector2) -> void:
 
 
 
-# 处理跳跃按下
+# 处理跳跃按下 - 立即进入 jump 状态开始蓄力
 func _on_jump_pressed() -> void:
-	character.can_jump = false
-	character.velocity.y = -character.jump_speed
-	input_handler.consume_buffered_input("jump")
-	MusicPlayer.play_sfx("Jump")
-	change_state("jump")
+	if not _can_jump():
+		return
 	
-
-
-
+	character.can_jump = false
+	input_handler.consume_buffered_input("jump")
+	
+	# 立即进入 jump 状态，不应用跳跃速度（等待松开按键）
+	change_state("jump")
 
 # 更新土狼时间
 func _update_coyote_time(delta: float) -> void:
@@ -91,12 +90,11 @@ func _update_coyote_time(delta: float) -> void:
 # 检查是否应该转换到下落状态
 func _check_fall_transition() -> void:
 	if is_falling and coyote_timer <= 0.0:
-		character.can_jump = false
 		change_state("fall")
 
 # 检查是否可以跳跃
 func _can_jump() -> bool:
-	return (coyote_timer > 0.0 && input_handler.has_buffered_input("jump")) && character.can_jump
+	return (coyote_timer > 0.0 || input_handler.has_buffered_input("jump")) && character.can_jump
 
 func can_transition_to(_target_state: String) -> bool:
 	return true

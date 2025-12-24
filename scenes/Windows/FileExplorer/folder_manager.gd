@@ -97,6 +97,106 @@ func _ready() -> void:
 		explorer_state.navigation_changed.connect(_on_navigation_changed)
 	
 	_update_breadcrumb()
+	
+	# 连接窗口的玩家进入事件
+	_connect_to_window_events()
+
+func _deposit_player_files() -> void:
+	"""Deposit files from player's bag into the current folder"""
+	# Get player reference
+	var player = Global.player
+	if not player:
+		push_warning("Player reference not available, skipping file deposit")
+		return
+	
+	# Check if player has files in bag
+	if not player.has_files_in_bag():
+		return
+	
+	# Get files from player's bag
+	var files = player.take_files_from_bag()
+	
+	# Get current folder from explorer_state
+	if not explorer_state:
+		push_warning("ExplorerState not available, files remain in player bag")
+		# Put files back in bag since we couldn't deposit them
+		for file_res in files:
+			player.add_file_to_bag(file_res)
+		return
+	
+	var current_folder = explorer_state.get_item_at_path(current_path)
+	if not (current_folder is FolderResource):
+		push_warning("Current path is not a folder, files remain in player bag")
+		# Put files back in bag since we couldn't deposit them
+		for file_res in files:
+			player.add_file_to_bag(file_res)
+		return
+	
+	# Add each file to the current folder
+	for file_res in files:
+		current_folder.files.append(file_res)
+		current_folder.modified_time = int(Time.get_unix_time_from_system())
+		explorer_state.emit_signal("file_system_changed", "created", current_path + "/" + file_res.file_name)
+	
+	# Refresh the display if files were added
+	if files.size() > 0:
+		refresh_current_folder()
+
+func _connect_to_window_events() -> void:
+	"""Connect to the parent window's traveler enter event"""
+	# 向上查找父窗口
+	var window = _find_parent_window()
+	if window and window is DefaultWindow:
+		# 如果窗口已经有玩家在内，立即存入文件
+		if not window._travelers_inside.is_empty():
+			_deposit_player_files()
+		# 注意：DefaultWindow 没有直接的信号，我们需要通过其他方式监听
+		# 由于没有信号，我们使用轮询方式检查玩家是否进入
+		_start_player_detection()
+	else:
+		push_warning("Could not find parent DefaultWindow for FolderManager")
+
+func _find_parent_window() -> Node:
+	"""Find the parent DefaultWindow"""
+	var parent = get_parent()
+	while parent != null:
+		if parent is DefaultWindow:
+			return parent
+		parent = parent.get_parent()
+	return null
+
+var _player_detection_timer: Timer = null
+var _player_was_inside: bool = false
+
+func _start_player_detection() -> void:
+	"""Start polling to detect when player enters the window"""
+	if _player_detection_timer != null:
+		return
+	
+	_player_detection_timer = Timer.new()
+	_player_detection_timer.wait_time = 0.1  # 检查频率：每0.1秒
+	_player_detection_timer.timeout.connect(_check_player_entered)
+	add_child(_player_detection_timer)
+	_player_detection_timer.start()
+
+func _check_player_entered() -> void:
+	"""Check if player has entered the window"""
+	var window = _find_parent_window()
+	if not window or not window is DefaultWindow:
+		return
+	
+	var player_inside = not window._travelers_inside.is_empty()
+	
+	# 检测玩家从外部进入窗口的时刻
+	if player_inside and not _player_was_inside:
+		_on_player_entered_window()
+	
+	_player_was_inside = player_inside
+
+func _on_player_entered_window() -> void:
+	"""Called when player enters the window"""
+	print("Player entered file explorer window - depositing files from bag")
+	_deposit_player_files()
 
 func _on_spawn_container(folder_res: FolderResource) -> void:
 	# 查找是否已存在该容器

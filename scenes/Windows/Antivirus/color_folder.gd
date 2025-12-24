@@ -44,7 +44,7 @@ func check_cover() -> void:
 		return
 	
 	var my_rect = get_rect()
-	var scan_rect = scan_area.get_rect()
+	var scan_rect = get_area_rect(scan_area)
 	var overlap = my_rect.intersection(scan_rect)
 	var overlap_area = overlap.size.x * overlap.size.y
 	var my_area = my_rect.size.x * my_rect.size.y
@@ -61,6 +61,26 @@ func get_rect() -> Rect2:
 	var shape = $CollisionShape2D.shape as RectangleShape2D
 	if shape:
 		return Rect2(global_position - shape.size / 2.0, shape.size)
+	return Rect2()
+
+func get_area_rect(area: Area2D) -> Rect2:
+	"""获取 Area2D 的碰撞矩形"""
+	if not area:
+		return Rect2()
+	
+	# 查找 Area2D 的 CollisionShape2D
+	for child in area.get_children():
+		if child is CollisionShape2D:
+			var shape = (child as CollisionShape2D).shape
+			if shape is CircleShape2D:
+				var radius = (shape as CircleShape2D).radius
+				var pos = area.global_position + (child as CollisionShape2D).position
+				return Rect2(pos - Vector2(radius, radius), Vector2(radius * 2, radius * 2))
+			elif shape is RectangleShape2D:
+				var size = (shape as RectangleShape2D).size
+				var pos = area.global_position + (child as CollisionShape2D).position
+				return Rect2(pos - size / 2.0, size)
+	
 	return Rect2()
 
 func check_scan() -> void:

@@ -30,6 +30,8 @@ GameEvents="*res://utils/game_events.gd"
 SaveManager="*res://utils/save_manager.gd"
 MusicPlayer="*res://utils/music_player.tscn"
 TranslationManager="*res://utils/translation_manager.gd"
+InputBlocker="*res://utils/input_blocker.gd"
+DebugHelper="*res://utils/debug_helper.gd"
 
 [debug]
 

@@ -31,6 +31,9 @@ var dash_cooldown_timer: Timer
 var can_interact:bool
 var current_npc:Character
 
+# File bag system - stores collected files temporarily
+var file_bag: Array[FileResource] = []
+
 func _ready() -> void:
 	super._ready()
 	Global.player = self
@@ -183,6 +186,20 @@ func on_dialogue_start(_id:String, bo: bool) -> void:
 		is_in_dia = true
 		freeze()
 
+# File bag management methods
+func add_file_to_bag(file_res: FileResource) -> void:
+	"""Add a file to the player's bag"""
+	file_bag.append(file_res)
+
+func take_files_from_bag() -> Array[FileResource]:
+	"""Get all files from the bag and clear it"""
+	var files = file_bag.duplicate()
+	file_bag.clear()
+	return files
+
+func has_files_in_bag() -> bool:
+	"""Check if the bag has files"""
+	return not file_bag.is_empty()
 
 func _on_dash_cooldown_timeout():
 	set_dash(true)

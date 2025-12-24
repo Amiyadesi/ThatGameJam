@@ -62,6 +62,10 @@ func load_and_add_folder() -> void:
 	selected_item = null
 	selected_item_path = ""
 
+	var debug_console = get_tree().get_first_node_in_group("debug_console")
+	if debug_console:
+		debug_console.add_info("[FolderContainer] Loading folder: " + current_folder.folder_name)
+
 	# 添加文件夹和文件控件
 	for sub_folder_res in current_folder.sub_folders:
 		var folder: Folder = FolderScene.instantiate()
@@ -80,6 +84,12 @@ func load_and_add_folder() -> void:
 		h_flow_container.add_child(file)
 		# 监听文件输入事件
 		file.connect("gui_input", Callable(self, "_on_file_gui_input").bind(file, file_res))
+		
+		# 调试：显示加载的文件信息
+		if debug_console and file_res.file_type == "txt":
+			debug_console.add_info("[FolderContainer] Loaded TXT file: " + file_res.file_name)
+			debug_console.add_info("[FolderContainer] Content length: " + str(file_res.text.length()))
+			debug_console.add_info("[FolderContainer] file_resource reference: " + str(file.file_resource))
 	
 	# 如果当前是 Screen 文件夹，监听变化并同步
 	if current_folder.is_special and current_folder.folder_name == "Screen":

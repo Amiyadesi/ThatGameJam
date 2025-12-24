@@ -6,9 +6,10 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uoaol"]
 size = Vector2(100, 100)
 
-[node name="ColorFolder" type="Area2D"]
+[node name="ColorFolder" type="Area2D" node_paths=PackedStringArray("scan_area")]
+z_index = 100
 script = ExtResource("1_l0cfm")
-type = null
+scan_area = NodePath(".")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_uoaol")

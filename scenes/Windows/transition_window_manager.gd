@@ -170,9 +170,7 @@ func add_managed_window(win: Window) -> void:
 		transient_windows.append(win)
 		update_input_blocking()
 	print("新增可穿梭窗口: ", win.name)
-	# 不再强制 hide/show，以避免在无相机模式下的嵌入状态被打断
 
-# 已移除 finalize 可见性逻辑，改为窗口内部延迟创建假标题
 
 func spawn_window_ahead_of(spawner: Node2D) -> void:
 	# 技能窗口：禁拉伸但可拖动（fixed_enabled=false），
@@ -653,15 +651,34 @@ func _enter_window_for_traveler(traveler: Node, win: Window) -> void:
 	# 仅玩家进入时才暂停相机跟随
 	if traveler == player and _has_active_camera() and camera != null and camera.has_method("pause_following"):
 		camera.pause_following()
-	# OS 屏幕空间的旅行者原点；本地位置 = 屏幕原点 - 窗口原点
+	
+	# 获取旅行者当前的 OS 屏幕坐标
 	var traveler_screen_origin := _get_node_screen_origin_os(traveler)
-	var win_origin := _get_window_origin_screen(win)
-	var local_pos = traveler_screen_origin - win_origin
+	
+	# 获取目标窗口的 viewport 和 canvas 变换
+	var win_viewport: Viewport = null
+	var win_canvas_tf: Transform2D = Transform2D.IDENTITY
+	var inv_win_canvas_tf: Transform2D = Transform2D.IDENTITY
+	
+	if win.is_inside_tree() and win.has_method("get_viewport"):
+		var vp = win.call("get_viewport")
+		if vp is Viewport:
+			win_viewport = vp
+			win_canvas_tf = win_viewport.get_canvas_transform()
+			inv_win_canvas_tf = win_canvas_tf.affine_inverse()
+	
+	# 计算在窗口内的屏幕坐标（相对于窗口 OS 原点）
+	var win_origin := Vector2(win.position)
+	var screen_pos_in_win = traveler_screen_origin - win_origin
+	
+	# 通过逆 canvas 变换得到窗口内的世界坐标
+	var local_pos = inv_win_canvas_tf * screen_pos_in_win
+	
 	var old_parent = traveler.get_parent()
 	if old_parent != null:
 		old_parent.remove_child(traveler)
 	win.add_child(traveler)
-	traveler.position = local_pos
+	traveler.global_position = local_pos
 	_notify_window_enter(win, traveler)
 	traveler_current_window[traveler] = win
 
@@ -669,8 +686,29 @@ func _exit_window_for_traveler(traveler: Node, win: Window, camera_delta: Vector
 	if traveler == null:
 		return
 	_clear_all_proxies_for(traveler)
-	# 旅行者在 OS 屏幕上的原点坐标
-	var screen_pos = _get_window_origin_screen(win) + traveler.position
+	
+	# 获取窗口的 viewport 和 canvas 变换
+	# 如果窗口正在关闭，可能无法获取 viewport，使用备用方案
+	var win_viewport: Viewport = null
+	var win_canvas_tf: Transform2D = Transform2D.IDENTITY
+	
+	if win.is_inside_tree() and win.has_method("get_viewport"):
+		var vp = win.call("get_viewport")
+		if vp is Viewport:
+			win_viewport = vp
+			win_canvas_tf = win_viewport.get_canvas_transform()
+	
+	# 如果无法获取窗口的 canvas 变换，使用简单的位置计算
+	var screen_pos: Vector2
+	if win_viewport != null:
+		# 旅行者在窗口内的局部位置，通过 canvas 变换转换到屏幕坐标
+		var screen_pos_in_win = win_canvas_tf * traveler.global_position
+		# 加上窗口的 OS 原点得到 OS 屏幕坐标
+		screen_pos = Vector2(win.position) + screen_pos_in_win
+	else:
+		# 备用方案：直接使用位置（假设无相机变换）
+		screen_pos = Vector2(win.position) + traveler.position
+	
 	var old_parent = traveler.get_parent()
 	if old_parent != null:
 		old_parent.remove_child(traveler)
@@ -678,11 +716,13 @@ func _exit_window_for_traveler(traveler: Node, win: Window, camera_delta: Vector
 		original_parent.add_child(traveler)
 	else:
 		add_child(traveler)
-	# 计算世界坐标：world = inv(canvas) * (screen_pos - MainWindow.OSOrigin)
-	var canvas_tf := get_viewport().get_canvas_transform()
-	var inv_tf := canvas_tf.affine_inverse()
+	
+	# 计算世界坐标：使用主窗口的 canvas 变换的逆变换
+	var main_canvas_tf := get_viewport().get_canvas_transform()
+	var inv_tf := main_canvas_tf.affine_inverse()
 	var world_pos = inv_tf * (screen_pos - Vector2(get_window().position))
 	traveler.global_position = world_pos
+	
 	var embedded := false
 	if win.has_method("is_window_embedded"):
 		embedded = win.is_window_embedded()
@@ -707,7 +747,7 @@ func _exit_window_for_traveler(traveler: Node, win: Window, camera_delta: Vector
 
 func _push_window_out_of_safe_zone(win: Window, camera_delta: Vector2) -> void:
 	# 安全矩形（屏幕中心区域），基于主窗口实际屏幕尺寸
-	if win.size < Vector2i(1080,720):
+	if win.size < Vector2i(720,405):
 		var screen_size = Vector2(get_window().size)
 		var safe_size = screen_size * safe_rect_ratio
 		var safe_rect = Rect2((screen_size - safe_size) / 2.0, safe_size)
@@ -940,27 +980,91 @@ func _is_window_movable(win: Window) -> bool:
 
 
 func _on_window_close(win: Window) -> void:
-	"""子窗口关闭：删除节点；若玩家在其中则判定为死亡（不退出游戏）"""
-	if win == null:
+	"""子窗口关闭：先驱逐所有旅行者，然后删除节点"""
+	if win == null or not is_instance_valid(win):
 		return
-	var camera_delta := Vector2.ZERO
-	if camera != null:
-		camera_delta = camera.global_position - last_camera_pos
-	# 先记录占用者，但不统一驱逐；逐个传送回主世界并按各自逻辑处理
+	
+	# 立即断开信号连接，防止重复触发
+	if win.is_connected("close_requested", Callable(self, "_on_window_close")):
+		win.disconnect("close_requested", Callable(self, "_on_window_close"))
+	
+	# 在窗口关闭前，先保存窗口的 viewport 和 canvas 变换信息
+	var win_viewport: Viewport = null
+	var win_canvas_tf: Transform2D = Transform2D.IDENTITY
+	var win_position: Vector2 = Vector2(win.position)
+	
+	if win.is_inside_tree() and win.has_method("get_viewport"):
+		var vp = win.call("get_viewport")
+		if vp is Viewport:
+			win_viewport = vp
+			win_canvas_tf = win_viewport.get_canvas_transform()
+	
+	# 先记录占用者
 	var occupants: Array = []
 	for t in traveler_current_window.keys():
 		if traveler_current_window[t] == win:
 			occupants.append(t)
 	if player != null and player.get_parent() == win and not occupants.has(player):
 		occupants.append(player)
+	
+	# 逐个传送回主世界（使用保存的变换信息）
 	for t in occupants:
 		if t == null or (t is Object and not is_instance_valid(t)):
 			continue
-		_exit_window_for_traveler(t, win, camera_delta)
+		
+		# 手动计算退出位置（不依赖窗口的 viewport）
+		var screen_pos: Vector2
+		if win_viewport != null and t is Node2D:
+			# 使用保存的 canvas 变换
+			var screen_pos_in_win = win_canvas_tf * (t as Node2D).global_position
+			screen_pos = win_position + screen_pos_in_win
+		elif t is Node2D:
+			# 备用方案：直接使用位置
+			screen_pos = win_position + (t as Node2D).position
+		else:
+			continue
+		
+		# 移除旅行者
+		var old_parent = t.get_parent()
+		if old_parent != null:
+			old_parent.remove_child(t)
+		if original_parent != null:
+			original_parent.add_child.call_deferred(t)
+		else:
+			add_child(t)
+		await original_parent.child_entered_tree
+		# 计算世界坐标
+		var main_canvas_tf := get_viewport().get_canvas_transform()
+		var inv_tf := main_canvas_tf.affine_inverse()
+		var world_pos = inv_tf * (screen_pos - Vector2(get_window().position))
+		(t as Node2D).global_position = world_pos
+		
+		# 清理状态
+		_clear_all_proxies_for(t)
+		_notify_window_exit(win, t)
+		if not traveler_cooldowns.has(t):
+			traveler_cooldowns[t] = {}
+		traveler_cooldowns[t][win] = cooldown_time
+		traveler_current_window[t] = null
+		
+		# 玩家特殊处理
 		if t == player:
 			player_dead = true
 			player.visible = false
 			player.process_mode = Node.PROCESS_MODE_DISABLED
+			# 恢复相机
+			if _has_active_camera() and camera != null:
+				var embedded := false
+				if win.has_method("is_window_embedded"):
+					embedded = win.is_window_embedded()
+				if embedded:
+					if camera.has_method("resume_following"):
+						camera.resume_following()
+				else:
+					if camera.has_method("resume_following_after"):
+						camera.resume_following_after(camera_resume_delay)
+					else:
+						camera.resume_following()
 	
 	# 处理子 transient 窗口：当父窗口关闭时，子 transient 窗口也应被移除
 	for child in win.get_children():
@@ -1003,9 +1107,6 @@ func _on_window_close(win: Window) -> void:
 		if is_instance_valid(dot):
 			dot.queue_free()
 		_debug_dots.erase(win)
-	# 断开关闭信号连接
-	if win.is_connected("close_requested", Callable(self, "_on_window_close")):
-		win.disconnect("close_requested", Callable(self, "_on_window_close"))
 	# 删除窗口节点
 	if win.popup_wm_hint:
 		var tween = win.create_tween()
@@ -1031,43 +1132,72 @@ func _get_player_screen_rect() -> Rect2:
 
 
 func _get_node_screen_origin_os(node: Node) -> Vector2:
-	"""获取任意 CanvasItem 在 OS 屏幕坐标中的原点（不依赖相机）。
-	逻辑：origin_screen_os = host_window.OS_origin + node.get_global_transform_with_canvas().origin
-	其中 host_window 为承载该节点的顶层 DefaultWindow；若无，则为主窗口。
+	"""获取任意 CanvasItem 在 OS 屏幕坐标中的原点（考虑相机变换）。
+	逻辑：origin_screen_os = host_window.OS_origin + canvas_transform * node.global_position
+	其中 canvas_transform 包含了相机的 zoom/rotation/offset 变换。
 	"""
 	if node == null or not (node is CanvasItem):
 		return Vector2.ZERO
 	var ci: CanvasItem = node
-	var origin_canvas: Vector2 = ci.get_global_transform_with_canvas().origin
-	# 默认主窗口 OS 原点
-	var host_origin_os: Vector2 = Vector2(get_window().position)
-	# 向上查找最近的 DefaultWindow 作为宿主窗口
+	
+	# 查找宿主窗口和对应的 viewport
+	var host_window: Window = get_window()
+	var host_viewport: Viewport = get_viewport()
 	var n: Node = ci
 	while n != null:
 		if n is DefaultWindow:
-			host_origin_os = Vector2((n as DefaultWindow).position)
+			host_window = n as DefaultWindow
+			# 获取窗口的 viewport（如果窗口在场景树中）
+			if host_window.is_inside_tree() and host_window.has_method("get_viewport"):
+				var vp = host_window.call("get_viewport")
+				if vp is Viewport:
+					host_viewport = vp
 			break
 		n = n.get_parent()
-	return host_origin_os + origin_canvas
+	
+	# 获取该 viewport 的 canvas 变换（包含相机效果）
+	var canvas_tf: Transform2D = Transform2D.IDENTITY
+	if host_viewport != null:
+		canvas_tf = host_viewport.get_canvas_transform()
+	
+	# 将节点的全局位置通过 canvas 变换转换到屏幕坐标
+	var screen_pos: Vector2 = canvas_tf * ci.global_position
+	
+	# 加上宿主窗口的 OS 原点
+	var host_origin_os: Vector2 = Vector2(host_window.position)
+	return host_origin_os + screen_pos
 
 
 func _get_traveler_screen_rect(traveler: Node) -> Rect2:
 	"""获取旅行者在 OS 屏幕坐标中的碰撞矩形（AABB），
 	考虑所有 2D 变换（包含相机 zoom/rotation 和节点自身旋转缩放）。
-	通过 CollisionShape2D 的 canvas 全局变换计算四角点并取包围盒。
+	通过 CollisionShape2D 的四角点经过 canvas 变换计算屏幕位置并取包围盒。
 	若无碰撞形状，退化为以节点为中心的 32x32 矩形。
 	"""
 	if traveler == null or not (traveler is Node2D):
 		return Rect2()
 	var t2d: Node2D = traveler
-	# 宿主窗口 OS 原点（子窗口→用子窗 position；主窗口→用 get_window().position）
-	var host_os: Vector2 = Vector2(get_window().position)
+	
+	# 查找宿主窗口和对应的 viewport
+	var host_window: Window = get_window()
+	var host_viewport: Viewport = get_viewport()
 	var n: Node = t2d
 	while n != null:
 		if n is DefaultWindow:
-			host_os = Vector2((n as DefaultWindow).position)
+			host_window = n as DefaultWindow
+			# 获取窗口的 viewport（如果窗口在场景树中）
+			if host_window.is_inside_tree() and host_window.has_method("get_viewport"):
+				var vp = host_window.call("get_viewport")
+				if vp is Viewport:
+					host_viewport = vp
 			break
 		n = n.get_parent()
+	
+	# 获取该 viewport 的 canvas 变换（包含相机效果）
+	var canvas_tf: Transform2D = Transform2D.IDENTITY
+	if host_viewport != null:
+		canvas_tf = host_viewport.get_canvas_transform()
+	var host_os: Vector2 = Vector2(host_window.position)
 
 	# 选择用于计算的节点（优先 CollisionShape2D）
 	var shape_node: Node2D = t2d
@@ -1098,13 +1228,17 @@ func _get_traveler_screen_rect(traveler: Node) -> Rect2:
 		var r = max(size.x, size.y) * 0.5
 		pts = [Vector2(-r, 0), Vector2(r, 0), Vector2(0, -r), Vector2(0, r)]
 
-	# 将局部点变换到 canvas（包含相机 zoom/rotation）
-	var tf_canvas: Transform2D = shape_node.get_global_transform_with_canvas()
+	# 将局部点变换到全局坐标，然后通过 canvas 变换到屏幕坐标
+	var shape_global_tf: Transform2D = shape_node.global_transform
 	var minp = Vector2(INF, INF)
 	var maxp = Vector2(-INF, -INF)
 	for p in pts:
-		var pc = tf_canvas * p
-		var pos_os = host_os + pc
+		# 先变换到世界坐标
+		var world_pos = shape_global_tf * p
+		# 再通过 canvas 变换到屏幕坐标
+		var screen_pos = canvas_tf * world_pos
+		# 加上宿主窗口的 OS 原点
+		var pos_os = host_os + screen_pos
 		minp.x = min(minp.x, pos_os.x)
 		minp.y = min(minp.y, pos_os.y)
 		maxp.x = max(maxp.x, pos_os.x)

@@ -53,6 +53,22 @@ script = ExtResource("3_4g51m")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
 shape = SubResource("WorldBoundaryShape2D_f40aw")
 
+[node name="StaticBody2D2" type="StaticBody2D" parent="."]
+position = Vector2(8, 1576)
+rotation = 1.5707964
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2"]
+shape = SubResource("WorldBoundaryShape2D_f40aw")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="."]
+position = Vector2(8, 1576)
+rotation = -1.5707964
+script = ExtResource("3_4g51m")
+direction = Vector2(1, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3"]
+shape = SubResource("WorldBoundaryShape2D_f40aw")
+
 [node name="TransitionWindowsManager" parent="." instance=ExtResource("5_7dk17")]
 proxy_overlap_min_ratio = 0.02
 debug_enabled = false
@@ -74,6 +90,7 @@ size_flags_vertical = 3
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 icon = ExtResource("8_7dk17")
+can_spawn_muti = true
 metadata/system_icon = true
 
 [node name="FakeSoftWare3" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]

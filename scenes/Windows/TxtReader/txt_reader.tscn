@@ -12,6 +12,7 @@ bg_color = Color(0.78332704, 0.8417907, 0.9136694, 1)
 
 [node name="TxtReader" type="Window"]
 oversampling_override = 1.0
+title = "文本阅读器"
 position = Vector2i(0, 36)
 size = Vector2i(1080, 720)
 borderless = true
@@ -40,6 +41,7 @@ custom_minimum_size = Vector2(0, 600)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_colors/caret_color = Color(0.016551666, 0.016551754, 0.01655169, 1)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
 theme_override_font_sizes/font_size = 40
@@ -47,3 +49,4 @@ theme_override_styles/normal = SubResource("StyleBoxEmpty_gb367")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_aoojn")
 placeholder_text = "在此输入文本..."
 wrap_mode = 1
+caret_blink = true

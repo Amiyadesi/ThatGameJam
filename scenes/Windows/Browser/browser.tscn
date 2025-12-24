@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://d1qyegdqd6ed7"]
+[gd_scene load_steps=12 format=3 uid="uid://d1qyegdqd6ed7"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_yykyg"]
 [ext_resource type="Script" uid="uid://chyhyrpr7djjq" path="res://scenes/Windows/Browser/browser.gd" id="2_dt4tu"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bht1k5lujhngh" path="res://assets/icon/Browser.png" id="2_j2fts"]
 [ext_resource type="Texture2D" uid="uid://d0tjvgd5l42x6" path="res://assets/icon/fdj.png" id="3_dt4tu"]
 [ext_resource type="Texture2D" uid="uid://drjy7wmmk7egp" path="res://assets/icon/webicon.png" id="4_j2fts"]
+[ext_resource type="PackedScene" uid="uid://8y8307a3fsg5" path="res://scenes/Windows/Browser/decrypt.tscn" id="7_j2fts"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vnjcd"]
 bg_color = Color(1, 1, 1, 1)
@@ -68,30 +69,39 @@ grow_vertical = 2
 theme_override_constants/margin_left = 0
 theme_override_constants/margin_right = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer"]
+[node name="BrowserContainer" type="VBoxContainer" parent="Browser/MarginContainer"]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Browser/MarginContainer/VBoxContainer"]
+[node name="TopColumn" type="HBoxContainer" parent="Browser/MarginContainer/BrowserContainer"]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.04
+size_flags_vertical = 2
+size_flags_stretch_ratio = 0.05
+theme_override_constants/separation = 64
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="Browser/MarginContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 80)
+[node name="HBoxContainer" type="HBoxContainer" parent="Browser/MarginContainer/BrowserContainer/TopColumn"]
 layout_mode = 2
+theme_override_constants/separation = 24
 
-[node name="Control" type="Control" parent="Browser/MarginContainer/VBoxContainer/HBoxContainer2"]
+[node name="Prev" type="Button" parent="Browser/MarginContainer/BrowserContainer/TopColumn/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.1
+text = "⬅"
 
-[node name="Sousuolan" type="Panel" parent="Browser/MarginContainer/VBoxContainer/HBoxContainer2"]
+[node name="Relode" type="Button" parent="Browser/MarginContainer/BrowserContainer/TopColumn/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "🗘"
+
+[node name="Sousuolan" type="Panel" parent="Browser/MarginContainer/BrowserContainer/TopColumn"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 5
 theme_override_styles/panel = SubResource("StyleBoxFlat_vnjcd")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Browser/MarginContainer/VBoxContainer/HBoxContainer2/Sousuolan"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Browser/MarginContainer/BrowserContainer/TopColumn/Sousuolan"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -100,56 +110,35 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 
-[node name="TextureRect" type="TextureRect" parent="Browser/MarginContainer/VBoxContainer/HBoxContainer2/Sousuolan/HBoxContainer"]
-custom_minimum_size = Vector2(100, 0)
+[node name="TextureRect" type="TextureRect" parent="Browser/MarginContainer/BrowserContainer/TopColumn/Sousuolan/HBoxContainer"]
+custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 texture = ExtResource("3_dt4tu")
 expand_mode = 1
-stretch_mode = 6
 
-[node name="LineEdit" type="LineEdit" parent="Browser/MarginContainer/VBoxContainer/HBoxContainer2/Sousuolan/HBoxContainer"]
+[node name="BrowserSerach" type="LineEdit" parent="Browser/MarginContainer/BrowserContainer/TopColumn/Sousuolan/HBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.078156285, 0.07815655, 0.07815636, 1)
 theme_override_colors/font_selected_color = Color(0.15967038, 0.15967038, 0.15967035, 1)
 theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxEmpty_g2iyc")
-text = "https://fmhy.net/beginners-guide"
+text = "https://www.home.com"
+placeholder_text = "搜索或者输入web地址"
 max_length = 100
 select_all_on_focus = true
 caret_blink = true
 
-[node name="Control2" type="Control" parent="Browser/MarginContainer/VBoxContainer/HBoxContainer2"]
+[node name="Control" type="Control" parent="Browser/MarginContainer/BrowserContainer/TopColumn"]
+custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.1
 
-[node name="Control2" type="Control" parent="Browser/MarginContainer/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.04
-
-[node name="Shoucangwangzhan" type="Panel" parent="Browser/MarginContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_gyhx4")
-
-[node name="TextureRect" type="TextureRect" parent="Browser/MarginContainer/VBoxContainer/Shoucangwangzhan"]
-custom_minimum_size = Vector2(100, 100)
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-grow_vertical = 2
-texture = ExtResource("4_j2fts")
-expand_mode = 1
-
-[node name="Panel" type="Panel" parent="Browser/MarginContainer/VBoxContainer"]
+[node name="Home" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_hyjfb")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Browser/MarginContainer/VBoxContainer/Panel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Home"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -157,33 +146,193 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Browser/MarginContainer/VBoxContainer/Panel/ScrollContainer"]
+[node name="Control" type="Control" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="Shoucangwangzhan" type="Panel" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer"]
+clip_contents = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gyhx4")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Shoucangwangzhan"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Decrypt" type="Button" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Shoucangwangzhan/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+icon = ExtResource("4_j2fts")
+expand_icon = true
+
+[node name="Control3" type="Control" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_hyjfb")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Control" type="Control" parent="Browser/MarginContainer/VBoxContainer/Panel/ScrollContainer/HBoxContainer"]
+[node name="Control" type="Control" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 
-[node name="HFlowContainer" type="HFlowContainer" parent="Browser/MarginContainer/VBoxContainer/Panel/ScrollContainer/HBoxContainer"]
+[node name="HFlowContainer" type="HFlowContainer" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 200
+theme_override_constants/h_separation = 400
 theme_override_constants/v_separation = 20
 
-[node name="Panel" type="Panel" parent="Browser/MarginContainer/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
-custom_minimum_size = Vector2(600, 400)
+[node name="Article" type="Button" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 300)
 layout_mode = 2
 
-[node name="Panel3" type="Panel" parent="Browser/MarginContainer/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
-custom_minimum_size = Vector2(600, 400)
+[node name="Article2" type="Button" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 300)
 layout_mode = 2
 
-[node name="Panel2" type="Panel" parent="Browser/MarginContainer/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
-custom_minimum_size = Vector2(600, 400)
+[node name="Article3" type="Button" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 300)
 layout_mode = 2
 
-[node name="Panel4" type="Panel" parent="Browser/MarginContainer/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
-custom_minimum_size = Vector2(600, 400)
+[node name="Article4" type="Button" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer/HBoxContainer/HFlowContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 300)
 layout_mode = 2
+
+[node name="Control2" type="Control" parent="Browser/MarginContainer/BrowserContainer/Home/VBoxContainer/Panel/ScrollContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.1
+
+[node name="Article" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Article"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Article2" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Article2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Article3" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Article3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Article4" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Article4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Decrypt" parent="Browser/MarginContainer/BrowserContainer" instance=ExtResource("7_j2fts")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Error" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+visible = false
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Error"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="Browser/MarginContainer/BrowserContainer/Error/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 469
+text = "⨷"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Error/VBoxContainer/Label"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Control" type="Control" parent="Browser/MarginContainer/BrowserContainer/Error/VBoxContainer/Label/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Browser/MarginContainer/BrowserContainer/Error/VBoxContainer/Label/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 0.12315822, 0.12315822, 1)
+theme_override_font_sizes/font_size = 100
+text = "Error:404"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="Browser/MarginContainer/BrowserContainer/Error/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 200
+text = "网页不存在"
+horizontal_alignment = 1
+vertical_alignment = 1
