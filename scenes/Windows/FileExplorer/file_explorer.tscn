@@ -30,7 +30,7 @@ corner_radius_bottom_left = 20
 title = "文件管理器"
 initial_position = 2
 size = Vector2i(1920, 1080)
-priority = 100
+priority = 11
 
 [node name="Control" type="Control" parent="." index="0"]
 layout_mode = 3
@@ -60,9 +60,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_p7h0t")
-current_tab = 0
+current_tab = 1
 
 [node name="FolderManager" type="VBoxContainer" parent="Control/Tabs" index="1"]
+visible = false
 layout_mode = 2
 script = ExtResource("5_iak81")
 metadata/_tab_index = 0
@@ -185,7 +186,6 @@ select_all_on_focus = true
 caret_blink = true
 
 [node name="RecycleBin" type="VBoxContainer" parent="Control/Tabs" index="2"]
-visible = false
 layout_mode = 2
 script = ExtResource("10_7v6er")
 metadata/_tab_index = 1
@@ -222,7 +222,8 @@ oversampling_override = 1.0
 title = "清空确认"
 initial_position = 2
 wrap_controls = false
-dialog_text = "确定要清空回收站吗？"
+dialog_text = "
+确定要清空回收站吗？"
 script = ExtResource("5_nkyys")
 close_behavior = "hide"
 priority = 10

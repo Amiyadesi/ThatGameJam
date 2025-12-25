@@ -47,7 +47,7 @@ _data = {
 &"move": SubResource("Animation_y7cse")
 }
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("state_machine") groups=["player", "portal_travelers"]]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("state_machine") groups=["player", "portal_travelers", "Can_Save"]]
 collision_layer = 2
 script = ExtResource("1_xwt18")
 state_machine = NodePath("StateMachine")

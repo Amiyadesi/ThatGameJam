@@ -13,10 +13,43 @@ class_name ActFile
 @onready var filename: Label = $FileName
 
 func _ready() -> void:
-	if icon != null:
-		fileicon.texture = icon
+	# 根据文件扩展名自动设置图标
+	_update_icon_by_extension()
 	filename.text = file_name
 	body_entered.connect(on_player_entered)
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		# 根据文件扩展名自动设置图标
+		_update_icon_by_extension()
+		filename.text = file_name
+
+func _update_icon_by_extension() -> void:
+	"""根据文件扩展名自动设置图标"""
+	# 如果已经手动设置了图标，则不自动更新
+	if icon != null:
+		fileicon.texture = icon
+		return
+	
+	# 根据扩展名选择图标
+	var ext = file_name.get_extension().to_lower()
+	var icon_path = ""
+	
+	match ext:
+		"txt":
+			icon_path = "res://assets/icon/text_file.png"
+		"mp3":
+			icon_path = "res://assets/icon/music_file.png"
+		"png":
+			icon_path = "res://assets/icon/picture_file.png"
+		_:
+			icon_path = "res://assets/icon/webicon.png"
+	
+	# 加载并设置图标
+	if ResourceLoader.exists(icon_path):
+		var loaded_icon = load(icon_path)
+		if loaded_icon:
+			fileicon.texture = loaded_icon
 
 
 func on_player_entered(_body: Player) -> void:
@@ -29,7 +62,7 @@ func _add_file_to_player_bag(player: Player) -> void:
 	var file_res = FileResource.new()
 	file_res.file_name = file_name
 	file_res.file_type = _determine_file_type()
-	file_res.icon = icon
+	file_res.icon = icon if icon != null else fileicon.texture  # 使用当前显示的图标
 	file_res.text = text
 	file_res.texture = texture
 	file_res.stream = stream

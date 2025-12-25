@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://c2juslj6p4804"]
+[gd_scene load_steps=7 format=3 uid="uid://c2juslj6p4804"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_hw84b"]
+[ext_resource type="Texture2D" uid="uid://ccriavgs1xv8i" path="res://assets/icon/TxtReader.png" id="2_aoojn"]
 [ext_resource type="Script" uid="uid://lu7itewlgodp" path="res://scenes/Windows/TxtReader/tet_reader.gd" id="2_gb367"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hw84b"]
@@ -17,6 +18,7 @@ position = Vector2i(0, 36)
 size = Vector2i(1080, 720)
 borderless = true
 script = ExtResource("1_hw84b")
+icon = ExtResource("2_aoojn")
 metadata/_custom_type_script = "uid://faq4aabonqir"
 
 [node name="TetReader" type="PanelContainer" parent="."]

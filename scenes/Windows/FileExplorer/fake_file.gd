@@ -65,7 +65,7 @@ func _update_icon_by_extension() -> void:
 		"png":
 			icon_path = "res://assets/icon/picture_file.png"
 		_:
-			icon_path = "res://assets/icon/webicon.png"
+			icon_path = "res://assets/icon/empty_file.png"
 	
 	# 加载并设置图标
 	if ResourceLoader.exists(icon_path):
@@ -80,6 +80,10 @@ func on_rename_submit(_new_text:String) -> void:
 	
 
 func _gui_input(event: InputEvent) -> void:
+	# 如果在回收站中，禁用所有交互
+	if get_meta("in_recycle_bin", false):
+		return
+	
 	if event is InputEventMouseButton && event.button_index == MOUSE_BUTTON_LEFT && event.is_pressed():
 		if use_single_click:
 			open_file()

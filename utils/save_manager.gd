@@ -18,11 +18,12 @@ func save_set() -> void :
 func save_game():
 	MusicPlayer.play_sfx("Save")
 	var file_path = "user://savegame.tres"
-	var dir = DirAccess.open("user://")
-	if dir.file_exists(file_path):
-		dir.remove(file_path)
-		print("已删除")
-	var saved_game: SaveGame = SaveGame.new()
+	
+	# 加载或创建存档
+	var saved_game: SaveGame = load(file_path)
+	if not saved_game:
+		DebugHelper.log("No save file found, creating new save game")
+		saved_game = SaveGame.new()
 
 	saved_game.current_stage_name = Global.current_stage_name
 
@@ -36,10 +37,29 @@ func save_game():
 		var fs_data = explorer_state.save_file_system()
 		saved_game.file_system_root = fs_data["root_folder"]
 		saved_game.recycle_bin_data = fs_data["recycle_bin"]
-		print("已保存文件系统状态")
+		DebugHelper.log("File system state saved")
 
-	ResourceSaver.save(saved_game, "user://savegame.tres")
-	print("已存档")
+	ResourceSaver.save(saved_game, file_path)
+	DebugHelper.log("Game saved successfully")
+
+# 获取当前存档（如果不存在则返回null）
+func get_save_game() -> SaveGame:
+	var file_path = "user://savegame.tres"
+	var saved_game: SaveGame = load(file_path)
+	return saved_game
+
+# 更新存档中的特定字段（用于单独保存某些状态）
+func update_save_field(field_name: String, value) -> void:
+	var file_path = "user://savegame.tres"
+	var saved_game: SaveGame = load(file_path)
+	if not saved_game:
+		DebugHelper.log("No save file found, creating new save game")
+		saved_game = SaveGame.new()
+	
+	# 使用反射设置字段
+	saved_game.set(field_name, value)
+	ResourceSaver.save(saved_game, file_path)
+	DebugHelper.log("Save field '%s' updated" % field_name)
 
 
 
@@ -62,7 +82,6 @@ func load_set() -> void :
 func load_game() -> bool :
 	var saved_game: SaveGame = load("user://savegame.tres")
 	if saved_game != null:
-		Global.current_stage_name = saved_game.current_stage_name
 		
 		# 加载文件系统状态
 		var explorer_state = get_tree().get_first_node_in_group("explorer_state")
@@ -71,7 +90,12 @@ func load_game() -> bool :
 				explorer_state.load_file_system(saved_game.file_system_root, saved_game.recycle_bin_data)
 				print("已加载文件系统状态")
 		
-		await GameEvents.stage_entered
+		# 加载玩家状态
+		if saved_game.saved_data.size() > 0:
+			var player_data = saved_game.saved_data[0]  # 假设第一个是玩家数据
+			if Global.player and Global.player.has_method("on_load_game"):
+				Global.player.on_load_game(player_data)
+		
 		return true
 	else:
 		return false

@@ -3,6 +3,7 @@ extends Control
 @onready var reason: Label = $Reason
 
 
+
 func _ready() -> void:
 	await get_parent().ready
 	var text = get_parent().get_meta("text", "null value")
@@ -10,4 +11,5 @@ func _ready() -> void:
 
 
 func _on_error_window_focus_exited() -> void:
-	get_window().close_requested.emit()
+	if get_window() != null:
+		get_window().close_requested.emit()

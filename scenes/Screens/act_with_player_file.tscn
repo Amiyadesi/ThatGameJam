@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://dcn7s1gh7tuy"]
 
 [ext_resource type="Script" uid="uid://c6mxfkm3ckfbd" path="res://scenes/Screens/act_with_player_file.gd" id="1_gerll"]
-[ext_resource type="Texture2D" uid="uid://kh026nuka6qr" path="res://icon.svg" id="2_11yjo"]
+[ext_resource type="Texture2D" uid="uid://c4jht2gx818qq" path="res://assets/icon/text_file.png" id="2_gerll"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wpq64"]
 size = Vector2(100, 100)
@@ -13,8 +13,8 @@ script = ExtResource("1_gerll")
 file_name = "123"
 
 [node name="FileIcon" type="Sprite2D" parent="."]
-scale = Vector2(0.75, 0.75)
-texture = ExtResource("2_11yjo")
+scale = Vector2(0.15, 0.15)
+texture = ExtResource("2_gerll")
 
 [node name="FileName" type="Label" parent="."]
 custom_minimum_size = Vector2(100, 0)

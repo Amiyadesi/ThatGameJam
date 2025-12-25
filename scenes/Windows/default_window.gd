@@ -553,7 +553,7 @@ func _create_window_bottem() -> void:
 func _update_window_bottem() -> void:
 	if _window_bottem == null or not is_instance_valid(_window_bottem):
 		return
-	_window_bottem.position = Vector2(0, size.y - 5)
+	_window_bottem.position = Vector2(0, size.y - 2)
 
 
 func _update_status_ui() -> void:
@@ -1181,7 +1181,7 @@ func shake(amplitude: int, frequency: float, duration: float, damped: bool = fal
 			current_amplitude *= exp(-time_elapsed / duration * 2.0)
 		var offset_x = sin(time_elapsed * frequency * 2 * PI) * current_amplitude
 		var offset_y = cos(time_elapsed * frequency * 2 * PI) * current_amplitude
-		position = initial_pos + Vector2(offset_x, offset_y)
+		position = initial_pos + Vector2i(offset_x, offset_y)
 		await get_tree().create_timer(delta_time).timeout
 		time_elapsed += delta_time
 	# 回到初始位置

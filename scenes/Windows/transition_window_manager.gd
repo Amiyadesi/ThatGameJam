@@ -1049,6 +1049,9 @@ func _on_window_close(win: Window) -> void:
 		
 		# 玩家特殊处理
 		if t == player:
+			# 调用玩家的清除文件背包函数
+			if player.has_method("clear_file_bag"):
+				player.clear_file_bag()
 			player_dead = true
 			player.visible = false
 			player.process_mode = Node.PROCESS_MODE_DISABLED

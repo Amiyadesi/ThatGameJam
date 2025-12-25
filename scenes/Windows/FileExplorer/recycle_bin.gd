@@ -76,10 +76,19 @@ func _create_item_display(deleted_item: ExplorerState.DeletedItem) -> void:
 		item_node = FolderScene.instantiate()
 		if item_node.has_method("load_from_resource"):
 			item_node.load_from_resource(deleted_item.resource_data)
+		# 禁用文件夹的双击打开
+		if item_node.has_signal("folder_open"):
+			# 断开所有连接
+			for connection in item_node.folder_open.get_connections():
+				item_node.folder_open.disconnect(connection.callable)
 	else:
 		item_node = FileScene.instantiate()
 		if item_node.has_method("load_from_resource"):
 			item_node.load_from_resource(deleted_item.resource_data)
+		# 禁用文件的打开功能
+		item_node.set_meta("in_recycle_bin", true)
+		# 禁用 GUI 输入
+		item_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 	container.add_child(item_node)
 	
@@ -104,6 +113,10 @@ func _create_item_display(deleted_item: ExplorerState.DeletedItem) -> void:
 	
 	# 添加选择功能
 	var panel = PanelContainer.new()
+	# 设置 Panel 为透明（使用空的 StyleBox）
+	var empty_style = StyleBoxEmpty.new()
+	panel.add_theme_stylebox_override("panel", empty_style)
+	
 	panel.add_child(container)
 	panel.gui_input.connect(_on_item_gui_input.bind(deleted_item, panel))
 	panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

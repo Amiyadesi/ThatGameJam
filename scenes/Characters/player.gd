@@ -176,6 +176,10 @@ func die() -> void:
 		freeze()
 		health_component.damage(health_component.max_health)
 
+func clear_file_bag() -> void:
+	"""清除文件背包的通用函数"""
+	file_bag.clear()
+	DebugHelper.log("Player file bag cleared")
 
 func freeze() -> void:
 	velocity = Vector2.ZERO
@@ -185,6 +189,19 @@ func on_dialogue_start(_id:String, bo: bool) -> void:
 	if bo:
 		is_in_dia = true
 		freeze()
+
+# Save/Load methods
+func on_save_game(saved_data: Array[SavedData]) -> void:
+	var data = SavedData.new()
+	data.position = global_position
+	data.file_bag = file_bag.duplicate()
+	saved_data.append(data)
+	DebugHelper.log("Player saved: pos=%s, files=%d" % [global_position, file_bag.size()])
+
+func on_load_game(data: SavedData) -> void:
+	global_position = data.position
+	file_bag = data.file_bag.duplicate()
+	DebugHelper.log("Player loaded: pos=%s, files=%d" % [global_position, file_bag.size()])
 
 # File bag management methods
 func add_file_to_bag(file_res: FileResource) -> void:

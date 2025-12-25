@@ -103,7 +103,9 @@ func _on_folder_double_clicked(folder_res: FolderResource) -> void:
 func _on_folder_gui_input(event: InputEvent, folder: Folder, folder_res: FolderResource) -> void:
 	if event is InputEventMouseButton and event.is_pressed():
 		if event.button_index == MOUSE_BUTTON_RIGHT:
-			_show_item_context_menu(event.global_position, folder_res, "folder")
+			_show_item_context_menu(DisplayServer.mouse_get_position(), folder_res, "folder")
+			# 阻止事件继续传播
+			get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_select_item(folder, _get_item_path(folder_res))
 
@@ -114,6 +116,8 @@ func _on_file_gui_input(event: InputEvent, file: File, file_res: FileResource) -
 			if context_menu:
 				var item_path = _get_item_path(file_res)
 				context_menu.show_for_item(item_path, DisplayServer.mouse_get_position())
+				# 阻止事件继续传播
+				get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_select_item(file, _get_item_path(file_res))
 
@@ -134,15 +138,15 @@ func _select_item(item: Control, path: String) -> void:
 	
 	emit_signal("item_selected", path)
 
-func _show_item_context_menu(_menu_position: Vector2, item_resource: Resource, _item_type: String) -> void:
+func _show_item_context_menu(menu_position: Vector2, item_resource: Resource, _item_type: String) -> void:
 	if not context_menu or not explorer_state:
 		return
 	
 	# 构建项目路径
 	var item_path = _get_item_path(item_resource)
 	
-	# 显示右键菜单
-	context_menu.show_for_item(item_path,DisplayServer.mouse_get_position())
+	# 显示右键菜单，使用传入的位置
+	context_menu.show_for_item(item_path, menu_position)
 
 func _get_item_path(item_resource: Resource) -> String:
 	"""获取文件或文件夹的完整路径"""

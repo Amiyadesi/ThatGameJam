@@ -1,4 +1,6 @@
-[gd_resource type="Theme" load_steps=5 format=3 uid="uid://bvhsvci8fr287"]
+[gd_resource type="Theme" load_steps=7 format=3 uid="uid://bvhsvci8fr287"]
+
+[ext_resource type="FontFile" uid="uid://b2rprl8jjpovj" path="res://assets/Silver.ttf" id="1_ols5k"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2nojw"]
 
@@ -8,7 +10,12 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vnc4k"]
 
+[sub_resource type="FontVariation" id="FontVariation_biaja"]
+base_font = ExtResource("1_ols5k")
+baseline_offset = 0.175
+
 [resource]
+default_font = SubResource("FontVariation_biaja")
 Button/font_sizes/font_size = 30
 Label/font_sizes/font_size = 24
 LineEdit/colors/caret_color = Color(0.10872064, 0.10872077, 0.1087211, 1)

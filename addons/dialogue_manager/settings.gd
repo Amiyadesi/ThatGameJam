@@ -94,13 +94,6 @@ static var SETTINGS_CONFIGURATION = {
 		type = TYPE_BOOL,
 		is_advanced = true
 	},
-
-	CUSTOM_TEST_SCENE_PATH: {
-		value = preload("./test_scene.tscn").resource_path,
-		type = TYPE_STRING,
-		hint = PROPERTY_HINT_FILE,
-		is_advanced = true
-	},
 	EXTRA_AUTO_COMPLETE_SCRIPT_SOURCES: {
 		value = [],
 		type = TYPE_PACKED_STRING_ARRAY,

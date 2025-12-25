@@ -8,7 +8,7 @@ var input_handler: InputHandler
 # 跳跃参数
 @export var min_jump_speed: float = 600.0  # 最小跳跃速度（轻按）
 @export var max_jump_speed: float = 900.0  # 最大跳跃速度（长按）
-@export var jump_hold_time_max: float = 0.06  # 达到最大跳跃高度所需的按键时间
+@export var jump_hold_time_max: float = 0.04  # 达到最大跳跃高度所需的按键时间
 @export var early_release_gravity_multiplier: float = 2.0  # 提前释放按键时的重力倍数
 
 var is_jump_released: bool = false  # 跳跃键是否已释放
