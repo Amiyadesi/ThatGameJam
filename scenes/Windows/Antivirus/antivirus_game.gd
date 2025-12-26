@@ -25,6 +25,7 @@ enum GameState {
 @onready var quarantine_area: Panel = %QuarantineArea
 @onready var password_file: ActFile = $"../PasswordFile"
 @onready var half_area: Area2D = %HalfArea
+@onready var bgm_player: AudioStreamPlayer = $"../BgmPlayer"
 
 # 状态管理
 var current_state: GameState = GameState.NOT_STARTED
@@ -282,8 +283,8 @@ func _on_password_file_obtained(body: Node2D) -> void:
 func _start_game_sequence() -> void:
 	# 窗口抖动
 	if win:
-		win.shake(10, 15.0, 0.5, true)  # amplitude, frequency, duration, damped
-	await get_tree().create_timer(0.5).timeout
+		win.shake(20, 15.0, 0.5, true)  # amplitude, frequency, duration, damped
+	bgm_player.play()
 	
 	# 切换状态
 	change_state(GameState.GAME_RUNNING)
@@ -305,7 +306,7 @@ func _on_half_area_entered(body: Node2D) -> void:
 
 # 开始自动查杀倒计时
 func _start_auto_scan_countdown() -> void:
-	var delay = randf_range(8.0, 12.0)
+	var delay = randf_range(4.0, 8.0)
 	auto_scan_timer.start(delay)
 	DebugHelper.log("Auto scan will trigger in %.1f seconds" % delay)
 
@@ -356,7 +357,8 @@ func _start_game() -> void:
 		visible = true
 		camera_2d.player = Global.player
 		DebugHelper.log("Camera following player")
-	
+	var tween:Tween = create_tween()
+	tween.tween_property(camera_2d,"zoom",Vector2.ONE*2,.5).set_delay(.5)
 	DebugHelper.log("Game started!")
 
 func _process(delta: float) -> void:

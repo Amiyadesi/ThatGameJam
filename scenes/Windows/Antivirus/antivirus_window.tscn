@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://b2uyqmd3mh0nr"]
+[gd_scene load_steps=21 format=3 uid="uid://b2uyqmd3mh0nr"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_cn2qj"]
 [ext_resource type="Texture2D" uid="uid://bg1kfj0dksnrd" path="res://assets/icon/Antivirus.png" id="2_feqt4"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://dcn7s1gh7tuy" path="res://scenes/Screens/act_with_player_file.tscn" id="9_ljfkm"]
 [ext_resource type="Script" uid="uid://cewt37g7x1kd7" path="res://scenes/Windows/Antivirus/prograss.gd" id="10_ljfkm"]
 [ext_resource type="Script" uid="uid://bb8jmfkawtbrm" path="res://scenes/Windows/transient_window.gd" id="10_mumn0"]
+[ext_resource type="AudioStream" uid="uid://r08ggw3odmhm" path="res://assets/music/chase.mp3" id="12_yildv"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60vn7"]
 bg_color = Color(0.94428116, 0.94428116, 0.94428116, 1)
@@ -45,9 +46,25 @@ initial_position = 2
 size = Vector2i(1920, 1080)
 borderless = true
 script = ExtResource("1_cn2qj")
+fixed_enabled = null
+enter_limit = null
+inside_time_limit = null
+max_embed_time = null
+embed_attempts_left = null
+embed_lock_time = null
+can_embed = null
+has_movement_bounds = null
+movement_bounds = null
+debug = null
 icon = ExtResource("2_feqt4")
 priority = 100
+title_color = null
+hor_alignment = null
 lock_resize = true
+use_native_window = null
+resize_handle_thickness = null
+min_size_x = null
+min_size_y = null
 metadata/_custom_type_script = "uid://faq4aabonqir"
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
@@ -215,6 +232,8 @@ debug_color = Color(0.9000655, 0.18979952, 0.62000656, 0.41960785)
 [node name="HalfArea" type="Area2D" parent="AntivirusGame"]
 unique_name_in_owner = true
 position = Vector2(6000, 0)
+collision_layer = 0
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AntivirusGame/HalfArea"]
 shape = SubResource("RectangleShape2D_mumn0")
@@ -302,5 +321,8 @@ offset_top = -14.0
 offset_bottom = 14.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="BgmPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_yildv")
 
 [editable path="AntivirusGame/ParallaxBackground"]

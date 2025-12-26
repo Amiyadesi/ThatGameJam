@@ -65,23 +65,7 @@ func _initialize_pages() -> void:
 
 func _get_url_for_page(page_name: String) -> String:
 	"""根据页面名称生成 URL"""
-	match page_name:
-		"Home":
-			return "https://www.home.com"
-		"Article":
-			return "https://www.article1.com"
-		"Article2":
-			return "https://www.article2.com"
-		"Article3":
-			return "https://www.article3.com"
-		"Article4":
-			return "https://www.article4.com"
-		"Decrypt":
-			return "https://www.decrypt.com"
-		"Error":
-			return "https://www.error.com"
-		_:
-			return "https://www.unknown.com"
+	return "https://www.%s.com" % [page_name.to_lower()]
 
 func _connect_signals() -> void:
 	"""连接所有按钮信号"""
@@ -97,7 +81,7 @@ func _connect_signals() -> void:
 	
 	# 主页上的文章按钮
 	if article:
-		article.pressed.connect(func(): navigate_to_page("Article"))
+		article.pressed.connect(func(): navigate_to_page("Article1"))
 	if article_2:
 		article_2.pressed.connect(func(): navigate_to_page("Article2"))
 	if article_3:

@@ -32,6 +32,7 @@ MusicPlayer="*res://utils/music_player.tscn"
 TranslationManager="*res://utils/translation_manager.gd"
 InputBlocker="*res://utils/input_blocker.gd"
 DebugHelper="*res://utils/debug_helper.gd"
+ComputerSystem="*res://utils/computer_system.gd"
 
 [debug]
 

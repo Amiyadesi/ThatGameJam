@@ -53,15 +53,10 @@ func _on_tab_changed(tab: int) -> void:
 			win.set_window_icon(tex)
 		else:
 			win.icon = tex
-	# 切到回收站页时通知管理器安置“死亡玩家”
-	if title.find("回收站") != -1:
-		var mgr := get_tree().get_first_node_in_group("window_manager")
-		if mgr != null and mgr.has_method("notify_recyclebin_open") and win is Window:
-			mgr.notify_recyclebin_open(win)
+	# RecycleBin now handles player state autonomously via _process() polling
+	# No need to notify WindowManager
 
 func _on_confirm_empty() -> void:
-	# 将“玩家在回收站中则退出游戏”的判定交给管理器，传入当前窗口
-	var win := get_parent()
-	var mgr := get_tree().get_first_node_in_group("window_manager")
-	if mgr != null and mgr.has_method("clear_recyclebin") and win is Window:
-		mgr.clear_recyclebin(win)
+	# RecycleBin handles player deletion directly in its _on_confirm_empty() method
+	# No need to call WindowManager
+	pass

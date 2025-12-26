@@ -51,12 +51,8 @@ class DeletedItem:
 			item_name = path
 
 var recycle_bin: Array[DeletedItem] = []
-# 向后兼容的数据
-@export var initial_files: Array[String] = ["readme.txt", "owo.mp3", "todo.txt"]
-var files: Array[String] = []
 
 func _ready() -> void:
-	files = initial_files.duplicate()
 	add_to_group("explorer_state")
 	_initialize_file_system()
 	
@@ -74,37 +70,6 @@ func _initialize_file_system() -> void:
 			_ensure_metadata(root_folder)
 			# 确保 Screen 文件夹存在
 			_ensure_screen_folder()
-		else:
-			# 如果加载失败，创建默认结构
-			root_folder = FolderResource.new()
-			root_folder.folder_name = "root"
-			root_folder.created_time = int(Time.get_unix_time_from_system())
-			root_folder.modified_time = root_folder.created_time
-			
-			# 创建 Screen 文件夹（第一个）
-			var screen = FolderResource.new()
-			screen.folder_name = "Screen"
-			screen.is_special = true
-			screen.created_time = int(Time.get_unix_time_from_system())
-			screen.modified_time = screen.created_time
-			root_folder.sub_folders.append(screen)
-			
-			# 创建一些默认文件夹
-			var documents = FolderResource.new()
-			documents.folder_name = "Documents"
-			documents.created_time = int(Time.get_unix_time_from_system())
-			documents.modified_time = documents.created_time
-			root_folder.sub_folders.append(documents)
-			
-			# 迁移旧的文件数据
-			for file_name in initial_files:
-				var file_res = FileResource.new()
-				file_res.file_name = file_name
-				file_res.file_type = file_name.get_extension()
-				file_res.created_time = int(Time.get_unix_time_from_system())
-				file_res.modified_time = file_res.created_time
-				documents.files.append(file_res)
-	
 	# 延迟同步，等待主屏幕准备好
 	call_deferred("_delayed_sync_screen")
 
@@ -432,7 +397,6 @@ func restore_from_bin(deleted_item: DeletedItem) -> bool:
 	
 	recycle_bin.erase(deleted_item)
 	
-	files.append(deleted_item.item_name)
 	
 	emit_signal("file_system_changed", "restored", deleted_item.original_path)
 	emit_signal("recycle_bin_changed")

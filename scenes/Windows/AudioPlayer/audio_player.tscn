@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://b0iv0yr38vyp2"]
+[gd_scene load_steps=16 format=3 uid="uid://b0iv0yr38vyp2"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_4cji4"]
 [ext_resource type="Texture2D" uid="uid://dug1t4h5bhmm2" path="res://assets/icon/Music.png" id="2_eb8ih"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://ca8bmrcfk4fgd" path="res://assets/icon/2222.png" id="5_pbg2k"]
 [ext_resource type="Texture2D" uid="uid://d35rgy5iqshyt" path="res://assets/icon/pause.png" id="6_n5b1m"]
 [ext_resource type="Texture2D" uid="uid://c74kmnbcot1ab" path="res://assets/icon/222.png" id="7_5aa4o"]
+[ext_resource type="Script" uid="uid://d2wve6gx4oc0w" path="res://scenes/Windows/AudioPlayer/audio_player_game.gd" id="8_pbg2k"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0snlb"]
 bg_color = Color(0.8405293, 0.7045545, 0.6977343, 1)
@@ -49,13 +50,14 @@ corner_radius_bottom_left = 66
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_thab6"]
 
-[node name="AudioPlayer" type="Window"]
+[node name="AudioPlayer" type="Window" node_paths=PackedStringArray("components")]
 oversampling_override = 1.0
 title = "音频管理器"
 size = Vector2i(1080, 640)
 borderless = true
 script = ExtResource("1_4cji4")
 icon = ExtResource("2_eb8ih")
+components = [null]
 metadata/_custom_type_script = "uid://faq4aabonqir"
 
 [node name="AudioPlayer" type="Control" parent="."]
@@ -280,6 +282,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 50
 text = "123123123131232132132131"
 vertical_alignment = 1
 autowrap_mode = 3
@@ -287,3 +290,6 @@ autowrap_mode = 3
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 bus = &"BGM"
+
+[node name="AudioPlayerGame" type="Node2D" parent="."]
+script = ExtResource("8_pbg2k")

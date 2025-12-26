@@ -51,7 +51,6 @@ var _debug_hud: Label = null        # 顶层调试文本
 var _proxy_slider: HSlider = null   # 代理面积阈值滑块
 var _debug_root: VBoxContainer = null  # 调试根容器
 var _quick_check_done: bool = false
-var player_dead: bool = false
 var _spawn_seq: int = 0
 
 # transient 窗口列表，用于管理输入阻塞
@@ -110,8 +109,6 @@ func _ready() -> void:
 		# 启动一次快速检查并打印结果
 		_quick_check()
 
-	## 共享文件管理状态节点（若不存在则创建）
-	_ensure_explorer_state()
 
 
 func _discover_windows() -> void:
@@ -200,43 +197,7 @@ func spawn_window_ahead_of(spawner: Node2D) -> void:
 	win.position = Vector2i(origin_os)
 	add_managed_window(win)
 
-func notify_recyclebin_open(win: Window) -> void:
-	# 若玩家标记为死亡，则将其显示在回收站窗口中
-	if player_dead and player != null and is_instance_valid(player):
-		# 移到回收站窗口中心
-		var origin := _get_window_origin_screen(win)
-		var center := origin + Vector2(win.size) / 2.0
-		# 重设父级与位置
-		if player.get_parent() != win:
-			if player.get_parent() != null:
-				player.get_parent().remove_child(player)
-			win.add_child(player)
-		player.position = center - origin
-		player.visible = true
-		# 玩家已在回收站出现，视为“复活”——清除死亡标记，避免再次自动拉回
-		player_dead = false
-		# 恢复玩家处理逻辑
-		player.process_mode = Node.PROCESS_MODE_INHERIT
 
-func clear_recyclebin(win: Window) -> void:
-	# 清空“回收站”：若玩家在回收站窗口中，则直接退出游戏；否则不做处理。
-	if player != null and is_instance_valid(player) and player.get_parent() == win:
-		print("RecycleBin 清空，玩家被彻底清除（退出游戏）。")
-		get_tree().quit()
-		return
-
-func _ensure_explorer_state() -> void:
-	# 查找已有共享状态节点
-	var state := get_tree().get_first_node_in_group("explorer_state")
-	if state != null:
-		return
-	# 创建并附加
-	var State = preload("uid://gjfs5o5ruksp")
-	if State == null:
-		return
-	var inst = State.new()
-	inst.name = "ExplorerState"
-	add_child(inst)
 
 
 
@@ -256,7 +217,7 @@ func update_input_blocking() -> void:
 func _process(delta: float) -> void:
 	# 收集当前旅行者集合
 	var travelers: Array = get_tree().get_nodes_in_group(traveler_group)
-	if travelers.size() == 0 and player == null:
+	if travelers.size() == 0:
 		return
 
 	# 清理已释放的窗口，避免访问无效对象
@@ -648,9 +609,6 @@ func _enter_window_for_traveler(traveler: Node, win: Window) -> void:
 	if traveler == null:
 		return
 	_clear_all_proxies_for(traveler)
-	# 仅玩家进入时才暂停相机跟随
-	if traveler == player and _has_active_camera() and camera != null and camera.has_method("pause_following"):
-		camera.pause_following()
 	
 	# 获取旅行者当前的 OS 屏幕坐标
 	var traveler_screen_origin := _get_node_screen_origin_os(traveler)
@@ -679,6 +637,11 @@ func _enter_window_for_traveler(traveler: Node, win: Window) -> void:
 		old_parent.remove_child(traveler)
 	win.add_child(traveler)
 	traveler.global_position = local_pos
+	
+	# 调用旅行者的窗口进入接口（如果有）
+	if traveler.has_method("on_window_entered"):
+		traveler.on_window_entered(win)
+	
 	_notify_window_enter(win, traveler)
 	traveler_current_window[traveler] = win
 
@@ -726,16 +689,11 @@ func _exit_window_for_traveler(traveler: Node, win: Window, camera_delta: Vector
 	var embedded := false
 	if win.has_method("is_window_embedded"):
 		embedded = win.is_window_embedded()
-	# 仅对玩家恢复相机
-	if traveler == player and _has_active_camera() and camera != null:
-		if embedded:
-			if camera.has_method("resume_following"):
-				camera.resume_following()
-		else:
-			if camera.has_method("resume_following_after"):
-				camera.resume_following_after(camera_resume_delay)
-			else:
-				camera.resume_following()
+	
+	# 调用旅行者的窗口退出接口（如果有）
+	if traveler.has_method("on_window_exited"):
+		traveler.on_window_exited(win, embedded)
+	
 	_notify_window_exit(win, traveler)
 	if _is_window_movable(win):
 		_push_window_out_of_safe_zone(win, camera_delta)
@@ -786,8 +744,13 @@ func _on_request_force_exit(win: Window) -> void:
 	for t in traveler_current_window.keys():
 		if traveler_current_window[t] == win:
 			occupants.append(t)
-	if player != null and player.get_parent() == win and not occupants.has(player):
-		occupants.append(player)
+	
+	# 检查所有旅行者，看是否有在窗口中但不在 traveler_current_window 中的
+	var travelers: Array = get_tree().get_nodes_in_group(traveler_group)
+	for t in travelers:
+		if t != null and is_instance_valid(t) and t.get_parent() == win and not occupants.has(t):
+			occupants.append(t)
+	
 	for t in occupants:
 		if t == null or (t is Object and not is_instance_valid(t)):
 			continue
@@ -1004,8 +967,12 @@ func _on_window_close(win: Window) -> void:
 	for t in traveler_current_window.keys():
 		if traveler_current_window[t] == win:
 			occupants.append(t)
-	if player != null and player.get_parent() == win and not occupants.has(player):
-		occupants.append(player)
+	
+	# 检查所有旅行者，看是否有在窗口中但不在 traveler_current_window 中的
+	var travelers: Array = get_tree().get_nodes_in_group(traveler_group)
+	for t in travelers:
+		if t != null and is_instance_valid(t) and t.get_parent() == win and not occupants.has(t):
+			occupants.append(t)
 	
 	# 逐个传送回主世界（使用保存的变换信息）
 	for t in occupants:
@@ -1047,27 +1014,9 @@ func _on_window_close(win: Window) -> void:
 		traveler_cooldowns[t][win] = cooldown_time
 		traveler_current_window[t] = null
 		
-		# 玩家特殊处理
-		if t == player:
-			# 调用玩家的清除文件背包函数
-			if player.has_method("clear_file_bag"):
-				player.clear_file_bag()
-			player_dead = true
-			player.visible = false
-			player.process_mode = Node.PROCESS_MODE_DISABLED
-			# 恢复相机
-			if _has_active_camera() and camera != null:
-				var embedded := false
-				if win.has_method("is_window_embedded"):
-					embedded = win.is_window_embedded()
-				if embedded:
-					if camera.has_method("resume_following"):
-						camera.resume_following()
-				else:
-					if camera.has_method("resume_following_after"):
-						camera.resume_following_after(camera_resume_delay)
-					else:
-						camera.resume_following()
+		# 调用旅行者的窗口关闭接口（如果有）
+		if t.has_method("on_window_closed"):
+			t.on_window_closed(win)
 	
 	# 处理子 transient 窗口：当父窗口关闭时，子 transient 窗口也应被移除
 	for child in win.get_children():

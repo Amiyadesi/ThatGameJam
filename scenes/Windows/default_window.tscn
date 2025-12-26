@@ -15,4 +15,3 @@ min_size = Vector2i(100, 100)
 content_scale_mode = 1
 content_scale_aspect = 4
 script = ExtResource("1_626wo")
-can_embed = false

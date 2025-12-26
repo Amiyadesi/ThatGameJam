@@ -13,7 +13,6 @@ class_name DefaultWindow
 # Called when the node enters the scene tree for the first time.
 const FAKE_TITLE_SCENE := preload("uid://crfmn6sp14ivx")
 const WINDOW_BOTTEM := preload("uid://dt78rieeton71")
-const SLIDER_PHYSICS_MANAGER := preload("res://scenes/Windows/SliderPhysics/slider_physics_manager.gd")
 
 signal anchor_screen_pos_changed(pos: Vector2)
 
@@ -49,6 +48,8 @@ signal request_force_exit(win: Window)
 @export var resize_handle_thickness: float = 6.0
 @export var min_size_x: int = 100
 @export var min_size_y: int = 100
+@export_group("组件")
+@export var components: Array[WindowComponent] = []  ## 窗口组件数组（如 SliderPhysicsComponent, ProgressBarPhysicsComponent）
 
 
 
@@ -153,12 +154,15 @@ func _ready() -> void:
 
 	# 初始化窗口底部条
 	_create_window_bottem()
-	
-	# 创建并设置 SliderPhysicsManager
-	slider_physics_manager = SLIDER_PHYSICS_MANAGER.new()
-	slider_physics_manager.name = "SliderPhysicsManager"
-	add_child(slider_physics_manager)
-	slider_physics_manager.setup(self)
+	# 初始化组件系统
+	_initialize_components()
+
+func _initialize_components() -> void:
+	"""初始化所有窗口组件"""
+	for component in components:
+		if component != null and is_instance_valid(component):
+			component.initialize(self)
+			DebugHelper.log("[DefaultWindow] Initialized component: %s" % component.get_class())
 
 func _create_anchor_node() -> void:
 	"""在主场景中创建锚点节点"""
@@ -512,6 +516,8 @@ func _toggle_embed(target_state: bool) -> void:
 		# 嵌入时禁用标题输入但保持可见
 		_title_input_enabled = false
 		_update_fake_title_state()
+		# 通知组件嵌入
+		_notify_components_embed()
 	else:
 		_show_transition_effect(false)
 		# 退出嵌入时：将窗口推到距离安全矩形最近的不相交位置（屏幕中心相对安全矩形）
@@ -521,6 +527,8 @@ func _toggle_embed(target_state: bool) -> void:
 		# 退出嵌入时不删除锚点，锚点会在 _process 中跟随窗口
 		_title_input_enabled = true
 		_update_fake_title_state()
+		# 通知组件退出嵌入
+		_notify_components_unembed()
 
 func _on_window_position_changed() -> void:
 	# 原生标题栏拖拽时的位置变化回调
@@ -576,9 +584,30 @@ func is_window_embedded() -> bool:
 	return pinned_to_screen
 
 func _notify_manager_close() -> void:
+	# 通知组件窗口即将关闭
+	_notify_components_close()
+	
 	var wm = get_parent()
 	if wm != null and wm.has_method("_on_window_close"):
 		wm._on_window_close(self)
+
+func _notify_components_embed() -> void:
+	"""通知所有组件窗口已嵌入"""
+	for component in components:
+		if component != null and is_instance_valid(component):
+			component.on_embed()
+
+func _notify_components_unembed() -> void:
+	"""通知所有组件窗口已退出嵌入"""
+	for component in components:
+		if component != null and is_instance_valid(component):
+			component.on_unembed()
+
+func _notify_components_close() -> void:
+	"""通知所有组件窗口即将关闭"""
+	for component in components:
+		if component != null and is_instance_valid(component):
+			component.on_close()
 
 
 # 供假标题预判本次拖拽是否会命中边界，命中时假标题应阻断后续拖拽直到松开

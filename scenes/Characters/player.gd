@@ -181,6 +181,49 @@ func clear_file_bag() -> void:
 	file_bag.clear()
 	DebugHelper.log("Player file bag cleared")
 
+func on_window_entered(_window: Window) -> void:
+	"""窗口进入接口 - 当玩家进入窗口时调用"""
+	# 暂停相机跟随
+	var camera = get_viewport().get_camera_2d()
+	if camera != null and camera.has_method("pause_following"):
+		camera.pause_following()
+	
+	DebugHelper.log("Player entered window, camera paused")
+
+func on_window_exited(_window: Window, embedded: bool) -> void:
+	"""窗口退出接口 - 当玩家退出窗口时调用"""
+	# 恢复相机跟随
+	var camera = get_viewport().get_camera_2d()
+	if camera != null:
+		if embedded:
+			# 嵌入窗口：立即恢复相机
+			if camera.has_method("resume_following"):
+				camera.resume_following()
+		else:
+			# 非嵌入窗口：延迟恢复相机
+			var wm = get_tree().get_first_node_in_group("window_manager")
+			var delay = 2.0
+			if wm != null and wm.has_meta("camera_resume_delay"):
+				delay = wm.get_meta("camera_resume_delay")
+			
+			if camera.has_method("resume_following_after"):
+				camera.resume_following_after(delay)
+			else:
+				camera.resume_following()
+	
+	DebugHelper.log("Player exited window, camera resumed (embedded=%s)" % embedded)
+
+func on_window_closed(_window: Window) -> void:
+	"""窗口关闭接口 - 当玩家所在窗口被关闭时调用"""
+	# 清空文件背包
+	clear_file_bag()
+	
+	# 标记玩家为"死亡"状态（等待回收站恢复）
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	
+	DebugHelper.log("Player window closed: file bag cleared, marked as dead")
+
 func freeze() -> void:
 	velocity = Vector2.ZERO
 	set_paused(true)

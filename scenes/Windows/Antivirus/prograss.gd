@@ -3,6 +3,7 @@ extends Control
 @onready var progress_bar: ProgressBar = $Panel2/ProgressBar
 @onready var result_label: Label = $Panel2/ResultLabel
 @onready var label: Label = $Panel2/Label
+@onready var prograss_window: Window = $".."
 
 signal scan_completed(type: String)
 
@@ -12,6 +13,9 @@ var scan_progress: float = 0.0
 var is_scanning: bool = false
 var result_display_timer: float = 0.0
 var auto_close_delay: float = 1.0
+
+func _ready() -> void:
+	prograss_window.visibility_changed.connect(on_visible_changed)
 
 func start_scan(type: String) -> void:
 	scan_type = type
@@ -59,3 +63,10 @@ func _update_result_display(delta: float) -> void:
 		# 快速检查完成，隐藏窗口
 		get_parent().close_requested.emit()
 		DebugHelper.log("Quick scan window auto-closing")
+
+func on_visible_changed() -> void:
+	if prograss_window.visible == false:
+		is_scanning = false
+		progress_bar.value = 0
+		result_label.visible = false
+		result_label.text = ""

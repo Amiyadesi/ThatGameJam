@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://d1qyegdqd6ed7"]
+[gd_scene load_steps=13 format=3 uid="uid://d1qyegdqd6ed7"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_yykyg"]
 [ext_resource type="Script" uid="uid://chyhyrpr7djjq" path="res://scenes/Windows/Browser/browser.gd" id="2_dt4tu"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://d0tjvgd5l42x6" path="res://assets/icon/fdj.png" id="3_dt4tu"]
 [ext_resource type="Texture2D" uid="uid://drjy7wmmk7egp" path="res://assets/icon/webicon.png" id="4_j2fts"]
 [ext_resource type="PackedScene" uid="uid://8y8307a3fsg5" path="res://scenes/Windows/Browser/decrypt.tscn" id="7_j2fts"]
+[ext_resource type="Script" uid="uid://ggjjadl3gg65" path="res://scenes/Windows/Browser/recover.gd" id="7_vnjcd"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vnjcd"]
 bg_color = Color(1, 1, 1, 1)
@@ -135,6 +136,7 @@ custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 
 [node name="Home" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -228,12 +230,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
 
-[node name="Article" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+[node name="Article1" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Article"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Article1"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -279,6 +281,26 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Recover" type="Control" parent="Browser/MarginContainer/BrowserContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("7_vnjcd")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Browser/MarginContainer/BrowserContainer/Recover"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Button" type="Button" parent="Browser/MarginContainer/BrowserContainer/Recover/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+theme_override_font_sizes/font_size = 125
+text = "一键下载"
 
 [node name="Decrypt" parent="Browser/MarginContainer/BrowserContainer" instance=ExtResource("7_j2fts")]
 visible = false

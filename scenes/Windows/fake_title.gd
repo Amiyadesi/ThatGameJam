@@ -15,7 +15,7 @@ var _target_anchor: Node2D = null
 
 func _ready() -> void:
 	_close_btn.pressed.connect(func():
-		emit_signal("request_close")
+		get_window().close_requested.emit()
 	)
 	_update_background_style()
 	_load_project_icon()

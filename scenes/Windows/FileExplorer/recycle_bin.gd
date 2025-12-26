@@ -5,6 +5,8 @@ const FolderScene := preload("uid://3iuq1ssjsmu3")
 
 var _state: ExplorerState
 var selected_items: Array[ExplorerState.DeletedItem] = []
+var _player: Node = null
+var _player_was_dead: bool = false
 
 @onready var _restore_btn: Button = %RecoverBtn
 @onready var _empty_btn: Button = %EmptyBtn
@@ -12,10 +14,13 @@ var selected_items: Array[ExplorerState.DeletedItem] = []
 @onready var _item_container: HFlowContainer = $HFlowContainer
 
 func _ready() -> void:
-	_state = get_tree().get_first_node_in_group("explorer_state")
+	_state = ComputerSystem.get_file_system()
 	if _state == null:
 		print("[RecycleBin] ExplorerState not found")
 		return
+	
+	# 获取玩家引用
+	_player = get_tree().get_first_node_in_group("player")
 	
 	# 连接按钮信号
 	if _restore_btn:
@@ -34,12 +39,50 @@ func _ready() -> void:
 	# 初始刷新
 	call_deferred("_refresh_display")
 
+func _process(_delta: float) -> void:
+	"""每帧检查玩家状态，实现自主检测"""
+	_check_player_status()
+
+func _check_player_status() -> void:
+	"""检查玩家状态并在回收站打开时自动恢复玩家"""
+	if not visible or _player == null or not is_instance_valid(_player):
+		return
+	
+	# 检测玩家是否处于"死亡"状态（不可见且处理被禁用）
+	var player_is_dead = not _player.visible and _player.process_mode == Node.PROCESS_MODE_DISABLED
+	
+	# 状态变化：从活着变成死亡
+	if player_is_dead and not _player_was_dead:
+		_player_was_dead = true
+		# 将玩家移到回收站窗口中心
+		var win = get_window()
+		if win != null:
+			var origin := Vector2(win.position)
+			var center := origin + Vector2(win.size) / 2.0
+			
+			# 重设父级与位置
+			if _player.get_parent() != win:
+				var old_parent = _player.get_parent()
+				if old_parent != null:
+					old_parent.remove_child(_player)
+				win.add_child(_player)
+			
+			_player.position = center - origin
+			_player.visible = true
+			
+			# 恢复玩家处理逻辑
+			_player.process_mode = Node.PROCESS_MODE_INHERIT
+			
+			DebugHelper.log("[RecycleBin] Player recovered from death")
+	
+	# 状态变化：从死亡恢复
+	elif not player_is_dead and _player_was_dead:
+		_player_was_dead = false
+
 func _on_visibility_changed() -> void:
 	if visible:
 		_refresh_display()
-		var mgr = get_tree().get_first_node_in_group("window_manager")
-		if mgr != null and mgr.has_method("notify_recyclebin_open"):
-			mgr.notify_recyclebin_open(get_window())
+		# 不再需要通知管理器，自主检测玩家状态
 
 func _refresh_display() -> void:
 	if not _state or not is_instance_valid(_item_container):
@@ -166,7 +209,9 @@ func _on_confirm_empty() -> void:
 	selected_items.clear()
 	_refresh_display()
 	
-	# 通知管理器判定是否需要退出游戏
-	var mgr = get_tree().get_first_node_in_group("window_manager")
-	if mgr != null and mgr.has_method("clear_recyclebin"):
-		mgr.clear_recyclebin(get_window())
+	# 检查玩家是否在回收站窗口中，如果是则退出游戏
+	if _player != null and is_instance_valid(_player):
+		var win = get_window()
+		if win != null and _player.get_parent() == win:
+			DebugHelper.log("[RecycleBin] Player deleted from recycle bin, quitting game")
+			get_tree().quit()
