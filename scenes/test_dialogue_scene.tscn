@@ -1,0 +1,93 @@
+[gd_scene load_steps=6 format=3 uid="uid://dialogue_test_scene_001"]
+
+[ext_resource type="Script" path="res://scenes/test_dialogue_scene.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://c5aqwxqxqxqxq" path="res://scenes/Characters/player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://c1ef9ab0ba8971f7ce2e5d38728f6d65" path="res://scenes/Screens/fake_screen.tscn" id="3"]
+[ext_resource type="Resource" path="res://dialogue/stage0.dialogue" id="4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(40, 60)
+
+[node name="TestDialogueScene" type="Node2D"]
+script = ExtResource("1")
+dialogue_resource = ExtResource("4")
+dialogue_title = "start"
+
+[node name="FakeScreen" parent="." instance=ExtResource("3")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(960, 540)
+zoom = Vector2(1, 1)
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(800, 500)
+
+[node name="NPC1" type="CharacterBody2D" parent="."]
+position = Vector2(500, 500)
+
+[node name="Body" type="Node2D" parent="NPC1"]
+
+[node name="Sprite2D" type="Sprite2D" parent="NPC1/Body"]
+modulate = Color(0.5, 0.8, 1, 1)
+scale = Vector2(40, 60)
+texture = preload("res://icon.svg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPC1"]
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="Label" type="Label" parent="NPC1"]
+offset_left = -30.0
+offset_top = -80.0
+offset_right = 30.0
+offset_bottom = -60.0
+text = "Lucien"
+horizontal_alignment = 1
+
+[node name="NPC2" type="CharacterBody2D" parent="."]
+position = Vector2(1100, 500)
+
+[node name="Body" type="Node2D" parent="NPC2"]
+
+[node name="Sprite2D" type="Sprite2D" parent="NPC2/Body"]
+modulate = Color(1, 0.5, 0.5, 1)
+scale = Vector2(40, 60)
+texture = preload("res://icon.svg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPC2"]
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="Label" type="Label" parent="NPC2"]
+offset_left = -30.0
+offset_top = -80.0
+offset_right = 30.0
+offset_bottom = -60.0
+text = "Creep"
+horizontal_alignment = 1
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(960, 600)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="ColorRect" type="ColorRect" parent="Ground"]
+offset_left = -1000.0
+offset_top = -20.0
+offset_right = 1000.0
+offset_bottom = 20.0
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="Instructions" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 400.0
+offset_bottom = 100.0
+text = "对话气泡测试场景
+
+按 'T' 键启动对话
+WASD 移动玩家
+气泡会自动跟随当前说话者"
+theme_override_font_sizes/font_size = 16
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(2000, 40)

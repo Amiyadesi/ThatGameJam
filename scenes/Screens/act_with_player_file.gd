@@ -54,6 +54,7 @@ func _update_icon_by_extension() -> void:
 
 func on_player_entered(_body: Player) -> void:
 	set_deferred("monitoring", false)
+	MusicPlayer.play_sfx_fade_in("PickFile")
 	_add_file_to_player_bag(_body)
 	die()
 

@@ -196,6 +196,7 @@ size_flags_horizontal = 8
 
 [node name="Info" type="Label" parent="Control/Tabs/RecycleBin/BinVBox" index="0"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "回收站：这里可以清空（玩家在此则退出游戏）"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Control/Tabs/RecycleBin/BinVBox" index="1"]

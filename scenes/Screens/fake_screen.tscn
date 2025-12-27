@@ -40,7 +40,7 @@ stretch_mode = 6
 
 [node name="Player" parent="." instance=ExtResource("2_xeryt")]
 position = Vector2(410, 444)
-jump_speed = 800.0
+jump_speed = 2400.0
 gravity = 1960.0
 speed = 400.0
 acceleation = 4096.0

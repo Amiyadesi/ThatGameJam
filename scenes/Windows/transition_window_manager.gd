@@ -347,15 +347,48 @@ func _make_proxy_from_traveler(t: Node) -> Node2D:
 	var src = _get_traveler_sprite_node(t)
 	if src == null:
 		return null
+	
+	# 检测旅行者的朝向
+	var facing_right := true  # 默认朝右
+	
+	# 优先使用 heading 属性
+	if "heading" in t:
+		var heading = t.heading as Vector2
+		facing_right = (heading.x >= 0)
+	# 回退到速度逻辑
+	elif "velocity" in t:
+		var vel = t.velocity as Vector2
+		if abs(vel.x) > 0.01:
+			facing_right = (vel.x > 0)
+	
+	# 检测旅行者的 scale（用于自动应用大小）
+	var traveler_scale := Vector2.ONE
+	if t is Node2D:
+		traveler_scale = (t as Node2D).scale
+	
+	# 获取精灵节点的父节点 scale（如果精灵在 Body 节点下）
+	var sprite_parent_scale := Vector2.ONE
+	if src.get_parent() is Node2D:
+		sprite_parent_scale = (src.get_parent() as Node2D).scale
+	
+	# 获取精灵节点本身的 scale
+	var sprite_scale := Vector2.ONE
+	if src is Node2D:
+		sprite_scale = (src as Node2D).scale
+	
 	if src is AnimatedSprite2D:
 		var p := AnimatedSprite2D.new()
-		p.sprite_frames = (src as AnimatedSprite2D).sprite_frames
-		p.animation = (src as AnimatedSprite2D).animation
-		p.frame = (src as AnimatedSprite2D).frame
-		p.playing = (src as AnimatedSprite2D).playing
-		p.flip_h = (src as AnimatedSprite2D).flip_h
-		p.flip_v = (src as AnimatedSprite2D).flip_v
-		p.modulate = src.modulate
+		var s := src as AnimatedSprite2D
+		p.sprite_frames = s.sprite_frames
+		p.animation = s.animation
+		p.frame = s.frame
+		p.playing = s.playing
+		p.flip_h = s.flip_h
+		p.flip_v = s.flip_v
+		p.modulate = s.modulate
+		# 应用旅行者、精灵父节点和精灵本身的 scale
+		# 注意：如果精灵父节点（如 Body）已经通过 scale.x 负值实现了翻转，这里会自动继承
+		p.scale = traveler_scale * sprite_parent_scale * sprite_scale
 		return p
 	elif src is Sprite2D:
 		var p2 := Sprite2D.new()
@@ -372,6 +405,9 @@ func _make_proxy_from_traveler(t: Node) -> Node2D:
 		p2.region_rect = s.region_rect
 		p2.centered = s.centered
 		p2.modulate = s.modulate
+		# 应用旅行者、精灵父节点和精灵本身的 scale
+		# 注意：如果精灵父节点（如 Body）已经通过 scale.x 负值实现了翻转，这里会自动继承
+		p2.scale = traveler_scale * sprite_parent_scale * sprite_scale
 		return p2
 	return null
 
@@ -455,6 +491,22 @@ func _sync_proxy_visual(traveler: Node, proxy: Node2D) -> void:
 	var src = _get_traveler_sprite_node(traveler)
 	if src == null:
 		return
+	
+	# 检测旅行者的 scale
+	var traveler_scale := Vector2.ONE
+	if traveler is Node2D:
+		traveler_scale = (traveler as Node2D).scale
+	
+	# 获取精灵节点的父节点 scale
+	var sprite_parent_scale := Vector2.ONE
+	if src.get_parent() is Node2D:
+		sprite_parent_scale = (src.get_parent() as Node2D).scale
+	
+	# 获取精灵节点本身的 scale
+	var sprite_scale := Vector2.ONE
+	if src is Node2D:
+		sprite_scale = (src as Node2D).scale
+	
 	if src is AnimatedSprite2D and proxy is AnimatedSprite2D:
 		var s := src as AnimatedSprite2D
 		var p := proxy as AnimatedSprite2D
@@ -467,6 +519,10 @@ func _sync_proxy_visual(traveler: Node, proxy: Node2D) -> void:
 		# 若源帧表发生变化，也一并同步
 		if p.sprite_frames != s.sprite_frames:
 			p.sprite_frames = s.sprite_frames
+		# 同步 scale（旅行者 * 精灵父节点 * 精灵本身）
+		# 注意：如果精灵父节点（如 Body）已经通过 scale.x 负值实现了翻转，这里会自动继承
+		p.scale = traveler_scale * sprite_parent_scale * sprite_scale
+			
 	elif src is Sprite2D and proxy is Sprite2D:
 		var s2 := src as Sprite2D
 		var p2 := proxy as Sprite2D
@@ -482,6 +538,9 @@ func _sync_proxy_visual(traveler: Node, proxy: Node2D) -> void:
 		# 如纹理替换，也同步纹理
 		if p2.texture != s2.texture:
 			p2.texture = s2.texture
+		# 同步 scale（旅行者 * 精灵父节点 * 精灵本身）
+		# 注意：如果精灵父节点（如 Body）已经通过 scale.x 负值实现了翻转，这里会自动继承
+		p2.scale = traveler_scale * sprite_parent_scale * sprite_scale
 
 func _overlap_sufficient(a: Rect2, b: Rect2) -> bool:
 	# 使用交叠面积占旅行者 AABB 面积的比例来决定是否生成代理，避免边缘轻微相交时闪烁。
@@ -552,6 +611,9 @@ func _check_all_windows_for_traveler(traveler: Node, camera_delta: Vector2) -> v
 		if not is_instance_valid(win):
 			continue
 		if traveler_cooldowns[traveler].get(win, 0.0) > 0.0:
+			continue
+		# 检查窗口是否可穿越（进入动画期间不可穿越）
+		if win.has_method("is_traversable") and not win.is_traversable():
 			continue
 		var wrect := _get_window_rect_screen(win)
 		if wrect.size == Vector2.ZERO:
@@ -943,12 +1005,12 @@ func _is_window_movable(win: Window) -> bool:
 
 
 func _on_window_close(win: Window) -> void:
-	"""子窗口关闭：先驱逐所有旅行者，然后删除节点"""
+	"""子窗口关闭：先驱逐所有旅行者，再播放退出动画，然后删除节点"""
 	if win == null or not is_instance_valid(win):
 		return
 	
 	# 立即断开信号连接，防止重复触发
-	if win.is_connected("close_requested", Callable(self, "_on_window_close")):
+	if win.transient == false && win.is_connected("close_requested", Callable(self, "_on_window_close")):
 		win.disconnect("close_requested", Callable(self, "_on_window_close"))
 	
 	# 在窗口关闭前，先保存窗口的 viewport 和 canvas 变换信息
@@ -1018,6 +1080,10 @@ func _on_window_close(win: Window) -> void:
 		if t.has_method("on_window_closed"):
 			t.on_window_closed(win)
 	
+	# 所有旅行者驱逐完成后，播放退出动画
+	if win.has_method("_play_exit_animation"):
+		await win._play_exit_animation()
+	
 	# 处理子 transient 窗口：当父窗口关闭时，子 transient 窗口也应被移除
 	for child in win.get_children():
 		if child is Window and child.get_meta("is_transient", false):
@@ -1032,6 +1098,10 @@ func _on_window_close(win: Window) -> void:
 	if win.get_meta("is_transient", false):
 		var behavior = win.close_behavior if "close_behavior" in win else "delete"
 		if behavior == "hide":
+			# 重置窗口到初始状态（恢复大小和位置）
+			if win.has_method("_reset_to_initial_state"):
+				win._reset_to_initial_state()
+			
 			win.visible = false
 			# 从 transient 列表移除并更新输入阻塞
 			if win in transient_windows:

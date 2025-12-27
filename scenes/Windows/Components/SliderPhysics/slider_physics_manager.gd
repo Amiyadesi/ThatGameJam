@@ -8,8 +8,8 @@ extends Node
 ## It enables/disables physics when the player enters/exits the window.
 
 # Preload specialized handle types
-const AudioSliderPhysicsHandle = preload("res://scenes/Windows/SliderPhysics/audio_slider_physics_handle.gd")
-const VolumeSliderPhysicsHandle = preload("res://scenes/Windows/SliderPhysics/volume_slider_physics_handle.gd")
+const AudioSliderPhysicsHandle = preload("uid://bomf1g7aay6qo")
+const VolumeSliderPhysicsHandle = preload("uid://ckhr1s48lw3jd")
 
 # Signals
 signal slider_pushed(slider: Slider, old_value: float, new_value: float)

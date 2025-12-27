@@ -24,6 +24,75 @@ signal request_force_exit(win: Window)
 @export var fixed_enabled: bool = false
 @export var enter_limit: int = 0    ## 达到次数后，在下一次退出时销毁
 
+@export_group("动画")
+## 窗口进入动画类型
+@export_enum(
+	"无动画",
+	"从左进入",
+	"从右进入",
+	"从上进入",
+	"从下进入",
+	"淡入",
+	"中心缩放",
+	"水平缩放",
+	"竖直缩放"
+) var enter_animation: String = "无动画"
+
+## 窗口退出动画类型
+@export_enum(
+	"无动画",
+	"向左退出",
+	"向右退出",
+	"向上退出",
+	"向下退出",
+	"淡出",
+	"中心缩放",
+	"水平缩放",
+	"竖直缩放"
+) var exit_animation: String = "无动画"
+
+## 进入动画持续时间（秒）
+@export_range(0.0, 2.0, 0.05) var enter_duration: float = 0.3
+
+## 退出动画持续时间（秒）
+@export_range(0.0, 2.0, 0.05) var exit_duration: float = 0.3
+
+## 进入动画曲线类型
+@export_enum(
+	"LINEAR",
+	"SINE",
+	"QUINT",
+	"QUART",
+	"QUAD",
+	"EXPO",
+	"ELASTIC",
+	"CUBIC",
+	"CIRC",
+	"BOUNCE",
+	"BACK"
+) var enter_transition: String = "QUAD"
+
+## 退出动画曲线类型
+@export_enum(
+	"LINEAR",
+	"SINE",
+	"QUINT",
+	"QUART",
+	"QUAD",
+	"EXPO",
+	"ELASTIC",
+	"CUBIC",
+	"CIRC",
+	"BOUNCE",
+	"BACK"
+) var exit_transition: String = "QUAD"
+
+## 进入动画缓动类型
+@export_enum("IN", "OUT", "IN_OUT", "OUT_IN") var enter_ease: String = "OUT"
+
+## 退出动画缓动类型
+@export_enum("IN", "OUT", "IN_OUT", "OUT_IN") var exit_ease: String = "IN"
+
 @export_group("嵌入设置")
 @export var inside_time_limit: float = 0.0  ## 在窗口内停留的时间限制（秒），超过则强制退出
 @export var max_embed_time: float = 0.0     ## 最大可嵌入时间，超过后不再允许嵌入（秒），0 表示无限
@@ -49,7 +118,7 @@ signal request_force_exit(win: Window)
 @export var min_size_x: int = 100
 @export var min_size_y: int = 100
 @export_group("组件")
-@export var components: Array[WindowComponent] = []  ## 窗口组件数组（如 SliderPhysicsComponent, ProgressBarPhysicsComponent）
+@export var component_scripts: Array[GDScript] = []  ## 窗口组件脚本数组（如 SliderPhysicsComponent, ProgressBarPhysicsComponent）
 
 
 
@@ -91,7 +160,12 @@ var _initially_visible: bool = true
 # 自动生成和管理窗口底部条
 var _window_bottem: StaticBody2D = null
 var canvaslayer:CanvasLayer
-var slider_physics_manager: Node = null
+
+# 动画相关变量
+var _animation_tween: Tween = null
+var _initial_position: Vector2 = Vector2.ZERO
+var _initial_size: Vector2 = Vector2.ZERO
+var _is_playing_enter_animation: bool = false  # 标记是否正在播放进入动画
 
 func _get_screen_size() -> Vector2:
 	# 使用当前屏幕的物理尺寸，确保相对坐标针对电脑屏幕而非主窗口视口
@@ -104,6 +178,10 @@ func _get_screen_size() -> Vector2:
 func _ready() -> void:
 	# 记录创建时的初始可见性，供管理器决定是否自动显示
 	_initially_visible = visible
+	# 记录初始位置和大小用于动画
+	_initial_position = Vector2(position)
+	_initial_size = Vector2(size)
+	
 	# 初始位置为编辑器场景坐标 + 主窗口屏幕位置
 	minimize_disabled = true
 	maximize_disabled = true
@@ -127,7 +205,7 @@ func _ready() -> void:
 		_update_fake_title_state()
 		_init_resize_handles()
 		_update_resize_handles_layout()
-	min_size = Vector2(min_size_x,min_size_y)
+	#min_size = Vector2(min_size_x,min_size_y)
 	_inside_time_left = inside_time_limit
 	# 可选：某些平台需要可见性稳定化，按照你的建议统一做一次
 	_stabilize_visibility_deferred()
@@ -156,13 +234,20 @@ func _ready() -> void:
 	_create_window_bottem()
 	# 初始化组件系统
 	_initialize_components()
+	
+	# 如果窗口初始可见且有进入动画，播放进入动画
+	if _initially_visible and enter_animation != "无动画":
+		await get_tree().process_frame
+		_play_enter_animation()
 
 func _initialize_components() -> void:
 	"""初始化所有窗口组件"""
-	for component in components:
-		if component != null and is_instance_valid(component):
-			component.initialize(self)
-			DebugHelper.log("[DefaultWindow] Initialized component: %s" % component.get_class())
+	for script in component_scripts:
+		if script != null and is_instance_valid(script):
+			var component = script.new()
+			if component != null:
+				add_child(component)
+				DebugHelper.log("[DefaultWindow] Loaded component: %s" % component.get_class())
 
 func _create_anchor_node() -> void:
 	"""在主场景中创建锚点节点"""
@@ -402,20 +487,21 @@ func _ensure_within_movement_bounds() -> void:
 		_last_valid_pos = clamped
 
 func _show_transition_effect(is_enter: bool) -> void:
-	if _transition_rect == null:
-		_transition_rect = ColorRect.new()
-		_transition_rect.color = Color(0,0,0,0)
-		_transition_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_transition_rect.size = size
-		add_child(_transition_rect)
-		_transition_rect.z_index = 1000
-	# 设置不同状态的颜色
-	var target_color :=  Color(0,1,0,0.3) if is_enter else Color(1,0.5,0,0.3)
-	_transition_rect.size = size
-	# 动画效果
-	var tw = create_tween()
-	tw.tween_property(_transition_rect, "color", target_color, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_transition_rect, "color", Color(target_color.r, target_color.g, target_color.b, 0.0), 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	#if _transition_rect == null:
+		#_transition_rect = ColorRect.new()
+		#_transition_rect.color = Color(0,0,0,0)
+		#_transition_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		#_transition_rect.size = size
+		#add_child(_transition_rect)
+		#_transition_rect.z_index = 1000
+	## 设置不同状态的颜色
+	#var target_color :=  Color(0,1,0,0.3) if is_enter else Color(1,0.5,0,0.3)
+	#_transition_rect.size = size
+	## 动画效果
+	#var tw = create_tween()
+	#tw.tween_property(_transition_rect, "color", target_color, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	#tw.tween_property(_transition_rect, "color", Color(target_color.r, target_color.g, target_color.b, 0.0), 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	pass
 
 # 由管理器在穿越者进入时调用（兼容旧入口）
 func on_traveler_enter(traveler: Node = null) -> void:
@@ -436,9 +522,7 @@ func _register_traveler_enter(traveler: Node) -> void:
 		if _travelers_inside.size() == 1:
 			_inside_time_left = inside_time_limit
 		
-		# 通知 SliderPhysicsManager 玩家进入
-		if slider_physics_manager != null and traveler.is_in_group("portal_travelers"):
-			slider_physics_manager.on_player_entered(traveler)
+
 	
 	_enter_count += 1
 	_show_transition_effect(true)
@@ -448,10 +532,7 @@ func _register_traveler_exit(traveler: Node) -> void:
 		_travelers_inside.clear()
 	else:
 		_travelers_inside.erase(traveler)
-		
-		# 通知 SliderPhysicsManager 玩家退出
-		if slider_physics_manager != null and traveler.is_in_group("portal_travelers"):
-			slider_physics_manager.on_player_exited(traveler)
+
 	
 	# 无人时重置倒计时
 	if _travelers_inside.is_empty():
@@ -593,21 +674,21 @@ func _notify_manager_close() -> void:
 
 func _notify_components_embed() -> void:
 	"""通知所有组件窗口已嵌入"""
-	for component in components:
-		if component != null and is_instance_valid(component):
-			component.on_embed()
+	for child in get_children():
+		if child is WindowComponent:
+			child.on_window_embedded()
 
 func _notify_components_unembed() -> void:
 	"""通知所有组件窗口已退出嵌入"""
-	for component in components:
-		if component != null and is_instance_valid(component):
-			component.on_unembed()
+	for child in get_children():
+		if child is WindowComponent:
+			child.on_window_unembedded()
 
 func _notify_components_close() -> void:
 	"""通知所有组件窗口即将关闭"""
-	for component in components:
-		if component != null and is_instance_valid(component):
-			component.on_close()
+	for child in get_children():
+		if child is WindowComponent:
+			child.on_window_closed()
 
 
 # 供假标题预判本次拖拽是否会命中边界，命中时假标题应阻断后续拖拽直到松开
@@ -814,12 +895,16 @@ func _setup_fake_title() -> void:
 
 
 func _on_fake_title_request_close() -> void:
-	# 优先通知管理器关闭；没有管理器时直接隐藏窗口
-	var wm = get_parent()
-	if wm != null and wm.has_method("_on_window_close"):
-		_notify_manager_close()
-	else:
-		hide()
+	# 假标题关闭按钮直接触发 close_requested 信号
+	# 动画逻辑由 WindowManager 在 _on_window_close 中处理
+	close_requested.emit()
+	
+	# 注释：以下是旧的特殊关闭逻辑，已改为使用标准的 close_requested 信号
+	# var wm = get_parent()
+	# if wm != null and wm.has_method("_on_window_close"):
+	# 	_notify_manager_close()
+	# else:
+	# 	hide()
 
 
 func _update_fake_title_layout() -> void:
@@ -1180,9 +1265,7 @@ func _sync_anchor_to_position_if_pinned() -> void:
 		_anchor_world_pos = Vector2(position)
 
 func _exit_tree() -> void:
-	# 清理 SliderPhysicsManager
-	if slider_physics_manager != null and is_instance_valid(slider_physics_manager):
-		slider_physics_manager.cleanup()
+
 	
 	# 释放时清理锚点，避免重名锚点残留导致后续窗口无法正常重建
 	if _anchor_node != null and is_instance_valid(_anchor_node):
@@ -1216,3 +1299,251 @@ func shake(amplitude: int, frequency: float, duration: float, damped: bool = fal
 	# 回到初始位置
 	var tween = create_tween()
 	tween.tween_property(self, "position", initial_pos, 0.2).set_trans(Tween.TRANS_SINE)
+
+
+# ========== 窗口动画系统 ==========
+
+func _play_enter_animation() -> void:
+	"""播放窗口进入动画"""
+	if enter_animation == "无动画" or enter_duration <= 0.0:
+		return
+	
+	# 标记正在播放进入动画
+	_is_playing_enter_animation = true
+	
+	# 停止现有动画
+	if _animation_tween != null and _animation_tween.is_valid():
+		_animation_tween.kill()
+	
+	_animation_tween = create_tween()
+	_animation_tween.set_parallel(true)
+	
+	# 获取动画曲线
+	var trans_type = _get_transition_type(enter_transition)
+	var ease_type = _get_ease_type(enter_ease)
+	
+	# 根据动画类型设置初始状态和目标状态
+	match enter_animation:
+		"从左进入":
+			var screen_size = _get_screen_size()
+			var start_pos = _initial_position - Vector2(screen_size.x, 0)
+			position = Vector2i(start_pos)
+			_animation_tween.tween_property(self, "position", Vector2i(_initial_position), enter_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"从右进入":
+			var screen_size = _get_screen_size()
+			var start_pos = _initial_position + Vector2(screen_size.x, 0)
+			position = Vector2i(start_pos)
+			_animation_tween.tween_property(self, "position", Vector2i(_initial_position), enter_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"从上进入":
+			var screen_size = _get_screen_size()
+			var start_pos = _initial_position - Vector2(0, screen_size.y)
+			position = Vector2i(start_pos)
+			_animation_tween.tween_property(self, "position", Vector2i(_initial_position), enter_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"从下进入":
+			var screen_size = _get_screen_size()
+			var start_pos = _initial_position + Vector2(0, screen_size.y)
+			position = Vector2i(start_pos)
+			_animation_tween.tween_property(self, "position", Vector2i(_initial_position), enter_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"淡入":
+			# 使用 CanvasLayer 的 modulate 来实现淡入效果
+			# 注意：Window 节点没有 modulate 属性，需要通过其他方式实现
+			# 这里我们使用透明度变化（如果支持的话）
+			pass  # Window 不支持直接的透明度动画
+		
+		"中心缩放":
+			var start_size = Vector2i.ZERO
+			size = start_size
+			_animation_tween.tween_property(self, "size", Vector2i(_initial_size), enter_duration).set_trans(trans_type).set_ease(ease_type)
+			# 同时调整位置以保持中心点不变
+			var center = _initial_position + _initial_size / 2.0
+			_animation_tween.tween_method(_update_centered_position.bind(center, _initial_size), 0.0, 1.0, enter_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"水平缩放":
+			var start_size = Vector2i(0, int(_initial_size.y))
+			size = start_size
+			position = Vector2i(_initial_position + Vector2(_initial_size.x / 2.0, 0))
+			_animation_tween.tween_property(self, "size", Vector2i(_initial_size), enter_duration).set_trans(trans_type).set_ease(ease_type)
+			_animation_tween.tween_property(self, "position", Vector2i(_initial_position), enter_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"竖直缩放":
+			var start_size = Vector2i(int(_initial_size.x), 0)
+			size = start_size
+			position = Vector2i(_initial_position + Vector2(0, _initial_size.y / 2.0))
+			_animation_tween.tween_property(self, "size", Vector2i(_initial_size), enter_duration).set_trans(trans_type).set_ease(ease_type)
+			_animation_tween.tween_property(self, "position", Vector2i(_initial_position), enter_duration).set_trans(trans_type).set_ease(ease_type)
+	
+	await _animation_tween.finished
+	
+	# 动画完成后，清除标记
+	_is_playing_enter_animation = false
+
+func _play_exit_animation() -> void:
+	"""播放窗口退出动画"""
+	if exit_animation == "无动画" or exit_duration <= 0.0:
+		return
+	
+	# 停止现有动画
+	if _animation_tween != null and _animation_tween.is_valid():
+		_animation_tween.kill()
+	
+	_animation_tween = create_tween()
+	_animation_tween.set_parallel(true)
+	
+	# 获取动画曲线
+	var trans_type = _get_transition_type(exit_transition)
+	var ease_type = _get_ease_type(exit_ease)
+	
+	# 记录当前位置和大小
+	var current_pos = Vector2(position)
+	var current_size = Vector2(size)
+	
+	# 根据动画类型设置目标状态
+	match exit_animation:
+		"向左退出":
+			var screen_size = _get_screen_size()
+			var target_pos = current_pos - Vector2(screen_size.x, 0)
+			_animation_tween.tween_property(self, "position", Vector2i(target_pos), exit_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"向右退出":
+			var screen_size = _get_screen_size()
+			var target_pos = current_pos + Vector2(screen_size.x, 0)
+			_animation_tween.tween_property(self, "position", Vector2i(target_pos), exit_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"向上退出":
+			var screen_size = _get_screen_size()
+			var target_pos = current_pos - Vector2(0, screen_size.y)
+			_animation_tween.tween_property(self, "position", Vector2i(target_pos), exit_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"向下退出":
+			var screen_size = _get_screen_size()
+			var target_pos = current_pos + Vector2(0, screen_size.y)
+			_animation_tween.tween_property(self, "position", Vector2i(target_pos), exit_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"淡出":
+			# Window 不支持直接的透明度动画
+			pass
+		
+		"中心缩放":
+			var target_size = Vector2i.ZERO
+			_animation_tween.tween_property(self, "size", target_size, exit_duration).set_trans(trans_type).set_ease(ease_type)
+			# 同时调整位置以保持中心点不变
+			var center = current_pos + current_size / 2.0
+			_animation_tween.tween_method(_update_centered_position.bind(center, current_size), 1.0, 0.0, exit_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"水平缩放":
+			var target_size = Vector2i(0, int(current_size.y))
+			var target_pos = current_pos + Vector2(current_size.x / 2.0, 0)
+			_animation_tween.tween_property(self, "size", target_size, exit_duration).set_trans(trans_type).set_ease(ease_type)
+			_animation_tween.tween_property(self, "position", Vector2i(target_pos), exit_duration).set_trans(trans_type).set_ease(ease_type)
+		
+		"竖直缩放":
+			var target_size = Vector2i(int(current_size.x), 0)
+			var target_pos = current_pos + Vector2(0, current_size.y / 2.0)
+			_animation_tween.tween_property(self, "size", target_size, exit_duration).set_trans(trans_type).set_ease(ease_type)
+			_animation_tween.tween_property(self, "position", Vector2i(target_pos), exit_duration).set_trans(trans_type).set_ease(ease_type)
+	
+	await _animation_tween.finished
+
+
+func _reset_to_initial_state() -> void:
+	"""重置窗口到初始状态（用于隐藏前恢复）"""
+	# 停止所有动画
+	if _animation_tween != null and _animation_tween.is_valid():
+		_animation_tween.kill()
+	
+	# 恢复初始大小和位置
+	size = Vector2i(_initial_size)
+	position = Vector2i(_initial_position)
+	
+	DebugHelper.log("Window reset to initial state: pos=%s, size=%s" % [position, size])
+
+
+func is_traversable() -> bool:
+	"""检查窗口是否可以穿越（进入动画播放期间不可穿越）"""
+	return not _is_playing_enter_animation
+
+func _update_centered_position(t: float, center: Vector2, original_size: Vector2) -> void:
+	"""更新窗口位置以保持中心点不变（用于缩放动画）"""
+	var current_size = Vector2(size)
+	var new_pos = center - current_size / 2.0
+	position = Vector2i(new_pos)
+
+func _get_transition_type(trans_name: String) -> Tween.TransitionType:
+	"""将字符串转换为 Tween.TransitionType 枚举"""
+	match trans_name:
+		"LINEAR": return Tween.TRANS_LINEAR
+		"SINE": return Tween.TRANS_SINE
+		"QUINT": return Tween.TRANS_QUINT
+		"QUART": return Tween.TRANS_QUART
+		"QUAD": return Tween.TRANS_QUAD
+		"EXPO": return Tween.TRANS_EXPO
+		"ELASTIC": return Tween.TRANS_ELASTIC
+		"CUBIC": return Tween.TRANS_CUBIC
+		"CIRC": return Tween.TRANS_CIRC
+		"BOUNCE": return Tween.TRANS_BOUNCE
+		"BACK": return Tween.TRANS_BACK
+		_: return Tween.TRANS_QUAD
+
+func _get_ease_type(ease_name: String) -> Tween.EaseType:
+	"""将字符串转换为 Tween.EaseType 枚举"""
+	match ease_name:
+		"IN": return Tween.EASE_IN
+		"OUT": return Tween.EASE_OUT
+		"IN_OUT": return Tween.EASE_IN_OUT
+		"OUT_IN": return Tween.EASE_OUT_IN
+		_: return Tween.EASE_IN_OUT
+
+func resize(
+	new_size: Vector2i,
+	center_point: Vector2 = Vector2.ZERO,
+	duration: float = 0.3,
+	trans_type: Tween.TransitionType = Tween.TRANS_CUBIC,
+	ease_type: Tween.EaseType = Tween.EASE_IN_OUT
+) -> void:
+	"""
+	调整窗口大小，同时保持指定的中心点固定
+	
+	参数:
+	- new_size: 新的窗口大小
+	- center_point: 保持固定的中心点（默认为当前窗口中心）
+	- duration: 动画持续时间（秒）
+	- trans_type: 过渡曲线类型
+	- ease_type: 缓动类型
+	"""
+	# 停止现有动画
+	if _animation_tween != null and _animation_tween.is_valid():
+		_animation_tween.kill()
+	
+	# 如果 center_point 为零向量，使用当前窗口中心
+	var actual_center: Vector2
+	if center_point == Vector2.ZERO:
+		actual_center = Vector2(position) + Vector2(size) / 2.0
+	else:
+		actual_center = center_point
+	
+	# 记录当前状态
+	var current_size = Vector2(size)
+	var current_pos = Vector2(position)
+	
+	# 计算新位置以保持中心点固定
+	var new_pos = actual_center - Vector2(new_size) / 2.0
+	
+	# 创建动画
+	_animation_tween = create_tween()
+	_animation_tween.set_parallel(true)
+	
+	# 同时动画大小和位置
+	_animation_tween.tween_property(self, "size", new_size, duration).set_trans(trans_type).set_ease(ease_type)
+	_animation_tween.tween_property(self, "position", Vector2i(new_pos), duration).set_trans(trans_type).set_ease(ease_type)
+	
+	# 动画完成后更新布局
+	_animation_tween.finished.connect(func():
+		_update_fake_title_layout()
+		_update_resize_handles_layout()
+		_sync_anchor_to_position_if_pinned()
+		_notify_manager_geometry_changed()
+	)

@@ -20,7 +20,7 @@ func enter(_data: Dictionary = {}) -> void:
 	else:
 		animation.play("move")
 		is_move = true
-		MusicPlayer.play_sfx("Move")
+		MusicPlayer.play_sfx_looping("Move")
 	character.can_jump = true
 	if character.current_dash_count < 1:
 		character.restore_dash(1)
@@ -113,7 +113,7 @@ func _update_animation() -> void:
 	elif is_move == false && !character.velocity.is_equal_approx(Vector2.ZERO):
 		is_move = true
 		animation.play("move")
-		MusicPlayer.play_sfx("Move")
+		MusicPlayer.play_sfx_looping("Move")
 
 # 获取状态数据
 func get_state_data() -> Dictionary:

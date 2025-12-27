@@ -15,7 +15,7 @@ var colliders: Array[ProgressBarCollider] = []
 var update_interval: float = 0.1  # 更新间隔（秒）
 var update_timer: float = 0.0
 
-func _on_window_ready() -> void:
+func _on_component_ready() -> void:
 	_find_and_setup_progress_bars()
 
 func _find_and_setup_progress_bars() -> void:

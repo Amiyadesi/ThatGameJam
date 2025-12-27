@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://bxkr8k6ad682x"]
+[gd_scene load_steps=5 format=3 uid="uid://bxkr8k6ad682x"]
 
 [ext_resource type="Script" uid="uid://181ye6gctoeo" path="res://scenes/Windows/popup_window.gd" id="1_8acv2"]
 [ext_resource type="Script" uid="uid://d0f4gl0twv338" path="res://scenes/Windows/Video/viedo_panel.gd" id="2_8acv2"]
+[ext_resource type="Script" uid="uid://ktqn6ypg1gm7" path="res://scenes/Windows/Components/SliderPhysics/slider_physics_component.gd" id="2_y07yf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_04as2"]
 bg_color = Color(0.78332704, 0.8417907, 0.9136694, 1)
@@ -12,13 +13,14 @@ corner_radius_bottom_left = 10
 
 [node name="ViedoPanel" type="PopupPanel"]
 oversampling_override = 1.0
-size = Vector2i(397, 150)
+size = Vector2i(500, 300)
 visible = true
 content_scale_mode = 1
 content_scale_aspect = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_04as2")
 script = ExtResource("1_8acv2")
 distance = 100
+component_scripts = Array[GDScript]([ExtResource("2_y07yf")])
 
 [node name="Control" type="Control" parent="."]
 layout_mode = 3
@@ -39,6 +41,7 @@ offset_top = -38.5
 offset_bottom = 38.5
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 69
 
 [node name="RowMaster" type="HBoxContainer" parent="Control/VBox"]
 layout_mode = 2
@@ -56,6 +59,7 @@ text = "Master"
 [node name="SliderMaster" type="HSlider" parent="Control/VBox/RowMaster"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 1
 max_value = 1.0
 step = 0.001
 value = 0.5
@@ -80,6 +84,7 @@ text = "Music  "
 [node name="SliderMusic" type="HSlider" parent="Control/VBox/RowMusic"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 1
 max_value = 1.0
 step = 0.001
 value = 0.5
@@ -104,6 +109,7 @@ text = "SFX    "
 [node name="SliderSFX" type="HSlider" parent="Control/VBox/RowSFX"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 1
 max_value = 1.0
 step = 0.001
 value = 0.5

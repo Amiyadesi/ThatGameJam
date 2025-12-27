@@ -7,8 +7,8 @@ var input_handler: InputHandler
 
 # 跳跃参数
 @export var min_jump_speed: float = 600.0  # 最小跳跃速度（轻按）
-@export var max_jump_speed: float = 900.0  # 最大跳跃速度（长按）
-@export var jump_hold_time_max: float = 0.04  # 达到最大跳跃高度所需的按键时间
+@export var max_jump_speed: float = 1200 # 最大跳跃速度（长按）
+@export var jump_hold_time_max: float = 0.2  # 达到最大跳跃高度所需的按键时间
 @export var early_release_gravity_multiplier: float = 2.0  # 提前释放按键时的重力倍数
 
 var is_jump_released: bool = false  # 跳跃键是否已释放
@@ -26,10 +26,10 @@ func enter(_data: Dictionary = {}) -> void:
 	# 初始化跳跃状态
 	is_jump_released = false
 	jump_start_time = 0.0
-	
+	animation.play("jump")
 	# 立即应用初始跳跃速度（最小跳跃力度）
 	character.velocity.y = -min_jump_speed
-	MusicPlayer.play_sfx("Jump")
+	MusicPlayer.play_sfx_fade_in("Jump")
 	DebugHelper.info("[Jump] 开始跳跃，初始速度: %.1f" % min_jump_speed)
 
 func exit() -> void:

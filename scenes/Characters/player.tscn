@@ -1,45 +1,180 @@
-[gd_scene load_steps=18 format=3 uid="uid://csfye7dt2ri6c"]
+[gd_scene load_steps=29 format=3 uid="uid://csfye7dt2ri6c"]
 
 [ext_resource type="Script" uid="uid://cgkhcdx2ab66h" path="res://scenes/Characters/player.gd" id="1_xwt18"]
 [ext_resource type="PackedScene" uid="uid://d1ot4iwo3y46x" path="res://conpoments/health_component.tscn" id="2_7xbc7"]
 [ext_resource type="PackedScene" uid="uid://bgimvqxglgxcv" path="res://conpoments/canying_component.tscn" id="2_ipnkg"]
 [ext_resource type="Script" uid="uid://cb4txrlsypewr" path="res://scenes/Characters/input/input_handler.gd" id="2_y7cse"]
+[ext_resource type="Texture2D" uid="uid://5ekgnl7sjyfs" path="res://assets/player/run1.png" id="3_r13nr"]
 [ext_resource type="Script" uid="uid://iv7mwxksj672" path="res://conpoments/hurtbox_component.gd" id="4_5vcpl"]
 [ext_resource type="Script" uid="uid://uwejqu23s34n" path="res://scenes/Characters/state/state_machine.gd" id="4_ipnkg"]
-
-[sub_resource type="Gradient" id="Gradient_6uqi0"]
-colors = PackedColorArray(1, 0, 0, 1, 1, 1, 1, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_eahci"]
-gradient = SubResource("Gradient_6uqi0")
-fill_from = Vector2(1, 0)
+[ext_resource type="Texture2D" uid="uid://b1fnv5kxchvok" path="res://assets/player/idle1.png" id="8_fe6vj"]
+[ext_resource type="Texture2D" uid="uid://exbngkmeksy7" path="res://assets/player/run2.png" id="8_k1qbk"]
+[ext_resource type="Texture2D" uid="uid://dlxhldrb8vtn2" path="res://assets/player/jump.png" id="8_qvi6s"]
+[ext_resource type="Texture2D" uid="uid://c6x31dal0xi5u" path="res://assets/player/idle2.png" id="9_hlb4y"]
+[ext_resource type="Texture2D" uid="uid://chybteasl05sj" path="res://assets/player/run3.png" id="9_qvi6s"]
+[ext_resource type="Texture2D" uid="uid://casrlashonqf8" path="res://assets/player/idle3.png" id="10_6efd4"]
+[ext_resource type="Texture2D" uid="uid://belsvj6do8r80" path="res://assets/player/run4.png" id="10_8kejl"]
+[ext_resource type="Texture2D" uid="uid://ix6lrgej26ui" path="res://assets/player/run5.png" id="11_8073w"]
+[ext_resource type="Texture2D" uid="uid://emv0x5dg0fsv" path="res://assets/player/idle4.png" id="11_d52xx"]
+[ext_resource type="Texture2D" uid="uid://1ymgdvwukuhi" path="res://assets/player/run6.png" id="12_ynwto"]
+[ext_resource type="Texture2D" uid="uid://btbav0b31ckcb" path="res://assets/player/idle5.png" id="12_ypwey"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_5vcpl"]
-radius = 24.020824
+radius = 36.013885
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8u6hb"]
-size = Vector2(48, 48)
+size = Vector2(31, 175)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ksd6v"]
-size = Vector2(64, 64)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_fe6vj"]
+radius = 23.0
+height = 201.6
 
 [sub_resource type="Animation" id="Animation_ipnkg"]
 resource_name = "dash_front"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Sprite2D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.7, 0.7)]
+}
 
 [sub_resource type="Animation" id="Animation_7xbc7"]
 resource_name = "fall"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Sprite2D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.7, 0.7)]
+}
 
 [sub_resource type="Animation" id="Animation_xwt18"]
 resource_name = "idle"
+loop_mode = 1
+step = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("8_fe6vj"), ExtResource("9_hlb4y"), ExtResource("10_6efd4"), ExtResource("11_d52xx"), ExtResource("12_ypwey")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Sprite2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.7, 0.7)]
+}
 
 [sub_resource type="Animation" id="Animation_8iw34"]
 resource_name = "jump"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("8_qvi6s")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Sprite2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.8, 0.8)]
+}
 
 [sub_resource type="Animation" id="Animation_y7cse"]
 resource_name = "move"
+length = 1.0000167
+loop_mode = 1
+step = 0.16666667
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Sprite2D:texture")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16666667, 0.33333334, 0.5, 0.6666667, 0.8333334),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("3_r13nr"), ExtResource("8_k1qbk"), ExtResource("9_qvi6s"), ExtResource("10_8kejl"), ExtResource("11_8073w"), ExtResource("12_ynwto")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Sprite2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.7, 0.7)]
+}
+
+[sub_resource type="Animation" id="Animation_hlb4y"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("3_r13nr")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Sprite2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.7, 0.7)]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ipnkg"]
 _data = {
+&"RESET": SubResource("Animation_hlb4y"),
 &"dash_front": SubResource("Animation_ipnkg"),
 &"fall": SubResource("Animation_7xbc7"),
 &"idle": SubResource("Animation_xwt18"),
@@ -47,11 +182,11 @@ _data = {
 &"move": SubResource("Animation_y7cse")
 }
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("state_machine") groups=["player", "portal_travelers", "Can_Save"]]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("state_machine") groups=["Can_Save", "player", "portal_travelers"]]
 collision_layer = 2
 script = ExtResource("1_xwt18")
 state_machine = NodePath("StateMachine")
-jump_speed = 250.0
+jump_speed = 500.0
 gravity = 980.0
 speed = 200.0
 acceleation = 2048.0
@@ -63,7 +198,9 @@ Canying = ExtResource("2_ipnkg")
 unique_name_in_owner = true
 
 [node name="Sprite2D" type="Sprite2D" parent="Body"]
-texture = SubResource("GradientTexture2D_eahci")
+position = Vector2(0, -6)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("3_r13nr")
 
 [node name="HealthComponent" parent="Body" instance=ExtResource("2_7xbc7")]
 unique_name_in_owner = true
@@ -73,7 +210,7 @@ collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body/InteractArea"]
-position = Vector2(59, 0)
+position = Vector2(60, -9)
 shape = SubResource("CircleShape2D_5vcpl")
 
 [node name="HurtBoxComponent" type="Area2D" parent="Body"]
@@ -81,10 +218,12 @@ script = ExtResource("4_5vcpl")
 metadata/_custom_type_script = "uid://iv7mwxksj672"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtBoxComponent"]
+position = Vector2(0.5, 2.5)
 shape = SubResource("RectangleShape2D_8u6hb")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_ksd6v")
+position = Vector2(-2, 1)
+shape = SubResource("CapsuleShape2D_fe6vj")
 
 [node name="InputHandler" type="Node" parent="." node_paths=PackedStringArray("character")]
 unique_name_in_owner = true

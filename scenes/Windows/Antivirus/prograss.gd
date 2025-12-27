@@ -66,7 +66,11 @@ func _update_result_display(delta: float) -> void:
 
 func on_visible_changed() -> void:
 	if prograss_window.visible == false:
+		# 窗口隐藏时，停止所有操作并重置状态
 		is_scanning = false
+		result_display_timer = 0.0
+		scan_progress = 0.0
 		progress_bar.value = 0
 		result_label.visible = false
 		result_label.text = ""
+		DebugHelper.log("Progress window hidden, state reset")

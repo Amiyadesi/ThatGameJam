@@ -29,7 +29,9 @@ func enter(_data: Dictionary = {}) -> void:
 	has_prejump_input = false
 	prejump_charge_time = 0.0
 	
-	animation.play("fall")
+	animation.play("idle")
+	#animation.play("fall")
+	
 
 func exit() -> void:
 	# 断开信号连接
@@ -74,7 +76,7 @@ func _on_jump_pressed() -> void:
 		character.velocity.y = -min_jump_speed
 		character.can_jump = false
 		input_handler.consume_buffered_input("jump")
-		MusicPlayer.play_sfx("Jump")
+		MusicPlayer.play_sfx_fade_in("Jump")
 		change_state("jump")
 		return
 	
@@ -128,7 +130,7 @@ func _execute_prejump() -> void:
 	
 	character.can_jump = false
 	input_handler.consume_buffered_input("jump")
-	MusicPlayer.play_sfx("Jump")
+	MusicPlayer.play_sfx_fade_in("Jump")
 	
 	DebugHelper.success("[Fall] 执行预跳跃，蓄力时间: %.2fs, 跳跃力度: %.1f" % [prejump_charge_time, jump_power])
 	

@@ -1,9 +1,34 @@
-[gd_scene load_steps=3 format=3 uid="uid://dtv2qid31i4eg"]
+[gd_scene load_steps=15 format=3 uid="uid://dtv2qid31i4eg"]
 
-[ext_resource type="Script" path="res://utils/music_player.gd" id="1_gifcd"]
+[ext_resource type="Script" uid="uid://bjy533fgy8gux" path="res://utils/music_player.gd" id="1_gifcd"]
+[ext_resource type="AudioStream" uid="uid://bbxtchl7sdfw1" path="res://assets/sfx/move (1).wav" id="2_1y1b1"]
+[ext_resource type="AudioStream" uid="uid://divndqbbb31e8" path="res://assets/sfx/pick_file.wav" id="2_tieei"]
+[ext_resource type="AudioStream" uid="uid://b1rcke2h0i6x1" path="res://assets/sfx/pianogun.wav" id="2_yd3a0"]
+[ext_resource type="AudioStream" uid="uid://t6gevlchmrns" path="res://assets/sfx/piano2.wav" id="3_4pekk"]
+[ext_resource type="AudioStream" uid="uid://bl85u0dy5tk4t" path="res://assets/sfx/move (2).wav" id="3_tieei"]
+[ext_resource type="AudioStream" uid="uid://c1fh41htr54sj" path="res://assets/sfx/move (3).wav" id="4_m8nia"]
+[ext_resource type="AudioStream" uid="uid://dlhrc0t7ae73i" path="res://assets/sfx/piano3.wav" id="4_raqbm"]
+[ext_resource type="AudioStream" uid="uid://ntkoybobka0o" path="res://assets/sfx/piano4.wav" id="5_e78l4"]
+[ext_resource type="AudioStream" uid="uid://rpvokm448s3e" path="res://assets/sfx/move (4).wav" id="5_hqin1"]
+[ext_resource type="AudioStream" uid="uid://cm872gj7gndo3" path="res://assets/sfx/piano5.wav" id="6_3wumq"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_n2hbd"]
+streams_count = 5
+stream_0/stream = ExtResource("2_yd3a0")
+stream_1/stream = ExtResource("3_4pekk")
+stream_2/stream = ExtResource("4_raqbm")
+stream_3/stream = ExtResource("5_e78l4")
+stream_4/stream = ExtResource("6_3wumq")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_e78l4"]
 streams_count = 3
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_aoqw1"]
+streams_count = 4
+stream_0/stream = ExtResource("2_1y1b1")
+stream_1/stream = ExtResource("3_tieei")
+stream_2/stream = ExtResource("4_m8nia")
+stream_3/stream = ExtResource("5_hqin1")
 
 [node name="MusicPlayer" type="Node"]
 process_mode = 3
@@ -11,7 +36,8 @@ script = ExtResource("1_gifcd")
 
 [node name="SFX" type="Node" parent="."]
 
-[node name="BuildBridge" type="AudioStreamPlayer" parent="SFX"]
+[node name="MusicAttack" type="AudioStreamPlayer" parent="SFX"]
+stream = SubResource("AudioStreamRandomizer_n2hbd")
 bus = &"SFX"
 
 [node name="Jump" type="AudioStreamPlayer" parent="SFX"]
@@ -53,7 +79,9 @@ bus = &"SFX"
 volume_db = -20.0
 bus = &"SFX"
 
-[node name="Kick" type="AudioStreamPlayer" parent="SFX"]
+[node name="PickFile" type="AudioStreamPlayer" parent="SFX"]
+stream = ExtResource("2_tieei")
+volume_db = -10.0
 bus = &"SFX"
 
 [node name="Landatk" type="AudioStreamPlayer" parent="SFX"]
@@ -63,6 +91,8 @@ bus = &"SFX"
 bus = &"SFX"
 
 [node name="Move" type="AudioStreamPlayer" parent="SFX"]
+stream = SubResource("AudioStreamRandomizer_aoqw1")
+volume_db = -10.0
 bus = &"SFX"
 
 [node name="Air" type="AudioStreamPlayer" parent="SFX"]

@@ -23,6 +23,7 @@ func _process(delta: float) -> void:
 		global_position = global_position.lerp(player.global_position, delta * 5)
 		last_position = player.global_position
 	# 如果不跟随，保持在 last_position（玩家离开主窗口前的位置）
+	
 
 
 func pause_following() -> void:

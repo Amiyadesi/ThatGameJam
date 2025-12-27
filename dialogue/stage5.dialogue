@@ -45,7 +45,7 @@ do GameEvents.dialogue_end("2")
 => END
 
 ~ fuhuo
-do MusicPlayer.play_bgm(load("res://assets/Mp3/relive.mp3"))
+do MusicPlayer.play_bgm_fade_in(load("res://assets/Mp3/relive.mp3"))
 我: 终于还是输了吗......看来我的使命也就到此结束了。
 我: 怎么对面看起来更像正义啊...我的意义到底是什么？
 do Global.player_skill[5] = true
@@ -57,7 +57,7 @@ do MusicPlayer.play_sfx("Recover")
 我: 我的状态正在恢复了，并且可以使用激光了！
 我: 那就上吧！
 do GameEvents.dialogue_end("2")
-do MusicPlayer.play_bgm(load("res://assets/Mp3/after_relive.mp3"))
+do MusicPlayer.crossfade_bgm(load("res://assets/Mp3/after_relive.mp3"))
 => END
 
 

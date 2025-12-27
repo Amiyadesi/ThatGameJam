@@ -11,13 +11,14 @@ func _ready() -> void:
 	var parent = get_parent()
 	if parent is Window:
 		window = parent
-		call_deferred("_on_window_ready")
+		# 组件在窗口之后创建，直接调用初始化
+		call_deferred("_on_component_ready")
 	else:
 		DebugHelper.warning("WindowComponent: Parent is not a Window, component may not work correctly")
 
 ## 子类重写此方法来初始化组件
-## 在窗口准备完成后调用
-func _on_window_ready() -> void:
+## 在组件准备完成后调用（组件后于窗口创建）
+func _on_component_ready() -> void:
 	pass
 
 ## 窗口嵌入到游戏世界时调用

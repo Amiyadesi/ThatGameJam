@@ -20,7 +20,7 @@ func _ready() -> void:
 		return
 	
 	# 获取玩家引用
-	_player = get_tree().get_first_node_in_group("player")
+	_player = Global.player
 	
 	# 连接按钮信号
 	if _restore_btn:

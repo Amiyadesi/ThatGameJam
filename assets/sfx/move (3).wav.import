@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c1fh41htr54sj"
+path="res://.godot/imported/move (3).wav-d375686166477375e2c8351eb73780e6.sample"
+
+[deps]
+
+source_file="res://assets/sfx/move (3).wav"
+dest_files=["res://.godot/imported/move (3).wav-d375686166477375e2c8351eb73780e6.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

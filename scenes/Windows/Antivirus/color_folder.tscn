@@ -8,8 +8,11 @@ size = Vector2(100, 100)
 
 [node name="ColorFolder" type="Area2D" node_paths=PackedStringArray("scan_area")]
 z_index = 100
+collision_layer = 16
+collision_mask = 2
 script = ExtResource("1_l0cfm")
 scan_area = NodePath(".")
+proportion = 0.2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_uoaol")

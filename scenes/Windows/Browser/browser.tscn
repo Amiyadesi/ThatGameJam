@@ -35,10 +35,12 @@ bg_color = Color(0.69212234, 3.2273893, 4.6165767, 1)
 [node name="DefaultWindow" type="Window"]
 oversampling_override = 1.0
 title = "浏览器"
-position = Vector2i(0, 36)
+initial_position = 2
 size = Vector2i(1920, 1080)
 borderless = true
 script = ExtResource("1_yykyg")
+enter_animation = "从下进入"
+exit_animation = "中心缩放"
 icon = ExtResource("2_j2fts")
 metadata/_custom_type_script = "uid://faq4aabonqir"
 

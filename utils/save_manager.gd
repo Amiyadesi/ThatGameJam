@@ -16,7 +16,7 @@ func save_set() -> void :
 	file.close()
 
 func save_game():
-	MusicPlayer.play_sfx("Save")
+	MusicPlayer.play_sfx_fade_in("Save")
 	var file_path = "user://savegame.tres"
 	
 	# 加载或创建存档
@@ -46,13 +46,17 @@ func save_game():
 # 获取当前存档（如果不存在则返回null）
 func get_save_game() -> SaveGame:
 	var file_path = "user://savegame.tres"
-	var saved_game: SaveGame = load(file_path)
-	return saved_game
+	if ResourceLoader.exists("user://savegame.tres"):
+		var saved_game: SaveGame = load(file_path)
+		return saved_game
+	return null
 
 # 更新存档中的特定字段（用于单独保存某些状态）
 func update_save_field(field_name: String, value) -> void:
 	var file_path = "user://savegame.tres"
-	var saved_game: SaveGame = load(file_path)
+	var saved_game: SaveGame 
+	if ResourceLoader.exists("user://savegame.tres"):
+		saved_game = load(file_path)
 	if not saved_game:
 		DebugHelper.log("No save file found, creating new save game")
 		saved_game = SaveGame.new()

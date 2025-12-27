@@ -59,6 +59,40 @@ func _on_right_pressed() -> void:
 	var pos = audio_stream_player.get_playback_position()
 	audio_stream_player.seek(clampf(pos + 10,0,audio_stream_player.stream.get_length()))
 
+func pause_logic() -> void:
+	"""暂停所有音频播放器的交互逻辑（用于游戏进入序列）"""
+	DebugHelper.log("[AudioPlayer] 暂停所有交互逻辑")
+	
+	# 断开所有信号连接
+	if button.pressed.is_connected(_on_button_pressed):
+		button.pressed.disconnect(_on_button_pressed)
+	
+	if left.pressed.is_connected(_on_left_pressed):
+		left.pressed.disconnect(_on_left_pressed)
+	
+	if right.pressed.is_connected(_on_right_pressed):
+		right.pressed.disconnect(_on_right_pressed)
+	
+	if music_slider.value_changed.is_connected(_on_slider_changed):
+		music_slider.value_changed.disconnect(_on_slider_changed)
+	
+	if music_slider.drag_started.is_connected(_on_drag_started):
+		music_slider.drag_started.disconnect(_on_drag_started)
+	
+	if music_slider.drag_ended.is_connected(_on_drag_ended):
+		music_slider.drag_ended.disconnect(_on_drag_ended)
+	
+	if audio_stream_player.finished.is_connected(_on_finished):
+		audio_stream_player.finished.disconnect(_on_finished)
+	
+	# 禁用所有交互控件
+	button.disabled = true
+	left.disabled = true
+	right.disabled = true
+	music_slider.editable = false
+	
+	DebugHelper.log("[AudioPlayer] 所有交互逻辑已暂停")
+
 func _process(delta: float) -> void:
 	# 更新播放进度
 	if audio_stream_player.playing and not is_dragging:

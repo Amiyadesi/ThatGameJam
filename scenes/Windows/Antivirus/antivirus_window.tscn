@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://b2uyqmd3mh0nr"]
+[gd_scene load_steps=22 format=3 uid="uid://b2uyqmd3mh0nr"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_cn2qj"]
 [ext_resource type="Texture2D" uid="uid://bg1kfj0dksnrd" path="res://assets/icon/Antivirus.png" id="2_feqt4"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://dcn7s1gh7tuy" path="res://scenes/Screens/act_with_player_file.tscn" id="9_ljfkm"]
 [ext_resource type="Script" uid="uid://cewt37g7x1kd7" path="res://scenes/Windows/Antivirus/prograss.gd" id="10_ljfkm"]
 [ext_resource type="Script" uid="uid://bb8jmfkawtbrm" path="res://scenes/Windows/transient_window.gd" id="10_mumn0"]
+[ext_resource type="Script" uid="uid://ogmmiuajel6h" path="res://scenes/Windows/Components/ProgressBarPhysics/progress_bar_physics_component.gd" id="11_54clr"]
 [ext_resource type="AudioStream" uid="uid://r08ggw3odmhm" path="res://assets/music/chase.mp3" id="12_yildv"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60vn7"]
@@ -46,25 +47,9 @@ initial_position = 2
 size = Vector2i(1920, 1080)
 borderless = true
 script = ExtResource("1_cn2qj")
-fixed_enabled = null
-enter_limit = null
-inside_time_limit = null
-max_embed_time = null
-embed_attempts_left = null
-embed_lock_time = null
-can_embed = null
-has_movement_bounds = null
-movement_bounds = null
-debug = null
 icon = ExtResource("2_feqt4")
 priority = 100
-title_color = null
-hor_alignment = null
 lock_resize = true
-use_native_window = null
-resize_handle_thickness = null
-min_size_x = null
-min_size_y = null
 metadata/_custom_type_script = "uid://faq4aabonqir"
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
@@ -194,6 +179,7 @@ script = ExtResource("3_n2jgq")
 repeat_size = Vector2(1920, 1080)
 
 [node name="Sprite2D" parent="AntivirusGame/ParallaxBackground/SkyLayer" index="0"]
+modulate = Color(0.45840502, 0.45840508, 0.45840502, 1)
 scale = Vector2(1.41, 1.41)
 texture = ExtResource("5_n2jgq")
 
@@ -215,15 +201,16 @@ collision_mask = 2
 shape = SubResource("CircleShape2D_60vn7")
 
 [node name="PointLight2D" type="PointLight2D" parent="AntivirusGame"]
-position = Vector2(-635, 568)
-energy = 4.29
+position = Vector2(-556, 686)
+color = Color(0.99026644, 0, 0, 1)
+energy = 15.0
 texture = SubResource("GradientTexture2D_60vn7")
 texture_scale = 20.0
 
 [node name="Area2D" type="Area2D" parent="AntivirusGame/PointLight2D"]
 position = Vector2(-31, -19)
 collision_layer = 0
-collision_mask = 2
+collision_mask = 18
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AntivirusGame/PointLight2D/Area2D"]
 shape = SubResource("CircleShape2D_iu56x")
@@ -236,6 +223,15 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AntivirusGame/HalfArea"]
+shape = SubResource("RectangleShape2D_mumn0")
+
+[node name="LastArea" type="Area2D" parent="AntivirusGame"]
+unique_name_in_owner = true
+position = Vector2(6000, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AntivirusGame/LastArea"]
 shape = SubResource("RectangleShape2D_mumn0")
 
 [node name="Camera2D" type="Camera2D" parent="."]
@@ -266,6 +262,7 @@ close_behavior = "hide"
 icon = ExtResource("2_feqt4")
 priority = 101
 lock_resize = true
+component_scripts = Array[Script]([ExtResource("11_54clr")])
 
 [node name="PrograssLogic" type="Control" parent="PrograssWindow"]
 unique_name_in_owner = true

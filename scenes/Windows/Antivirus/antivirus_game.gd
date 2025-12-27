@@ -26,6 +26,7 @@ enum GameState {
 @onready var password_file: ActFile = $"../PasswordFile"
 @onready var half_area: Area2D = %HalfArea
 @onready var bgm_player: AudioStreamPlayer = $"../BgmPlayer"
+@onready var last_area: Area2D = %LastArea
 
 # 状态管理
 var current_state: GameState = GameState.NOT_STARTED
@@ -51,7 +52,7 @@ var enemy_acceleration_multiplier: float = 5.0  # 5倍速
 var light_scanning: bool = false
 var light_pause_timer: float = 0.0
 var light_pause_interval: float = 7.5  # 5-10秒的中间值
-var light_scan_speed: float = 1500.0 # 光源扫描速度
+var light_scan_speed: float = 2000.0 # 光源扫描速度
 var camera_right_limit: float = 0.0
 
 # 文件夹生成相关
@@ -111,6 +112,12 @@ func _ready() -> void:
 	if half_area:
 		half_area.body_entered.connect(_on_half_area_entered)
 	
+	if last_area:
+		last_area.body_entered.connect(func(_body):
+			var tween = create_tween()
+			tween.tween_property(camera_2d,"zoom",Vector2.ONE,.5)
+			)
+	
 	# 连接死亡区域信号
 	if death_area:
 		death_area.body_entered.connect(_on_death_area_entered)
@@ -159,6 +166,7 @@ func _setup_half_area() -> void:
 	if camera_2d and half_area:
 		var target_x = camera_2d.limit_right / 2.0
 		half_area.global_position.x = target_x
+		last_area.global_position.x = target_x * 1.8
 		DebugHelper.log("Half area positioned at x=%s" % target_x)
 
 # 状态切换函数
@@ -358,7 +366,7 @@ func _start_game() -> void:
 		camera_2d.player = Global.player
 		DebugHelper.log("Camera following player")
 	var tween:Tween = create_tween()
-	tween.tween_property(camera_2d,"zoom",Vector2.ONE*2,.5).set_delay(.5)
+	tween.tween_property(camera_2d,"zoom",Vector2.ONE*1.5,.5).set_delay(1)
 	DebugHelper.log("Game started!")
 
 func _process(delta: float) -> void:
@@ -407,6 +415,7 @@ func _update_light_scanning(delta: float) -> void:
 	
 	if light_scanning:
 		# 光源正在扫描，向右加速移动
+		bgm_player.stream_paused = true
 		var light_local_pos = point_light_2d.position
 		light_local_pos.x += light_scan_speed * delta
 		
@@ -425,6 +434,7 @@ func _update_light_scanning(delta: float) -> void:
 			point_light_2d.position = light_local_pos
 	else:
 		# 光源暂停中，等待下次扫描
+		bgm_player.stream_paused = false
 		light_pause_timer += delta
 		if light_pause_timer >= light_pause_interval:
 			# 开始新的扫描
