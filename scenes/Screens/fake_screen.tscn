@@ -1,9 +1,10 @@
-[gd_scene load_steps=17 format=3 uid="uid://cyys12kj3xhsw"]
+[gd_scene load_steps=18 format=3 uid="uid://cyys12kj3xhsw"]
 
 [ext_resource type="Script" uid="uid://b3fptiynw6pp" path="res://scenes/Screens/fake_screen.gd" id="1_57o32"]
 [ext_resource type="Texture2D" uid="uid://bue81wq0aox8x" path="res://assets/wallpaper.png" id="2_8wfkx"]
 [ext_resource type="PackedScene" uid="uid://csfye7dt2ri6c" path="res://scenes/Characters/player.tscn" id="2_xeryt"]
 [ext_resource type="Script" uid="uid://b0flrotv656gq" path="res://scenes/Screens/world_down.gd" id="3_4g51m"]
+[ext_resource type="Resource" uid="uid://wdh7d6hadkkr" path="res://dialogue/test_multi_speaker.dialogue" id="4_nwuo0"]
 [ext_resource type="PackedScene" uid="uid://cmm2f3b4fns7m" path="res://scenes/Windows/transition_windows_parents.tscn" id="5_7dk17"]
 [ext_resource type="PackedScene" uid="uid://e3og3m0osppr" path="res://scenes/Screens/fake_soft_ware.tscn" id="6_1w1h8"]
 [ext_resource type="PackedScene" uid="uid://dkksajooa5qcf" path="res://scenes/Windows/Snake/snake_window.tscn" id="8_4g51m"]
@@ -27,7 +28,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_57o32")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="Control" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="Control"]
 modulate = Color(0.41981313, 0.41981313, 0.4198131, 1)
 layout_mode = 1
 anchors_preset = 15
@@ -38,43 +47,45 @@ grow_vertical = 2
 texture = ExtResource("2_8wfkx")
 stretch_mode = 6
 
-[node name="Player" parent="." instance=ExtResource("2_xeryt")]
+[node name="Player" parent="Control" instance=ExtResource("2_xeryt")]
+unique_name_in_owner = true
 position = Vector2(410, 444)
+test = ExtResource("4_nwuo0")
 jump_speed = 2400.0
 gravity = 1960.0
 speed = 400.0
 acceleation = 4096.0
 dash_speed = 800.0
 
-[node name="StaticBody2D" type="StaticBody2D" parent="."]
+[node name="StaticBody2D" type="StaticBody2D" parent="Control"]
 position = Vector2(8, 1576)
 script = ExtResource("3_4g51m")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Control/StaticBody2D"]
 shape = SubResource("WorldBoundaryShape2D_f40aw")
 
-[node name="StaticBody2D2" type="StaticBody2D" parent="."]
+[node name="StaticBody2D2" type="StaticBody2D" parent="Control"]
 position = Vector2(8, 1576)
 rotation = 1.5707964
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Control/StaticBody2D2"]
 shape = SubResource("WorldBoundaryShape2D_f40aw")
 
-[node name="StaticBody2D3" type="StaticBody2D" parent="."]
+[node name="StaticBody2D3" type="StaticBody2D" parent="Control"]
 position = Vector2(8, 1576)
 rotation = -1.5707964
 script = ExtResource("3_4g51m")
 direction = Vector2(1, 0)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Control/StaticBody2D3"]
 shape = SubResource("WorldBoundaryShape2D_f40aw")
 
-[node name="TransitionWindowsManager" parent="." instance=ExtResource("5_7dk17")]
+[node name="TransitionWindowsManager" parent="Control" instance=ExtResource("5_7dk17")]
 proxy_overlap_min_ratio = 0.02
 debug_enabled = false
 safe_rect_ratio = 0.1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -82,18 +93,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SoftWareContainer" type="VFlowContainer" parent="VBoxContainer"]
+[node name="SoftWareContainer" type="VFlowContainer" parent="Control/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="FakeSoftWare" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+[node name="FakeSoftWare" parent="Control/VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 icon = ExtResource("8_7dk17")
 can_spawn_muti = true
 metadata/system_icon = true
 
-[node name="FakeSoftWare3" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+[node name="FakeSoftWare3" parent="Control/VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 icon = ExtResource("9_8wfkx")
@@ -101,7 +113,7 @@ text = "回收站"
 start_in_recycle_bin = true
 metadata/system_icon = true
 
-[node name="FakeSoftWare4" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+[node name="FakeSoftWare4" parent="Control/VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 opes_window = ExtResource("10_ugdcf")
@@ -109,7 +121,7 @@ icon = ExtResource("10_4ni6a")
 text = "浏览器"
 metadata/system_icon = true
 
-[node name="FakeSoftWare2" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+[node name="FakeSoftWare2" parent="Control/VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 opes_window = ExtResource("8_4g51m")
@@ -117,7 +129,7 @@ icon = ExtResource("12_ugdcf")
 text = "贪吃蛇"
 metadata/system_icon = true
 
-[node name="FakeSoftWare5" parent="VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
+[node name="FakeSoftWare5" parent="Control/VBoxContainer/SoftWareContainer" instance=ExtResource("6_1w1h8")]
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 opes_window = ExtResource("13_ugdcf")
@@ -125,14 +137,15 @@ icon = ExtResource("13_4ni6a")
 text = "杀毒软件"
 metadata/system_icon = true
 
-[node name="FakeTaskColumn" parent="VBoxContainer" instance=ExtResource("8_57o32")]
+[node name="FakeTaskColumn" parent="Control/VBoxContainer" instance=ExtResource("8_57o32")]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_vertical = 8
 
-[node name="Foreground" type="Node2D" parent="."]
+[node name="Foreground" type="Node2D" parent="Control"]
+unique_name_in_owner = true
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="Control"]
 layout_mode = 0
 offset_left = 771.0
 offset_top = 558.0

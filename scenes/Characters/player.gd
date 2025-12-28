@@ -22,6 +22,7 @@ enum ControlMode {
 @export var max_dash_count:int
 @export var dash_cooldown_time: float = 1.0
 @export var control_mode: ControlMode = ControlMode.PLATFORMER
+@export var test:DialogueResource
 
 @onready var sprite_2d: Sprite2D = $Body/Sprite2D
 @onready var input_handler: InputHandler = %InputHandler

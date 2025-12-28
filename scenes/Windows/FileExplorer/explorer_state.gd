@@ -448,7 +448,7 @@ func sync_screen_folder() -> void:
 		return
 	
 	# 获取软件容器
-	var software_container = main_screen.get_node_or_null("VBoxContainer/SoftWareContainer")
+	var software_container = main_screen.soft_ware_container
 	if software_container == null:
 		return
 	

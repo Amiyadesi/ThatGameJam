@@ -237,7 +237,7 @@ shape = SubResource("RectangleShape2D_mumn0")
 [node name="Camera2D" type="Camera2D" parent="."]
 limit_left = 0
 limit_top = 0
-limit_right = 12000
+limit_right = 15000
 limit_bottom = 1120
 script = ExtResource("6_sy3vw")
 
@@ -262,7 +262,7 @@ close_behavior = "hide"
 icon = ExtResource("2_feqt4")
 priority = 101
 lock_resize = true
-component_scripts = Array[Script]([ExtResource("11_54clr")])
+component_scripts = Array[GDScript]([ExtResource("11_54clr")])
 
 [node name="PrograssLogic" type="Control" parent="PrograssWindow"]
 unique_name_in_owner = true

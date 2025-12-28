@@ -1,64 +1,8 @@
 ~ start
-do dialogue_st(current_npc.npc_id)
-if current_npc.current_count == 0:
-	do Global.main.divider_half()
-	旁白: "深潜系统已接通"
-	旁白: 目标患者: Lucien, 16岁. 
-	旁白: 患有名为杜氏肌营养不良的罕见病.自12岁起使用轮椅,病情持续加重中.
-	旁白: 据家属报道,Lucien近期时常出现极端情绪，时而狂躁，时而抑郁.
-	旁白: 确认...已进入患者的"内心拟象空间".
-	旁白: 放心,Anchor,我会在外协助你脱离可能的风险.
-	Lucien: "……有人来了..."
-	do Global.main.divider_seven()
-elif current_npc.current_count == 1:
-	do Global.main.divider_half()
-	Lucien: 你是..怎么来到这里的?
-	旁白: 患者当前情绪平稳, 但内耗倾向严重.
-	Anchor: [do current_balloon.change_texture("O")]这个说来话长..
-	Anchor: 但是不用担心!我是来帮助你的!
-	Anchor: 这里只有你和我,所以有什么想说的话,你尽管说就好啦
-	Lucien: [do current_balloon.change_texture("ZM")]...
-	旁白: 按下Q/Shift进入建造模式,可使内心空间时间流速减缓，并释放“搭桥”的能力越过险境.
-	旁白: 如果在空间里卡死，可以按下R重开本关。
-	旁白: 祝你好运,Anchor.
-	do Global.main.divider_seven()
-elif current_npc.current_count == 2:
-	旁白: 患者内心的防御机制具象为了一些小机关,但可破解。
-	旁白: 踩上压力板可使发射器发射方块，压力板遇到方块即可打开大门..
-	旁白: 还有其他的小技巧，比如离地瞬间可以起跳、触碰水晶获得额外冲刺等等...
-	旁白: 不过这些你早就会了，对吧~
-	旁白: 哦对了，如果你没记住，随时按TAB键看看提示笔记..
-elif current_npc.current_count == 3:
-	do Global.main.divider_half()
-	Lucien: [wave amp=25 freq=5].还在吗...[/wave][next=auto]
-	do current_npc.change_animate("down_head")
-	do current_npc.change_animate("think")
-	Lucien: [do current_balloon.change_texture("SR")]我记得小时候，他们总夸我‘绘画天才’。
-	Lucien: [do current_balloon.change_texture("SR")]于是我更加努力地作画。我不能辜负他们的期待。
-	Lucien: [do current_balloon.change_texture("SW")]可随着病情加重，我的称号也变了……他们开始对我说什么‘身残志坚’，媒体用‘短命的奇才’把我推上了头条.
-	Lucien: [do current_balloon.change_texture("SW")]可我并不想要这样的怜悯……
-	do current_npc.change_animate("up_head")
-	Lucien: [do current_balloon.change_texture("ZM")]你说如果……如果我不是‘被可怜的孩子’，我的画还有人愿意看吗？
-	Anchor: 你的画值不值得看，你自己也十分清楚.
-	Anchor: [do current_balloon.change_texture("Wink")]如果是用心的艺术品,那么一定会有人欣赏的!
-	do current_npc.change_animate("down_head")
-	do current_npc.change_animate("think")
-	Lucien: [do current_balloon.change_texture("SW")][wave amp=25 freq=5].或许吧...[/wave]
-	do Global.main.divider_seven()
-elif current_npc.current_count == 4:
-	Anchor: 来吧，Lucien，一直待在自己的世界里会闷坏的，我带你出去看看吧？
-	Lucien: [do current_balloon.change_texture("SW")]骗人..[shake rate=20 level=10]为什么你们这些自诩为拯救者的人都喜欢作不切实际的承诺![/shake][next=auto]
-	do current_npc.change_animate("up_head")
-	Lucien: [do current_balloon.change_texture("SW")]我的作品没有了别人的评价..又怎么会被认可？[next=auto]
-	Lucien: [do current_balloon.change_texture("ZM")][shake rate=20 level=10]你们自始至终都只是同情我这个人罢了![/shake]
-	Anchor: [do current_balloon.change_texture("O")]但是...绘画应该是一件很快乐的事.也只有你能真正地理解自己的作品.
-	do current_npc.change_animate("down_head")
-	do current_npc.change_animate("think")
-	Lucien: [do current_balloon.change_texture("SR")]是啊……是啊，我本该自由地作画，自由地定义我的作品.
-	Lucien: [do current_balloon.change_texture("SR")]但现实却是，我不得不把自己摆在‘他人的目光’下。
-	Lucien: [do current_balloon.change_texture("SW")]我渴望他人的认可，却也被作茧自缚...
-	Lucien: [do current_balloon.change_texture("ZM")]他人简直把我关进了无形的地狱...
-	旁白: 检测到患者体内多巴胺、去甲肾上腺素等激素分泌水平异常升高，接下去的引导会愈发不可控，做好心理准备.
-	Lucien: [do current_balloon.change_texture("JY")][shake rate=20 level=10]那么，你也给我下地狱吧！[/shake]
+旁白: "深潜系统已接通"
+旁白: 目标患者: Lucien, 16岁. 
+旁白: 患有名为杜氏肌营养不良的罕见病.自12岁起使用轮椅,病情持续加重中.
+旁白: 据家属报道,Lucien近期时常出现极端情绪，时而狂躁，时而抑郁.
+旁白: 确认...已进入患者的"内心拟象空间".
+旁白: 放心,Anchor,我会在外协助你脱离可能的风险.
 => END
-

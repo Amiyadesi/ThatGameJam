@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://b0iv0yr38vyp2"]
+[gd_scene load_steps=25 format=3 uid="uid://b0iv0yr38vyp2"]
 
 [ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_4cji4"]
 [ext_resource type="Texture2D" uid="uid://dug1t4h5bhmm2" path="res://assets/icon/Music.png" id="2_eb8ih"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://d2wve6gx4oc0w" path="res://scenes/Windows/AudioPlayer/audio_player_game.gd" id="8_pbg2k"]
 [ext_resource type="PackedScene" uid="uid://gogquu14j015" path="res://conpoments/parallax_background.tscn" id="10_0snlb"]
 [ext_resource type="Script" uid="uid://iu1m02g0qi1w" path="res://camera_2d.gd" id="11_tctn6"]
+[ext_resource type="Script" uid="uid://q1wvx3viei4" path="res://scenes/Windows/AudioPlayer/color_static.gd" id="12_tctn6"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0snlb"]
 bg_color = Color(0.8405293, 0.7045545, 0.6977343, 1)
@@ -53,10 +54,34 @@ corner_radius_bottom_left = 66
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_thab6"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_thab6"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.09985284, 0.09985284, 0.09985284, 0.158)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tctn6"]
+size = Vector2(141, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ueals"]
+size = Vector2(291, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tfwiw"]
+size = Vector2(377, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qu2o1"]
+size = Vector2(252, 40)
+
 [node name="AudioPlayer" type="Window"]
 oversampling_override = 1.0
 title = "音频管理器"
-size = Vector2i(1080, 640)
+size = Vector2i(14400, 10000)
 borderless = true
 script = ExtResource("1_4cji4")
 icon = ExtResource("2_eb8ih")
@@ -303,3 +328,64 @@ script = ExtResource("8_pbg2k")
 
 [node name="Camera2D" type="Camera2D" parent="AudioPlayerGame"]
 script = ExtResource("11_tctn6")
+
+[node name="Panel" type="Panel" parent="AudioPlayerGame"]
+custom_minimum_size = Vector2(99999, 99999)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_thab6")
+
+[node name="ColorStatic3" type="StaticBody2D" parent="AudioPlayerGame"]
+position = Vector2(78, 13)
+script = ExtResource("12_tctn6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AudioPlayerGame/ColorStatic3"]
+position = Vector2(70.5, 20)
+shape = SubResource("RectangleShape2D_tctn6")
+
+[node name="ColorRect" type="ColorRect" parent="AudioPlayerGame/ColorStatic3"]
+offset_right = 141.0
+offset_bottom = 40.0
+color = Color(0, 0, 0, 1)
+
+[node name="ColorStatic2" type="StaticBody2D" parent="AudioPlayerGame"]
+position = Vector2(148, 94)
+script = ExtResource("12_tctn6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AudioPlayerGame/ColorStatic2"]
+position = Vector2(145.5, 20)
+shape = SubResource("RectangleShape2D_ueals")
+
+[node name="ColorRect" type="ColorRect" parent="AudioPlayerGame/ColorStatic2"]
+offset_right = 291.0
+offset_bottom = 40.0
+color = Color(0, 0, 0, 1)
+
+[node name="ColorStatic4" type="StaticBody2D" parent="AudioPlayerGame"]
+position = Vector2(148, 181)
+script = ExtResource("12_tctn6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AudioPlayerGame/ColorStatic4"]
+position = Vector2(188.5, 20)
+shape = SubResource("RectangleShape2D_tfwiw")
+
+[node name="ColorRect" type="ColorRect" parent="AudioPlayerGame/ColorStatic4"]
+offset_right = 377.0
+offset_bottom = 40.0
+color = Color(0, 0, 0, 1)
+
+[node name="ColorStatic5" type="StaticBody2D" parent="AudioPlayerGame"]
+position = Vector2(148, 376)
+script = ExtResource("12_tctn6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AudioPlayerGame/ColorStatic5"]
+position = Vector2(126, 20)
+shape = SubResource("RectangleShape2D_qu2o1")
+
+[node name="ColorRect" type="ColorRect" parent="AudioPlayerGame/ColorStatic5"]
+offset_right = 252.0
+offset_bottom = 40.0
+color = Color(0, 0, 0, 1)

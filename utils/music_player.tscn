@@ -81,7 +81,6 @@ bus = &"SFX"
 
 [node name="PickFile" type="AudioStreamPlayer" parent="SFX"]
 stream = ExtResource("2_tieei")
-volume_db = -10.0
 bus = &"SFX"
 
 [node name="Landatk" type="AudioStreamPlayer" parent="SFX"]
@@ -92,7 +91,6 @@ bus = &"SFX"
 
 [node name="Move" type="AudioStreamPlayer" parent="SFX"]
 stream = SubResource("AudioStreamRandomizer_aoqw1")
-volume_db = -10.0
 bus = &"SFX"
 
 [node name="Air" type="AudioStreamPlayer" parent="SFX"]
