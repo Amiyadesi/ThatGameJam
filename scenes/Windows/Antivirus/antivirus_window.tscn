@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://gogquu14j015" path="res://conpoments/parallax_background.tscn" id="3_0vwog"]
 [ext_resource type="Texture2D" uid="uid://n8jnx30kafgt" path="res://assets/icon/gantanhao.png" id="3_60vn7"]
 [ext_resource type="Script" uid="uid://b5lrdhle42bm6" path="res://scenes/Windows/Antivirus/antivirus_game.gd" id="3_n2jgq"]
-[ext_resource type="Texture2D" uid="uid://btr6kvvnc42ef" path="res://assets/bg/2002626657827033088.png" id="5_n2jgq"]
+[ext_resource type="Texture2D" uid="uid://btr6kvvnc42ef" path="res://assets/bg/an_bg.png" id="5_n2jgq"]
 [ext_resource type="Script" uid="uid://iu1m02g0qi1w" path="res://camera_2d.gd" id="6_sy3vw"]
 [ext_resource type="Texture2D" uid="uid://bc3elkkyxmlbj" path="res://assets/Art/monitor.png" id="7_sy3vw"]
 [ext_resource type="PackedScene" uid="uid://dcn7s1gh7tuy" path="res://scenes/Screens/act_with_player_file.tscn" id="9_ljfkm"]
@@ -77,12 +77,13 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_60vn7")
 
 [node name="Label" type="Label" parent="CanvasLayer/FakeUI/QuarantineArea"]
+auto_translate_mode = 1
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 34.0
 theme_override_colors/font_color = Color(0.9999998, 0.5982499, 0.2285591, 1)
 theme_override_font_sizes/font_size = 134
-text = "隔离区"
+text = "Antivirus_QuarantineArea"
 
 [node name="TextureRect" type="TextureRect" parent="CanvasLayer/FakeUI/QuarantineArea"]
 layout_mode = 1
@@ -101,6 +102,7 @@ expand_mode = 1
 stretch_mode = 2
 
 [node name="Label2" type="Label" parent="CanvasLayer/FakeUI/QuarantineArea"]
+auto_translate_mode = 1
 layout_mode = 0
 offset_left = 587.0
 offset_top = 686.0
@@ -108,7 +110,7 @@ offset_right = 1261.0
 offset_bottom = 769.0
 theme_override_colors/font_color = Color(0.112888634, 0.112888634, 0.112888634, 1)
 theme_override_font_sizes/font_size = 74
-text = "隔离的文件存在风险，请谨慎操作"
+text = "Antivirus_QuarantineWarning"
 
 [node name="Home" type="Panel" parent="CanvasLayer/FakeUI"]
 unique_name_in_owner = true
@@ -137,6 +139,7 @@ expand_mode = 1
 stretch_mode = 2
 
 [node name="Label2" type="Label" parent="CanvasLayer/FakeUI/Home"]
+auto_translate_mode = 1
 layout_mode = 0
 offset_left = 587.0
 offset_top = 194.0
@@ -144,21 +147,30 @@ offset_right = 1261.0
 offset_bottom = 277.0
 theme_override_colors/font_color = Color(0.112888634, 0.112888634, 0.112888634, 1)
 theme_override_font_sizes/font_size = 74
-text = "火跃杀毒"
+text = "Antivirus_Title"
 horizontal_alignment = 1
 
 [node name="QuickFound" type="Button" parent="CanvasLayer/FakeUI/Home"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 668.0
-offset_top = 622.0
-offset_right = 1156.0
-offset_bottom = 840.0
+auto_translate_mode = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -549.0
+offset_top = -463.0
+offset_right = 549.0
+offset_bottom = -245.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_font_sizes/font_size = 190
-text = "快速查杀"
+text = "Antivirus_QuickScan"
 
 [node name="Quarantine" type="Button" parent="CanvasLayer/FakeUI/Home"]
 unique_name_in_owner = true
+auto_translate_mode = 1
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -167,7 +179,7 @@ offset_top = -120.0
 offset_right = 197.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 100
-text = "隔离区"
+text = "Antivirus_Quarantine"
 
 [node name="AntivirusGame" type="Node2D" parent="."]
 visible = false
@@ -284,6 +296,7 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mumn0")
 
 [node name="Label" type="Label" parent="PrograssWindow/PrograssLogic/Panel2"]
+auto_translate_mode = 1
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -294,7 +307,7 @@ offset_right = 47.5
 offset_bottom = 86.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 50
-text = "查杀中"
+text = "Antivirus_Scanning"
 
 [node name="ProgressBar" type="ProgressBar" parent="PrograssWindow/PrograssLogic/Panel2"]
 layout_mode = 1

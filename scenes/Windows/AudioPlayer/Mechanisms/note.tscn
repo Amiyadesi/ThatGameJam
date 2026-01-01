@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3 uid="uid://cepgpwjtjn2fm"]
+
+[ext_resource type="Script" uid="uid://dqyn32qge12j" path="res://scenes/Windows/AudioPlayer/Mechanisms/NoteProjectile.gd" id="1_r73yc"]
+[ext_resource type="Texture2D" uid="uid://lbym87535pia" path="res://assets/mechanisms/note.png" id="2_r73yc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r73yc"]
+size = Vector2(106, 107)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0mcdy"]
+radius = 72.0
+
+[node name="Note" type="RigidBody2D"]
+collision_layer = 32
+gravity_scale = 0.5
+script = ExtResource("1_r73yc")
+gravity_scale_override = 0.1
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(-11.999999, 1.9999999)
+rotation = 0.20420352
+scale = Vector2(5, 5)
+texture = ExtResource("2_r73yc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(5, 0.5)
+shape = SubResource("RectangleShape2D_r73yc")
+
+[node name="AreaDetector" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaDetector"]
+shape = SubResource("CircleShape2D_0mcdy")
+
+[node name="PlatformTimer" type="Timer" parent="."]
+one_shot = true

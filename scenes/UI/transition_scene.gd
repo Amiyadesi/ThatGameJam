@@ -6,7 +6,6 @@ const Shader_Patterns:String = "res://assets/transition_pattern/"
 signal transition_end(next_scene:Node2D)
 
 var next_scene_path:String = ""
-@onready var texture_progress_bar: TextureProgressBar = %TextureProgressBar
 var latest_proccess:float = 0
 
 @onready var animation_player: AnimationPlayer = $ColorRect/AnimationPlayer
@@ -40,7 +39,6 @@ func rand_shader_fade(number: int = -1) -> void:
 		color_rect.material.set_shader_parameter("dissolve_texture", _png_cache.get(str(number)))
 	animation_player.play("ShaderFade")
 	await animation_player.animation_finished
-	texture_progress_bar.visible = false
 	animation_player.play_backwards("ShaderFade")
 	color_rect.set_instance_shader_parameter("fade", false)
 
@@ -48,7 +46,6 @@ func rand_shader_fade(number: int = -1) -> void:
 
 func _ready() -> void:
 	ResourceLoader.load_threaded_request(next_scene_path, "")
-	texture_progress_bar.visible = is_show_prograss
 	rand_shader_fade()
 	pass
 
@@ -60,10 +57,8 @@ func _process(delta: float) -> void:
 	if new_process > latest_proccess:
 		latest_proccess = new_process
 	
-	texture_progress_bar.value = lerp(texture_progress_bar.value, latest_proccess, delta * 3)
 	
 	if loaded_status == ResourceLoader.ThreadLoadStatus.THREAD_LOAD_LOADED:
-		texture_progress_bar.value = 100.0
 		var next_scene = ResourceLoader.load_threaded_get(next_scene_path)
 		if animation_player.is_playing():
 			await animation_player.animation_finished

@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://drllq3t12875e"]
+
+[ext_resource type="Script" uid="uid://3n6miy6f4pp" path="res://scenes/Windows/AudioPlayer/Mechanisms/SilentBubble.gd" id="1_6qat8"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_i85le"]
+
+[node name="SilentBubble" type="Area2D"]
+collision_layer = 0
+collision_mask = 32
+script = ExtResource("1_6qat8")
+respawn_time = 999.0
+metadata/_custom_type_script = "uid://3n6miy6f4pp"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_i85le")
+
+[node name="RespawnTimer" type="Timer" parent="."]

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://b5eoo0daf6cvp"]
+[gd_scene load_steps=5 format=3 uid="uid://b5eoo0daf6cvp"]
 
 [ext_resource type="PackedScene" uid="uid://bnul1d4m70hrh" path="res://scenes/Screens/fake_task_icon.tscn" id="1_b68mb"]
 [ext_resource type="Texture2D" uid="uid://cgb47h54uen10" path="res://assets/icon/Audio.png" id="2_3o10p"]
 [ext_resource type="PackedScene" uid="uid://bxkr8k6ad682x" path="res://scenes/Windows/Video/video_panel.tscn" id="2_eq4mp"]
+[ext_resource type="Script" uid="uid://x5umnwyg4n06" path="res://scenes/Screens/year_label.gd" id="4_udljk"]
 
 [node name="FakeTaskColumn" type="Control"]
 layout_mode = 3
@@ -26,16 +27,8 @@ grow_horizontal = 2
 grow_vertical = 0
 alignment = 1
 
-[node name="FakeTaskIcon" parent="HBoxContainer" instance=ExtResource("1_b68mb")]
-layout_mode = 2
-
-[node name="FakeTaskIcon2" parent="HBoxContainer" instance=ExtResource("1_b68mb")]
-layout_mode = 2
-
-[node name="FakeTaskIcon3" parent="HBoxContainer" instance=ExtResource("1_b68mb")]
-layout_mode = 2
-
 [node name="HBoxContainer2" type="HBoxContainer" parent="."]
+clip_contents = true
 custom_minimum_size = Vector2(0, 95)
 layout_mode = 1
 anchors_preset = 12
@@ -46,13 +39,17 @@ offset_top = -8.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_override_constants/separation = 24
 alignment = 2
-
-[node name="FakeTaskIcon2" parent="HBoxContainer2" instance=ExtResource("1_b68mb")]
-layout_mode = 2
 
 [node name="FakeTaskIcon3" parent="HBoxContainer2" instance=ExtResource("1_b68mb")]
 layout_mode = 2
 icon = ExtResource("2_3o10p")
-opes_window = ExtResource("2_eq4mp")
+open_window = ExtResource("2_eq4mp")
 icon = ExtResource("2_3o10p")
+
+[node name="YearLabel" type="Label" parent="HBoxContainer2"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+text = "2025/12/31"
+script = ExtResource("4_udljk")

@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3 uid="uid://bv7qd3k16mxet"]
+
+[ext_resource type="Script" uid="uid://db6rvpwcma0nf" path="res://scenes/Windows/AudioPlayer/Mechanisms/PianoKey.gd" id="1_ny17e"]
+[ext_resource type="Texture2D" uid="uid://djhyeqoltufme" path="res://assets/mechanisms/piano (1).png" id="2_xr8xv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xr8xv"]
+size = Vector2(28, 17)
+
+[node name="PianoKey" type="Area2D"]
+script = ExtResource("1_ny17e")
+metadata/_custom_type_script = "uid://db6rvpwcma0nf"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_xr8xv")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 7.5)
+shape = SubResource("RectangleShape2D_xr8xv")

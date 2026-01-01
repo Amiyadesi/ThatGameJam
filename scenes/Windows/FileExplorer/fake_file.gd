@@ -28,22 +28,30 @@ func _ready() -> void:
 	# 根据文件扩展名自动设置图标
 	_update_icon_by_extension()
 	
-	# 显示文件名，如果是 .exe 文件则隐藏后缀
-	var display_name = file_name
+	# 显示文件名，使用翻译后的名称
+	var display_name = _get_display_name()
+	# 如果是 .exe 文件则隐藏后缀
 	if file_name.get_extension().to_lower() == "exe":
-		display_name = file_name.get_basename()  # 使用 get_basename() 去掉扩展名
+		display_name = display_name.get_basename()  # 使用 get_basename() 去掉扩展名
 	filename.text = display_name
 	rename_line.text_submitted.connect(on_rename_submit)
+
+func _get_display_name() -> String:
+	"""获取显示名称（支持翻译）"""
+	if file_resource and file_resource.has_method("get_display_name"):
+		return file_resource.get_display_name()
+	return file_name
 
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		# 根据文件扩展名自动设置图标
 		_update_icon_by_extension()
 		
-		# 显示文件名，如果是 .exe 文件则隐藏后缀
-		var display_name = file_name
+		# 显示文件名，使用翻译后的名称
+		var display_name = _get_display_name()
+		# 如果是 .exe 文件则隐藏后缀
 		if file_name.get_extension().to_lower() == "exe":
-			display_name = file_name.get_basename()  # 使用 get_basename() 去掉扩展名
+			display_name = display_name.get_basename()  # 使用 get_basename() 去掉扩展名
 		filename.text = display_name
 
 func _update_icon_by_extension() -> void:
@@ -101,12 +109,19 @@ func open_file():
 	
 	# 处理 .exe 文件
 	if ext == "exe":
-		# 从 text 字段解析窗口路径和特殊标记
-		var parts = text.split("|")
-		var window_path = parts[0] if parts.size() > 0 else ""
-		var is_recycle_bin = parts.size() > 1 and parts[1] == "recycle_bin"
+		var window_path = ""
+		var is_recycle_bin = false
 		
-		if window_path != "":
+		# 优先从 file_resource 获取窗口路径
+		if file_resource and file_resource.is_exe and file_resource.exe_window_scene != "":
+			window_path = file_resource.exe_window_scene
+		# 回退到 text 字段（兼容旧格式）
+		elif text != "":
+			var parts = text.split("|")
+			window_path = parts[0] if parts.size() > 0 else ""
+			is_recycle_bin = parts.size() > 1 and parts[1] == "recycle_bin"
+		
+		if window_path != "" and ResourceLoader.exists(window_path):
 			window_scene = load(window_path)
 			if window_scene:
 				var window :DefaultWindow= window_scene.instantiate()
@@ -128,16 +143,19 @@ func open_file():
 					# 设置窗口标题和图标，.exe 文件去掉后缀
 					var window_title = file_name.get_basename()  # 去掉 .exe 后缀
 					window.set_window_title_and_icon(window_title, icon)
+					DebugHelper.log("[FakeFile] 打开 .exe 文件: %s" % window_path)
 				else:
 					add_child(window)
 			
-			# 如果是回收站，设置回收站状态
+				# 如果是回收站，设置回收站状态
 				if is_recycle_bin:
 					var recycle_icon_tex = icon if icon else load("res://assets/icon/RecycleBin.png")
 					window.set_window_icon(recycle_icon_tex)
 					var ctrl = window.get_node_or_null("Control")
 					if ctrl and ctrl.has_method("set_recycle_bin_state"):
 						ctrl.set_recycle_bin_state(true)
+		else:
+			DebugHelper.log("[FakeFile] 无法打开 .exe 文件: 路径无效或不存在 - %s" % window_path)
 		return
 	
 	# 处理其他文件类型

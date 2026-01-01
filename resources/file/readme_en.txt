@@ -1,0 +1,1 @@
+I hope I never have to touch this program again, but just in case, I've hidden the password fragments in various corners of the computer.

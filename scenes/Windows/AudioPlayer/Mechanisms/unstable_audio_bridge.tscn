@@ -1,0 +1,96 @@
+[gd_scene load_steps=11 format=3 uid="uid://dutk48da5o873"]
+
+[ext_resource type="Script" uid="uid://krb3o8upvpwm" path="res://scenes/Windows/AudioPlayer/Mechanisms/UnstableAudioBridge.gd" id="1_v00bt"]
+[ext_resource type="Texture2D" uid="uid://drsxcii6pktxh" path="res://assets/mechanisms/brick (6).png" id="2_4vry4"]
+[ext_resource type="Texture2D" uid="uid://b0rgjd00u2woa" path="res://assets/mechanisms/brick (5).png" id="3_d6584"]
+[ext_resource type="Texture2D" uid="uid://m23s7a1r0fyh" path="res://assets/mechanisms/brick (4).png" id="4_eusj4"]
+[ext_resource type="Texture2D" uid="uid://c6i1taopnis61" path="res://assets/mechanisms/brick (3).png" id="5_0c37c"]
+[ext_resource type="Texture2D" uid="uid://ckkf2ybo8ebyg" path="res://assets/mechanisms/brick (2).png" id="6_ssaff"]
+[ext_resource type="Texture2D" uid="uid://dj03d6xtn6w43" path="res://assets/mechanisms/brick (1).png" id="7_2sstm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2r4y1"]
+size = Vector2(100, 20)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cqso7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_4vry4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_d6584")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_eusj4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_0c37c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_ssaff")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_2sstm")
+}],
+"loop": false,
+"name": &"in",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_2sstm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_ssaff")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_0c37c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_eusj4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_d6584")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_4vry4")
+}, {
+"duration": 1.0,
+"texture": null
+}],
+"loop": false,
+"name": &"out",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rtqqy"]
+size = Vector2(100, 5)
+
+[node name="UnstableAudioBridge" type="StaticBody2D"]
+script = ExtResource("1_v00bt")
+metadata/_custom_type_script = "uid://krb3o8upvpwm"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_2r4y1")
+
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 4)
+scale = Vector2(1.235, 1.235)
+sprite_frames = SubResource("SpriteFrames_cqso7")
+animation = &"out"
+
+[node name="PlayerDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerDetector"]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_rtqqy")
+
+[node name="CollapseTimer" type="Timer" parent="."]
+
+[node name="RestoreTimer" type="Timer" parent="."]

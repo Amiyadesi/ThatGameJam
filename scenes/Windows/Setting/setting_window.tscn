@@ -9,7 +9,7 @@
 [node name="SettingWindow" type="Window"]
 oversampling_override = 1.0
 initial_position = 2
-size = Vector2i(1920, 1080)
+size = Vector2i(1080, 720)
 borderless = true
 script = ExtResource("1_hfdvo")
 icon = ExtResource("2_wq727")
@@ -32,8 +32,9 @@ offset_bottom = 23.0
 grow_horizontal = 2
 
 [node name="Label" type="Label" parent="Setting/HBoxContainer"]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-text = "多语言                            "
+text = "Language"
 
 [node name="Chinese" type="Button" parent="Setting/HBoxContainer"]
 layout_mode = 2

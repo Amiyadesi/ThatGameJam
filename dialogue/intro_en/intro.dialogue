@@ -1,0 +1,59 @@
+~ start
+
+Mio: The clouds today are so lovely... so still, as if someone painted them onto the sky.
+Mio: The wind feels... so wonderful.
+Ichika: Yeah, I feel like I could just float away. Sis, do you like this feeling?
+Mio: Of course I do. But after this week, summer break will be over... I'm really going to miss these days.
+Ichika: I won't let it end! Summer break is not allowed to end, and the sun is not allowed to set. Sis, promise me, we'll stay together forever. Next year, the year after, ten years from now... as long as we're together, every day will feel like summer break, okay?
+Mio: Okay, I promise. Pinky swear, we'll always be—
+=> END
+
+~ awakening
+
+Mio: The wind stopped? ...Where is this? Wasn't I just with Ichika?
+Mio: "Ichika? Ichika, where are you?"
+Mio: This landscape... it's like I'm inside a computer... You've got to be kidding me...
+Mio: Anyway, I need to calm down, find Ichika, and find a way to escape from here.
+Mio: It looks like I can control the cursor, just like when I'm using a computer.
+=> END
+
+~ mio_folder_open
+
+Mio: This folder... it's named after me?
+Mio: Mio.exe... what does that mean?
+Mio: I have a strong feeling about this... This is the key to uncovering the truth, and our way out of here. I have to open it and see for myself what's hidden inside.
+=> END
+
+~ mio_folder_end
+Mio: So, as long as I find all those passwords, I'll be able to open this file. I can't miss a single window. Here I go.
+=> END
+
+~ first_die
+Mio: It's so dark... Where am I?
+=> END
+
+~ antivirus_enter
+
+Mio: It's so quiet... not a sound.
+Mio: Ah, there it is. Just lying on the ground.
+Mio: Looks like I'm lucky today.
+=> END
+
+~ antivirus_alert
+
+Mio: Aah...! My ears hurt!
+Monster: Malicious program detected. Initiating full system scan.
+Mio: Malicious program? Are they talking about me...?
+Mio: Thank goodness... it hasn't seen me yet... I can't let it scan me!!
+Mio: Hide... I need to find somewhere to hide!
+Mio: Wait, those white windows floating in the air... they say 'Whitelist'?
+=> END
+
+~ antivirus_escape
+
+Mio: Hah... hah... did I... lose it?
+Mio: Ugh... my legs are still shaking.
+Mio: No, this isn't the time to be scared.
+Mio: Ichika is even more timid than me. If she saw something like that, she'd definitely cry.
+Mio: I'm the older sister... If even I sit here crying, who's going to bring her home?
+=> END

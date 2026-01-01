@@ -1,8 +1,16 @@
 extends Control
 class_name Main
 
+const ORIGINAL_VIEWPORT_SIZE = Vector2(1920, 1080)  # 原始视口大小
+
+# 对话系统
+var dialogue_resource: DialogueResource
+var awakening_shown: bool = false
+var mio_folder_shown: bool = false
+
 @onready var foreground: Node2D = %Foreground
 @onready var soft_ware_container: VFlowContainer = %SoftWareContainer
+@onready var fake_soft_ware_6: Control = $FakeSoftWare6
 
 func _ready() -> void:
 	# 添加到 main_screen 组，供 explorer_state 查找
@@ -14,9 +22,31 @@ func _ready() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("BGM"), linear_to_db(Global.current_setting["BGM"]))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(Global.current_setting["SFX"]))
 	# 应用音频设置
+	
+	set_body_initailize_pos()
+	
+	# 加载对话资源
+	_load_dialogue_for_current_language()
+	
+	# 触发awakening对话（首次进入）
+	call_deferred("_check_awakening_dialogue")
+
+func set_body_initailize_pos():
+	# 获取当前屏幕大小
+	var current_screen_size = get_viewport_rect().size
+	
+	# 计算缩放比例
+	var scale_ratio = current_screen_size / ORIGINAL_VIEWPORT_SIZE
+	
+	for i in get_children():
+		if i is PhysicsBody2D:
+			i.position *= scale_ratio
+	
+	fake_soft_ware_6.position.y -= 130
+
 
 func start_dialogue(
-	dialogue_resource: DialogueResource,
+	_dlg_resource: DialogueResource,
 	title: String,
 	speaker: Node2D,
 	anchor_offset: Vector2 = Vector2(0, -50),
@@ -28,10 +58,15 @@ func start_dialogue(
 	参数:
 	- dialogue_resource: 对话资源
 	- title: 对话标题
-	- speaker: 说话者节点（用于定位气泡）
+	- speaker: 说话者节点（用于定位气泡，必须是Node2D）
 	- anchor_offset: 相对于说话者的偏移量（默认在头顶上方50像素）
 	- extra_game_states: 额外的游戏状态
 	"""
+	# 类型检查：确保speaker是Node2D
+	if not (speaker is Node2D):
+		DebugHelper.log("[FakeScreen] 错误: speaker必须是Node2D类型，当前类型: %s" % speaker.get_class())
+		return
+	
 	var balloon_scene = load("res://dialogue/balloon.tscn")
 	var balloon = balloon_scene.instantiate()
 	
@@ -51,7 +86,7 @@ func start_dialogue(
 
 
 func start_dialogue_multi(
-	dialogue_resource: DialogueResource,
+	dlg_resource: DialogueResource,
 	title: String,
 	speakers: Dictionary,
 	anchor_offset: Vector2 = Vector2(0, -50),
@@ -81,13 +116,13 @@ func start_dialogue_multi(
 	
 	# 启动对话
 	if balloon.has_method("start"):
-		balloon.start(dialogue_resource, title, extra_game_states)
+		balloon.start(dlg_resource, title, extra_game_states)
 	
 	DebugHelper.log("[FakeScreen] 启动多人对话: %s, %d 个说话者" % [title, speakers.size()])
 
 
 func start_dialogue_multi_with_offsets(
-	dialogue_resource: DialogueResource,
+	dlg_resource: DialogueResource,
 	title: String,
 	speakers: Dictionary,
 	offsets: Dictionary,
@@ -135,6 +170,82 @@ func start_dialogue_multi_with_offsets(
 	
 	# 启动对话
 	if balloon.has_method("start"):
-		balloon.start(dialogue_resource, title, extra_game_states)
+		balloon.start(dlg_resource, title, extra_game_states)
 	
 	DebugHelper.log("[FakeScreen] 启动多人对话（带自定义偏移）: %s, %d 个说话者, %d 个自定义偏移" % [title, speakers.size(), offsets.size()])
+
+
+func _load_dialogue_for_current_language() -> void:
+	"""根据当前语言加载对应的对话文件"""
+	var current_locale = TranslationServer.get_locale()
+	var dialogue_path = ""
+	
+	match current_locale:
+		"zh_CN":
+			dialogue_path = "res://dialogue/intro_zh_CN/intro.dialogue"
+		"zh_HK":
+			dialogue_path = "res://dialogue/intro_zh_HK/intro.dialogue"
+		"ja":
+			dialogue_path = "res://dialogue/intro_ja/intro.dialogue"
+		"en":
+			dialogue_path = "res://dialogue/intro_en/intro.dialogue"
+		_:
+			dialogue_path = "res://dialogue/intro_en/intro.dialogue"
+	
+	if ResourceLoader.exists(dialogue_path):
+		dialogue_resource = load(dialogue_path)
+		DebugHelper.log("[FakeScreen] 已加载对话文件: %s" % dialogue_path)
+
+func _check_awakening_dialogue() -> void:
+	"""检查是否需要触发awakening对话"""
+	# 从存档检查是否已经显示过
+	var saved_game = SaveManager.get_save_game()
+	if saved_game:
+		awakening_shown = saved_game.awakening_shown
+		mio_folder_shown = saved_game.mio_folder_shown
+	
+	if not awakening_shown and dialogue_resource and Global.player:
+		awakening_shown = true
+		SaveManager.update_save_field("awakening_shown", true)
+		_trigger_awakening_dialogue()
+
+func _trigger_awakening_dialogue() -> void:
+	"""触发awakening对话"""
+	if not Global.player:
+		return
+	
+	DebugHelper.log("[FakeScreen] 触发awakening对话")
+	
+	start_dialogue_multi_with_offsets(
+		dialogue_resource,
+		"awakening",
+		{"Mio": Global.player},
+		{"Mio": Vector2(0, -100)},
+		Vector2(0, -100)
+	)
+	
+	# 冻结玩家
+	if Global.player.has_method("freeze"):
+		Global.player.freeze()
+
+func trigger_mio_folder_dialogue() -> void:
+	"""触发mio_folder_open对话（由文件夹打开时调用）"""
+	if mio_folder_shown or not dialogue_resource or not Global.player:
+		return
+	
+	mio_folder_shown = true
+	SaveManager.update_save_field("mio_folder_shown", true)
+	
+	DebugHelper.log("[FakeScreen] 触发mio_folder_open对话")
+	
+	start_dialogue_multi_with_offsets(
+		dialogue_resource,
+		"mio_folder_open",
+		{"Mio": Global.player},
+		{"Mio": Vector2(0, -100)},
+		Vector2(0, -100)
+	)
+	
+	# 冻结玩家
+	if Global.player.has_method("freeze"):
+		Global.player.freeze()

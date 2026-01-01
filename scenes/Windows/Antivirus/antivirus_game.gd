@@ -34,6 +34,14 @@ var is_completed: bool = false
 var player_has_file: bool = false
 var half_area_triggered: bool = false
 
+# 对话状态
+var dialogue_resource: DialogueResource
+var antivirus_enter_shown: bool = false
+var antivirus_alert_shown: bool = false
+var antivirus_escape_shown: bool = false
+
+# Monster点（用于antivirus_alert对话）
+
 var is_player_in: bool = false
 var win: DefaultWindow
 var game_started: bool = false
@@ -72,6 +80,13 @@ var is_get_file:bool
 func _ready() -> void:
 	win = get_window()
 	enemy_current_speed = 0.0
+	
+	# 标记这是杀毒软件窗口
+	if win:
+		win.set_meta("is_antivirus_window", true)
+	
+	# 加载对话资源
+	_load_dialogue_for_current_language()
 	
 	# 获取相机右限制
 	if camera_2d:
@@ -199,6 +214,12 @@ func _show_quarantine() -> void:
 	if password_file and is_instance_valid(password_file):
 		password_file.visible = true
 		password_file.monitoring = true
+	
+	# 触发antivirus_enter对话（仅第一次）
+	if not antivirus_enter_shown:
+		antivirus_enter_shown = true
+		_trigger_dialogue("antivirus_enter", true)
+	
 	DebugHelper.log("Showing quarantine area")
 
 func _hide_all_ui() -> void:
@@ -289,6 +310,13 @@ func _on_password_file_obtained(body: Node2D) -> void:
 
 # 游戏开始序列
 func _start_game_sequence() -> void:
+	# 触发antivirus_alert对话（仅第一次）
+	if not antivirus_alert_shown:
+		antivirus_alert_shown = true
+		_trigger_dialogue("antivirus_alert", true)
+		# 等待对话结束后再继续
+		await get_tree().create_timer(1.0).timeout
+	
 	# 窗口抖动
 	if win:
 		win.shake(20, 15.0, 0.5, true)  # amplitude, frequency, duration, damped
@@ -336,6 +364,8 @@ func _check_player_escape() -> void:
 # 玩家逃脱处理
 func _handle_player_escape() -> void:
 	DebugHelper.log("Player escaped with file!")
+	
+	# 不在这里触发对话，让player.gd在on_window_exited中触发
 	
 	# 标记通关
 	_mark_completed()
@@ -552,13 +582,133 @@ func _trigger_enemy_acceleration() -> void:
 func _on_folder_scanned(folder: Node) -> void:
 	if not folder or not is_instance_valid(folder):
 		return
-		
-	if folder.has_meta("scan_count"):
-		var count = folder.get_meta("scan_count") + 1
-		folder.set_meta("scan_count", count)
-		if count >= 1:
-			DebugHelper.log("Folder scanned twice, removing")
-			active_folders.erase(folder)
-			folder.queue_free()
+
+	DebugHelper.log("Folder scanned twice, removing")
+	active_folders.erase(folder)
+	folder.queue_free()
+
+
+func _load_dialogue_for_current_language() -> void:
+	"""根据当前语言加载对应的对话文件"""
+	var current_locale = TranslationServer.get_locale()
+	var dialogue_path = ""
+	
+	match current_locale:
+		"zh_CN":
+			dialogue_path = "res://dialogue/intro_zh_CN/intro.dialogue"
+		"zh_HK":
+			dialogue_path = "res://dialogue/intro_zh_HK/intro.dialogue"
+		"ja":
+			dialogue_path = "res://dialogue/intro_ja/intro.dialogue"
+		"en":
+			dialogue_path = "res://dialogue/intro_en/intro.dialogue"
+		_:
+			dialogue_path = "res://dialogue/intro_en/intro.dialogue"
+	
+	if ResourceLoader.exists(dialogue_path):
+		dialogue_resource = load(dialogue_path)
+		DebugHelper.log("[AntivirusGame] 已加载对话文件: %s" % dialogue_path)
 	else:
-		folder.set_meta("scan_count", 1)
+		DebugHelper.log("[AntivirusGame] 对话文件不存在: %s" % dialogue_path)
+
+func _trigger_dialogue(title: String, freeze_player: bool) -> void:
+	"""触发对话"""
+	if dialogue_resource == null:
+		DebugHelper.log("[AntivirusGame] 对话资源为空，跳过对话: %s" % title)
+		return
+	
+	var player = win.get_node_or_null("Player") if win else null
+	if player == null or not is_instance_valid(player):
+		player = Global.player
+	
+	if player == null or not is_instance_valid(player):
+		DebugHelper.log("[AntivirusGame] 玩家不存在，跳过对话: %s" % title)
+		return
+	
+	DebugHelper.log("[AntivirusGame] 触发对话: %s, 冻结玩家: %s" % [title, freeze_player])
+	
+	# 启动对话
+	_start_dialogue(title, player, freeze_player)
+
+func _start_dialogue(title: String, player: Node, freeze_player: bool) -> void:
+	"""启动对话"""
+	var balloon_scene = load("res://dialogue/balloon.tscn")
+	var balloon = balloon_scene.instantiate()
+	
+	# 将气泡添加到场景树
+	add_child(balloon)
+	
+	# 根据对话类型设置说话者
+	if title == "antivirus_alert":
+		# antivirus_alert需要Monster点
+		# Monster点需要转换为屏幕坐标
+		var monster_screen_pos = _get_monster_screen_position()
+		
+		# 创建临时节点作为Monster的说话位置
+		var monster_speaker = Node2D.new()
+		monster_speaker.name = "MonsterSpeaker"
+		add_child(monster_speaker)
+		monster_speaker.global_position = monster_screen_pos
+		
+		# 设置多说话者
+		if balloon.has_method("set_speaker_map_with_offsets"):
+			balloon.set_speaker_map_with_offsets(
+				{
+					"Mio": player,
+					"Monster": monster_speaker
+				},
+				{
+					"Mio": Vector2(0, -100),
+					"Monster": Vector2(0, -100)
+				},
+				Vector2(0, -100)
+			)
+		
+		# 对话结束后清理临时节点
+		if balloon.has_signal("dialogue_ended"):
+			balloon.dialogue_ended.connect(func(_res): 
+				if is_instance_valid(monster_speaker):
+					monster_speaker.queue_free()
+				_on_dialogue_ended(_res, freeze_player, player)
+			)
+	else:
+		# 其他对话只有Mio
+		if balloon.has_method("set_speaker_map_with_offsets"):
+			balloon.set_speaker_map_with_offsets(
+				{"Mio": player},
+				{"Mio": Vector2(0, -100)},
+				Vector2(0, -100)
+			)
+		
+		# 连接对话结束信号
+		if balloon.has_signal("dialogue_ended"):
+			balloon.dialogue_ended.connect(func(_res): _on_dialogue_ended(_res, freeze_player, player))
+	
+	# 启动对话
+	if balloon.has_method("start"):
+		balloon.start(dialogue_resource, title, [])
+	
+	# 如果需要冻结玩家
+	if freeze_player and player and player.has_method("freeze"):
+		player.freeze()
+
+func _get_monster_screen_position() -> Vector2:
+	"""获取Monster对话点位置（相对于玩家左侧540像素）"""
+	var player = win.get_node_or_null("Player") if win else null
+	if player == null or not is_instance_valid(player):
+		player = Global.player
+	
+	if player and is_instance_valid(player):
+		# Monster点在玩家左侧540像素
+		return player.global_position + Vector2(-540, 0)
+	
+	# 如果没有玩家，返回默认位置
+	return Vector2(0, 700)
+
+func _on_dialogue_ended(_resource: DialogueResource, freeze_player: bool, player: Node) -> void:
+	"""对话结束回调"""
+	DebugHelper.log("[AntivirusGame] 对话结束")
+	
+	# 如果之前冻结了玩家，现在解冻
+	if freeze_player and player and is_instance_valid(player) and player.has_method("set_paused"):
+		player.set_paused(false)

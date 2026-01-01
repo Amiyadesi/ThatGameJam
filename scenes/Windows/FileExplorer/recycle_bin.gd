@@ -73,6 +73,10 @@ func _check_player_status() -> void:
 			# 恢复玩家处理逻辑
 			_player.process_mode = Node.PROCESS_MODE_INHERIT
 			
+			# 重置玩家的死亡状态标记
+			if _player.has_method("reset_death_state"):
+				_player.reset_death_state()
+			
 			DebugHelper.log("[RecycleBin] Player recovered from death")
 	
 	# 状态变化：从死亡恢复

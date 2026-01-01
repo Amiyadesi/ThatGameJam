@@ -1,6 +1,8 @@
 extends CanvasLayer
 class_name Balloon
 
+# 对话结束信号
+signal dialogue_ended(resource: DialogueResource)
 
 const DIALOGUE_PITCHES = {
 	Creep = 1.1,
@@ -132,6 +134,23 @@ var dialogue_line: DialogueLine:
 	set(next_dialogue_line):
 		if not next_dialogue_line:
 			_cleanup_all_proxies()  # 清理伪气球
+			# 发出对话结束信号
+			dialogue_ended.emit(resource)
+			
+			# 解冻玩家（除了特定对话）
+			if Global.player and Global.player.has_method("set_paused"):
+				# 检查是否是需要保持冻结的对话
+				var freeze_dialogues = ["awakening", "mio_folder_open", "mio_folder_end", "first_die"]
+				var should_unfreeze = true
+				
+				# 如果当前对话在冻结列表中，不解冻
+				if dialogue_line and dialogue_line.id in freeze_dialogues:
+					should_unfreeze = false
+				
+				if should_unfreeze:
+					Global.player.set_paused(false)
+					DebugHelper.log("[Balloon] 对话结束，解冻玩家")
+			
 			queue_free()
 			return
 
@@ -330,8 +349,15 @@ func _update_background_flip_for_current_target() -> void:
 	if not follow_target or not is_instance_valid(follow_target):
 		return
 	
-	# 检测说话者的朝向
+	# 检测说话者的朝向（优先检查scale.x）
 	var speaker_facing_right = true
+	
+	# 首先检查scale.x（对于固定对话点）
+	if follow_target.scale.x < 0:
+		speaker_facing_right = false
+	elif follow_target.scale.x > 0:
+		speaker_facing_right = true
+	# 如果scale.x为0或接近0，检查其他属性
 	if "body" in follow_target and follow_target.body != null:
 		speaker_facing_right = follow_target.body.scale.x > 0
 	elif follow_target is Sprite2D:
@@ -345,7 +371,7 @@ func _update_background_flip_for_current_target() -> void:
 	else:
 		change_haeding(Vector2.LEFT)
 	
-	DebugHelper.log("[Balloon] 设置背景朝向: %s" % ("右" if speaker_facing_right else "左"))
+	DebugHelper.log("[Balloon] 设置背景朝向: %s (scale.x=%s)" % ["右" if speaker_facing_right else "左", follow_target.scale.x])
 
 
 func _update_balloon_position() -> void:
@@ -366,8 +392,15 @@ func _update_balloon_position() -> void:
 	var viewport_size = get_viewport().get_visible_rect().size
 	var balloon_size = balloon.size
 	
-	# 检测当前跟随目标的朝向（只检测当前对话行的角色）
+	# 检测当前跟随目标的朝向（优先检查scale.x）
 	var speaker_facing_right = true
+	
+	# 首先检查scale.x（对于固定对话点）
+	if follow_target.scale.x < 0:
+		speaker_facing_right = false
+	elif follow_target.scale.x > 0:
+		speaker_facing_right = true
+	# 如果scale.x为0或接近0，检查其他属性
 	if "body" in follow_target and follow_target.body != null:
 		speaker_facing_right = follow_target.body.scale.x > 0
 	elif follow_target is Sprite2D:
@@ -490,10 +523,13 @@ func change_texture(_str:String) -> void:
 
 
 func change_balloon_visual() -> void:
-	if dialogue_line.character in ["Anchor","旁白"]:
+	# 根据角色名设置气球朝向
+	# Mio朝右（气球在右侧），Ichika朝左（气球在左侧）
+	if dialogue_line.character in ["Anchor", "旁白", "Mio"]:
 		change_haeding(Vector2.RIGHT)
 	else:
 		change_haeding(Vector2.LEFT)
+	
 	var dic :Dictionary = DIALOGUE_BG_TEXTURE.get(dialogue_line.character,{})
 	if !dic.is_empty():
 		if bg_texture:

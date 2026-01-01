@@ -29,8 +29,7 @@ func enter(_data: Dictionary = {}) -> void:
 	has_prejump_input = false
 	prejump_charge_time = 0.0
 	
-	animation.play("idle")
-	#animation.play("fall")
+	animation.play("fall")
 	
 
 func exit() -> void:
@@ -71,14 +70,14 @@ func _on_movement_input(direction: Vector2) -> void:
 
 # 处理跳跃输入（预跳跃） - 按下时记录，着地时立即跳跃
 func _on_jump_pressed() -> void:
-	# 如果有二段跳能力，直接跳跃
-	if character.can_jump:
-		character.velocity.y = -min_jump_speed
-		character.can_jump = false
-		input_handler.consume_buffered_input("jump")
-		MusicPlayer.play_sfx_fade_in("Jump")
-		change_state("jump")
-		return
+	## 如果有二段跳能力，直接跳跃
+	#if character.can_jump:
+		#character.velocity.y = -min_jump_speed
+		#character.can_jump = false
+		#input_handler.consume_buffered_input("jump")
+		#MusicPlayer.play_sfx_fade_in("Jump")
+		#change_state("jump")
+		#return
 	
 	# 否则开始预跳跃（记录按下时间）
 	has_prejump_input = true

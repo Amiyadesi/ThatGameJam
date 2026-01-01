@@ -492,7 +492,7 @@ func _create_desktop_icon(item: Resource, container: Control) -> void:
 		icon_node.icon = folder_icon if folder_icon else load("res://icon.svg")
 		icon_node.text = item.folder_name
 		# 使用正确的文件管理器窗口场景路径
-		icon_node.opes_window = load("res://scenes/Windows/FileExplorer/file_explorer.tscn")
+		icon_node.open_window = load("res://scenes/Windows/FileExplorer/file_explorer.tscn")
 		# 设置元数据，用于打开时定位到该文件夹
 		icon_node.set_meta("folder_path", get_path_of_item(item))
 		icon_node.set_meta("item_type", "folder")
@@ -511,7 +511,7 @@ func _create_desktop_icon(item: Resource, container: Control) -> void:
 			
 			# 设置窗口场景
 			if window_path != "":
-				icon_node.opes_window = load(window_path)
+				icon_node.open_window = load(window_path)
 			
 			# 设置回收站标记
 			if is_recycle_bin:
@@ -542,9 +542,9 @@ func _create_desktop_icon(item: Resource, container: Control) -> void:
 			# 根据文件类型设置窗口（使用正确的场景路径）
 			match item.file_type:
 				"txt":
-					icon_node.opes_window = load("res://scenes/Windows/TxtReader/txt_reader.tscn")
+					icon_node.open_window = load("res://scenes/Windows/TxtReader/txt_reader.tscn")
 				"mp3":
-					icon_node.opes_window = load("res://scenes/Windows/AudioPlayer/audio_player.tscn")
+					icon_node.open_window = load("res://scenes/Windows/AudioPlayer/audio_player.tscn")
 				"png":
 					# PhotoLook 目录为空，暂时不设置窗口
 					pass
@@ -702,7 +702,7 @@ func _read_desktop_to_screen() -> void:
 		# 获取图标信息
 		var item_name = child.get("text") if child.get("text") != null else "Unknown"
 		var item_icon = child.get("icon") if child.get("icon") != null else null
-		var opes_window = child.get("opes_window") if child.get("opes_window") != null else null
+		var open_window = child.get("open_window") if child.get("open_window") != null else null
 		var is_recycle_bin = child.get("start_in_recycle_bin") if child.get("start_in_recycle_bin") != null else false
 		
 		# 跳过文件管理器图标（避免递归）
@@ -718,8 +718,8 @@ func _read_desktop_to_screen() -> void:
 		exe_file.modified_time = exe_file.created_time
 		
 		# 存储窗口场景路径和回收站标记到文本字段（用于后续打开）
-		if opes_window:
-			exe_file.text = opes_window.resource_path
+		if open_window:
+			exe_file.text = open_window.resource_path
 		
 		# 如果是回收站，添加特殊标记
 		if is_recycle_bin:

@@ -4,6 +4,7 @@ extends StaticBody2D
 # Called when the node enters the scene tree for the first time.
 
 func _ready() -> void:
+	await get_parent().ready
 	var viewport_rect = get_viewport_rect()
 	if direction == Vector2.RIGHT:
 		global_position.x = viewport_rect.size.x

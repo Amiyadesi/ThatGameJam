@@ -1,0 +1,283 @@
+[gd_scene load_steps=9 format=3 uid="uid://b07txpiev6kx3"]
+
+[ext_resource type="PackedScene" uid="uid://c1ixgb3khgeau" path="res://scenes/Windows/AudioPlayer/color_static.tscn" id="1_d67ys"]
+[ext_resource type="Texture2D" uid="uid://c6qd748bapqnt" path="res://assets/62a552b31377f37e52a72bf80c8f8fd5.png" id="1_gtona"]
+[ext_resource type="PackedScene" uid="uid://djg2lj04sgik7" path="res://scenes/Windows/AudioPlayer/Mechanisms/scale_elevator.tscn" id="3_3xtne"]
+[ext_resource type="PackedScene" uid="uid://bv7qd3k16mxet" path="res://scenes/Windows/AudioPlayer/Mechanisms/piano_key.tscn" id="4_nj08n"]
+[ext_resource type="PackedScene" uid="uid://d02n5dy0a8qm5" path="res://scenes/Windows/AudioPlayer/Mechanisms/speed_track.tscn" id="5_jfogo"]
+[ext_resource type="PackedScene" uid="uid://p3cnhgwy5r01" path="res://scenes/Windows/AudioPlayer/Mechanisms/game_audio_sample.tscn" id="6_dxo06"]
+[ext_resource type="PackedScene" uid="uid://drllq3t12875e" path="res://scenes/Windows/AudioPlayer/Mechanisms/silent_bubble.tscn" id="7_dxo06"]
+[ext_resource type="PackedScene" uid="uid://dutk48da5o873" path="res://scenes/Windows/AudioPlayer/Mechanisms/unstable_audio_bridge.tscn" id="8_fmuvp"]
+
+[node name="LevelAudioManager" type="Node2D"]
+scale = Vector2(0.75, 0.75)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.305)
+scale = Vector2(20, 20)
+texture = ExtResource("1_gtona")
+centered = false
+
+[node name="Boundaries" type="Node2D" parent="."]
+
+[node name="Terrain" type="Node2D" parent="."]
+
+[node name="ColorStatic3" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(104, 384.00003)
+scale = Vector2(5.607509, 1.2088671)
+
+[node name="ColorStatic9" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(2037, 1145)
+scale = Vector2(5.0507483, 1.25)
+
+[node name="ColorStatic10" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(3104, 1273)
+scale = Vector2(2.1938443, 24.609997)
+
+[node name="ColorStatic11" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(3824, 1514)
+scale = Vector2(2.1938443, 24.609997)
+
+[node name="ColorStatic12" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(4530, 1903)
+scale = Vector2(22.320747, 24.095688)
+
+[node name="ColorStatic15" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(6113, 2645)
+scale = Vector2(16.633844, 24.609997)
+
+[node name="ColorStatic16" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(7304, 3243)
+scale = Vector2(12.153845, 24.609997)
+
+[node name="ColorStatic18" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(8981, 3892)
+scale = Vector2(12.153845, 24.609997)
+
+[node name="ColorStatic19" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(10186, 3649)
+scale = Vector2(21.602413, 29.423168)
+
+[node name="ColorStatic20" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(11187.001, 2581)
+scale = Vector2(11.220684, 27.146687)
+
+[node name="ColorStatic22" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(13222, 4093)
+scale = Vector2(7.479717, 20.007889)
+
+[node name="ColorStatic23" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(14138, 4908)
+scale = Vector2(16.567184, 12.39338)
+
+[node name="ColorStatic24" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(15747.001, 5322)
+scale = Vector2(17.983809, 8.81861)
+
+[node name="ColorStatic25" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(19960.002, 5684)
+scale = Vector2(1.2791319, 44.138126)
+
+[node name="ColorStatic26" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(15756, 5654)
+scale = Vector2(30.9801, 7.329978)
+
+[node name="ColorStatic28" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(20006, 7326.0005)
+scale = Vector2(24.321592, 7.1113224)
+
+[node name="ColorStatic29" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(23713, 9134)
+scale = Vector2(9.693636, 131.28288)
+
+[node name="ColorStatic51" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(33779, 16928)
+scale = Vector2(32.861393, 23.31839)
+
+[node name="ColorStatic50" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(24347, 14401)
+scale = Vector2(77.69503, 4.9232416)
+
+[node name="ColorStatic32" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(33185, 8689)
+scale = Vector2(5.3505487, 60.373585)
+
+[node name="ColorStatic47" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(33883.004, 10075.001)
+scale = Vector2(11.259506, 24.472317)
+
+[node name="ColorStatic36" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(32838, 17930)
+scale = Vector2(32.35429, 27.648533)
+
+[node name="ColorStatic37" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(29644, 18486)
+scale = Vector2(32.35429, 27.648533)
+
+[node name="ColorStatic39" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(19814, 21784)
+scale = Vector2(56.766518, 19.010279)
+
+[node name="ColorStatic40" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(16248, 18044)
+scale = Vector2(27.058706, 114.48413)
+
+[node name="ColorStatic41" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(17644, 16348.002)
+scale = Vector2(15.982477, 114.48413)
+
+[node name="ColorStatic42" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(12283, 17944)
+scale = Vector2(15.982477, 114.48413)
+
+[node name="ColorStatic43" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(5725, 18817)
+scale = Vector2(26.77096, 95.68236)
+
+[node name="ColorStatic44" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(6598, 10613.003)
+scale = Vector2(16.76369, 150.98555)
+
+[node name="ColorStatic45" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(65, 13829)
+scale = Vector2(27.001547, 221.11409)
+
+[node name="ColorStatic52" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(1112.0001, 6972)
+scale = Vector2(20.224512, 185.2581)
+
+[node name="ColorStatic38" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(22699, 15828)
+scale = Vector2(36.883022, 101.904175)
+
+[node name="ColorStatic33" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(35295, 10034.999)
+scale = Vector2(3.0967412, 124.71127)
+
+[node name="ColorStatic27" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(23367, 7284.9995)
+scale = Vector2(2.3329217, 49.548653)
+
+[node name="ColorStatic4" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(916.00006, 401.00003)
+scale = Vector2(0.46722528, 19.785337)
+
+[node name="ColorStatic8" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(1991.0001, 781.00006)
+scale = Vector2(0.5049999, 10.748453)
+
+[node name="ColorStatic46" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(2683, 1193)
+scale = Vector2(0.5049999, 23.912321)
+
+[node name="ColorStatic5" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(916, 1170)
+scale = Vector2(2.9181435, 1.4545978)
+
+[node name="ColorStatic6" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(1288, 1190)
+rotation = -0.6598796
+scale = Vector2(5.1500726, 1.5064732)
+
+[node name="ColorStatic7" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(1874, 754)
+scale = Vector2(1.385, 1.9440601)
+
+[node name="Mechanisms" type="Node2D" parent="."]
+
+[node name="ScaleElevator" parent="Mechanisms" instance=ExtResource("3_3xtne")]
+position = Vector2(10718.666, 3558.6667)
+scale = Vector2(7.2338223, 6.6759048)
+move_distance = 691.0
+move_duration = 7.0
+
+[node name="ScaleElevator2" parent="Mechanisms" instance=ExtResource("3_3xtne")]
+position = Vector2(28796, 18335.998)
+scale = Vector2(16.212614, 17.423475)
+move_distance = 2673.0
+move_duration = 26.0
+
+[node name="PianoKey" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(17356, 5226.6665)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="PianoKey7" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(12782.666, 17878.664)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="PianoKey8" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(13819.999, 17866.666)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="PianoKey2" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(21251.998, 7232)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="PianoKey3" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(31206.668, 18405.332)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="PianoKey5" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(30258.668, 18405.332)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="PianoKey6" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(31729.334, 18405.332)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="PianoKey4" parent="Mechanisms" instance=ExtResource("4_nj08n")]
+position = Vector2(32233.334, 18401.332)
+scale = Vector2(10.240867, 4.4203367)
+
+[node name="SpeedTrack" parent="Mechanisms" instance=ExtResource("5_jfogo")]
+position = Vector2(15306.667, 4673.333)
+scale = Vector2(5.4483585, 6.475054)
+
+[node name="SpeedTrack2" parent="Mechanisms" instance=ExtResource("5_jfogo")]
+position = Vector2(19302.668, 5397.3335)
+scale = Vector2(5.4483585, 6.475054)
+
+[node name="SpeedTrack3" parent="Mechanisms" instance=ExtResource("5_jfogo")]
+position = Vector2(35924, 16541.336)
+scale = Vector2(13.20982, 10.28088)
+
+[node name="SpeedTrack4" parent="Mechanisms" instance=ExtResource("5_jfogo")]
+position = Vector2(25301.33, 21298.668)
+scale = Vector2(13.20982, 10.28088)
+
+[node name="GameAudioSample" parent="Mechanisms" instance=ExtResource("6_dxo06")]
+position = Vector2(22634.666, 6621.3335)
+scale = Vector2(10, 10)
+sample_id = 1
+
+[node name="GameAudioSample2" parent="Mechanisms" instance=ExtResource("6_dxo06")]
+position = Vector2(18348.002, 15798.668)
+scale = Vector2(10, 10)
+sample_id = 1
+
+[node name="GameAudioSample3" parent="Mechanisms" instance=ExtResource("6_dxo06")]
+position = Vector2(8483.999, 10001.333)
+scale = Vector2(10, 10)
+sample_id = 1
+
+[node name="SilentBubble" parent="Mechanisms" instance=ExtResource("7_dxo06")]
+position = Vector2(22869.334, 5598.6665)
+scale = Vector2(-29.499683, 28.973328)
+
+[node name="SilentBubble2" parent="Mechanisms" instance=ExtResource("7_dxo06")]
+position = Vector2(27205.334, 15260)
+scale = Vector2(-29.499683, 28.973328)
+
+[node name="SilentBubble3" parent="Mechanisms" instance=ExtResource("7_dxo06")]
+position = Vector2(12646.666, 14018.666)
+scale = Vector2(-29.499683, 28.973328)
+
+[node name="UnstableAudioBridge" parent="Mechanisms" instance=ExtResource("8_fmuvp")]
+position = Vector2(27581.334, 9820)
+scale = Vector2(14.422575, 97.977135)
+
+[node name="UnstableAudioBridge2" parent="Mechanisms" instance=ExtResource("8_fmuvp")]
+position = Vector2(30908, 9820)
+scale = Vector2(14.422575, 97.977135)
+
+[node name="Collectibles" type="Node2D" parent="."]

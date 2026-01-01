@@ -20,15 +20,22 @@ var max_double_click_time:float = 300
 var is_drag_hover: bool = false
 
 func _ready() -> void:
-	file_name.text = folder_name
+	# 使用翻译后的显示名称
+	file_name.text = _get_display_name()
 	if rename_line:
 		rename_line.text_submitted.connect(_on_rename_submit)
+
+func _get_display_name() -> String:
+	"""获取显示名称（支持翻译）"""
+	if folder_resource and folder_resource.has_method("get_display_name"):
+		return folder_resource.get_display_name()
+	return folder_name
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
-		file_name.text = folder_name
+		file_name.text = _get_display_name()
 
 func _on_rename_submit(_new_text: String) -> void:
 	"""处理重命名提交 - 只更新UI，实际重命名由 folder_container 处理"""
@@ -56,10 +63,22 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton && event.button_index == MOUSE_BUTTON_LEFT && event.is_pressed():
 		var current_time = Time.get_ticks_msec()
 		if current_time - last_click_time < max_double_click_time:
+			# 双击打开文件夹
 			folder_open.emit(folder_resource)
+			
+			# 如果是 Mio 文件夹，触发对话
+			if folder_resource and folder_resource.folder_name == "Mio":
+				_trigger_mio_folder_dialogue()
+			
 			last_click_time = 0.0
 		else:
 			last_click_time = current_time
+
+func _trigger_mio_folder_dialogue() -> void:
+	"""触发 mio_folder 对话"""
+	var main_screen = get_tree().get_first_node_in_group("main_screen")
+	if main_screen and main_screen.has_method("trigger_mio_folder_dialogue"):
+		main_screen.trigger_mio_folder_dialogue()
 
 # ============ 拖放支持 ============
 

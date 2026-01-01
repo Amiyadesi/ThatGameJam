@@ -23,3 +23,26 @@ FileExplorer_NameEmpty,名称不能为空,名稱不能為空,Name cannot be empt
 FileExplorer_NameExists,名称已存在,名稱已存在,Name already exists,名前は既に存在します
 FileExplorer_InvalidChar,名称包含非法字符,名稱包含非法字元,Name contains invalid characters,名前に無効な文字が含まれています
 FileExplorer_NoResults,未找到匹配的文件或文件夹,未找到匹配的檔案或資料夾,No matching files or folders found,一致するファイルまたはフォルダが見つかりません
+MioExe_NoPermission,您没有管理员权限\n请输入密码,您沒有管理員權限\n請輸入密碼,You do not have administrator privileges\nPlease enter password,管理者権限がありません\nパスワードを入力してください
+MioExe_Password,密码,密碼,Password,パスワード
+MioExe_OK,确定,確定,OK,OK
+MioExe_Cancel,取消,取消,Cancel,キャンセル
+Antivirus_QuarantineArea,隔离区,隔離區,Quarantine Area,隔離エリア
+Antivirus_QuarantineWarning,隔离的文件存在风险，请谨慎操作,隔離的檔案存在風險，請謹慎操作,Quarantined files are risky. Please proceed with caution.,隔離されたファイルにはリスクがあります。慎重に操作してください。
+Antivirus_Title,火跃杀毒,火躍防毒,FireLeap Antivirus,ファイアリープアンチウイルス
+Antivirus_QuickScan,快速查杀,快速查殺,Quick Scan,クイックスキャン
+Antivirus_Quarantine,隔离区,隔離區,Quarantine,隔離
+Antivirus_Scanning,查杀中,查殺中,Scanning,スキャン中
+文档,文档,文件,Documents,ドキュメント
+图片,图片,圖片,Pictures,ピクチャ
+音乐,音乐,音樂,Music,ミュージック
+自述文件,自述文件,讀我檔案,readme,readme
+待办事项,待办事项,待辦事項,todo,やることリスト
+回收站,回收站,資源回收筒,Recycle Bin,ごみ箱
+浏览器,浏览器,瀏覽器,Browser,ブラウザ
+贪吃蛇,贪吃蛇,貪食蛇,Snake,スネーク
+杀毒软件,杀毒软件,防毒軟體,Antivirus,アンチウイルス
+设置,设置,設定,Settings,設定
+文件管理器,文件管理器,檔案總管,File Explorer,ファイルエクスプローラー
+文本阅读器,文本阅读器,文字閱讀器,Text Reader,テキストリーダー
+音频管理器,音频管理器,音訊管理器,Audio Player,オーディオプレーヤー

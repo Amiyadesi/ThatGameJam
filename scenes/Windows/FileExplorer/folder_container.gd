@@ -62,9 +62,9 @@ func load_and_add_folder() -> void:
 	selected_item = null
 	selected_item_path = ""
 
-	var debug_console = get_tree().get_first_node_in_group("debug_console")
-	if debug_console:
-		debug_console.add_info("[FolderContainer] Loading folder: " + current_folder.folder_name)
+	var _debug_console = get_tree().get_first_node_in_group("debug_console")
+	if _debug_console:
+		_debug_console.add_info("[FolderContainer] Loading folder: " + current_folder.folder_name)
 
 	# 添加文件夹和文件控件
 	for sub_folder_res in current_folder.sub_folders:
@@ -86,10 +86,10 @@ func load_and_add_folder() -> void:
 		file.connect("gui_input", Callable(self, "_on_file_gui_input").bind(file, file_res))
 		
 		# 调试：显示加载的文件信息
-		if debug_console and file_res.file_type == "txt":
-			debug_console.add_info("[FolderContainer] Loaded TXT file: " + file_res.file_name)
-			debug_console.add_info("[FolderContainer] Content length: " + str(file_res.text.length()))
-			debug_console.add_info("[FolderContainer] file_resource reference: " + str(file.file_resource))
+		if _debug_console and file_res.file_type == "txt":
+			_debug_console.add_info("[FolderContainer] Loaded TXT file: " + file_res.file_name)
+			_debug_console.add_info("[FolderContainer] Content length: " + str(file_res.text.length()))
+			_debug_console.add_info("[FolderContainer] file_resource reference: " + str(file.file_resource))
 	
 	# 如果当前是 Screen 文件夹，监听变化并同步
 	if current_folder.is_special and current_folder.folder_name == "Screen":
@@ -386,6 +386,22 @@ func _on_rename_submitted(new_name: String) -> void:
 	# 验证名称
 	if not explorer_state.validate_name(new_name):
 		push_error("Invalid name: " + new_name)
+		return
+	
+	# 获取当前项目的资源
+	var current_resource = explorer_state.get_item_at_path(pending_rename_path)
+	if not current_resource:
+		return
+	
+	# 获取当前项目的显示名称（用于比较）
+	var current_display_name = ""
+	if current_resource is FileResource:
+		current_display_name = current_resource.get_display_name() if current_resource.has_method("get_display_name") else current_resource.file_name
+	elif current_resource is FolderResource:
+		current_display_name = current_resource.get_display_name() if current_resource.has_method("get_display_name") else current_resource.folder_name
+	
+	# 如果新名称和当前显示名称相同，直接返回（不是重命名）
+	if new_name == current_display_name:
 		return
 	
 	# 检查名称唯一性
