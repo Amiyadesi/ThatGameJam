@@ -26,7 +26,7 @@ func _ready() -> void:
 	# 连接信号
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-	note_target.area_entered.connect(_on_note_hit)
+	note_target.body_entered.connect(_on_note_hit)
 	activation_timer.timeout.connect(_on_activation_timeout)
 	
 	# 设置计时器
@@ -37,20 +37,19 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2  # 检测玩家
 	
-	# 音符目标设置
+	# 音符目标设置 - 改为检测body
 	note_target.collision_layer = 0
-	note_target.collision_mask = 32  # 检测音符子弹
+	note_target.collision_mask = 32  # 检测音符子弹的body
 
 func on_note_hit() -> void:
 	"""音符命中处理（供外部调用）"""
 	_activate_track()
 
-func _on_note_hit(area: Area2D) -> void:
-	"""音符子弹命中"""
-	var projectile = area.get_parent()
-	if projectile and projectile.has_method("destroy"):
+func _on_note_hit(body: Node2D) -> void:
+	"""音符子弹命中 - 检测body而不是area"""
+	if body is NoteProjectile:
 		_activate_track()
-		projectile.destroy()
+		body.destroy()
 
 func _activate_track() -> void:
 	"""激活加速音轨"""

@@ -1,6 +1,9 @@
 extends Control
 
-## Mio.exe窗口 - 显示权限错误提示
+## Mio.exe窗口 - 密码输入窗口
+
+@export var correct_password: String = ""  ## 正确的密码
+@export var success_window_scene: PackedScene  ## 输入正确密码后打开的窗口场景
 
 var dialogue_resource: DialogueResource
 var mio_folder_end_shown: bool = false
@@ -17,16 +20,102 @@ func _ready() -> void:
 	ok_button.text = tr("MioExe_OK")
 	cancel_button.text = tr("MioExe_Cancel")
 	
-	# 禁用输入和按钮
-	password_input.editable = false
-	ok_button.disabled = true
-	cancel_button.disabled = true
+	# 启用输入和按钮
+	password_input.editable = true
+	password_input.secret = true  # 密码模式
+	ok_button.disabled = false
+	cancel_button.disabled = false
+	
+	# 连接按钮信号
+	ok_button.pressed.connect(_on_ok_button_pressed)
+	cancel_button.pressed.connect(_on_cancel_button_pressed)
+	password_input.text_submitted.connect(_on_password_submitted)
+	
+	# 连接语言切换信号
+	if not TranslationServer.is_connected("translation_changed", Callable(self, "_on_translation_changed")):
+		TranslationServer.connect("translation_changed", Callable(self, "_on_translation_changed"))
 	
 	# 加载对话资源
 	_load_dialogue_for_current_language()
 	
 	# 连接父窗口的关闭信号
 	call_deferred("_connect_to_parent_window")
+	
+	# 聚焦到密码输入框
+	password_input.grab_focus()
+
+func _on_translation_changed() -> void:
+	"""语言切换时更新UI文本"""
+	message_label.text = tr("MioExe_NoPermission")
+	password_input.placeholder_text = tr("MioExe_Password")
+	ok_button.text = tr("MioExe_OK")
+	cancel_button.text = tr("MioExe_Cancel")
+
+func _on_ok_button_pressed() -> void:
+	"""点击确定按钮"""
+	_check_password()
+
+func _on_cancel_button_pressed() -> void:
+	"""点击取消按钮"""
+	_close_window()
+
+func _on_password_submitted(_text: String) -> void:
+	"""按下回车键提交密码"""
+	_check_password()
+
+func _check_password() -> void:
+	"""检查密码是否正确"""
+	var input_password = password_input.text
+	
+	if input_password == "":
+		DebugHelper.log("[MioExeWindow] 密码为空")
+		return
+	
+	if input_password == correct_password:
+		DebugHelper.log("[MioExeWindow] 密码正确！")
+		_on_password_correct()
+	else:
+		DebugHelper.log("[MioExeWindow] 密码错误")
+		_on_password_wrong()
+
+func _on_password_correct() -> void:
+	"""密码正确时的处理"""
+	# 如果配置了成功窗口场景，打开它
+	if success_window_scene:
+		var window = success_window_scene.instantiate()
+		
+		# 注册到窗口管理器
+		var mgr = get_tree().get_first_node_in_group("window_manager")
+		if mgr != null and mgr.has_method("add_managed_window"):
+			mgr.add_managed_window(window)
+		else:
+			get_tree().root.add_child(window)
+		
+		DebugHelper.log("[MioExeWindow] 已打开成功窗口")
+	
+	# 关闭当前窗口
+	_close_window()
+
+func _on_password_wrong() -> void:
+	"""密码错误时的处理"""
+	# 清空输入框
+	password_input.text = ""
+	
+	# 可以添加错误提示动画
+	var tween = create_tween()
+	tween.tween_property(password_input, "modulate", Color.RED, 0.1)
+	tween.tween_property(password_input, "modulate", Color.WHITE, 0.1)
+	tween.tween_property(password_input, "modulate", Color.RED, 0.1)
+	tween.tween_property(password_input, "modulate", Color.WHITE, 0.1)
+
+func _close_window() -> void:
+	"""关闭窗口"""
+	var parent = get_parent()
+	while parent:
+		if parent is Window:
+			parent.queue_free()
+			return
+		parent = parent.get_parent()
 
 func _connect_to_parent_window() -> void:
 	"""连接到父窗口的关闭信号"""

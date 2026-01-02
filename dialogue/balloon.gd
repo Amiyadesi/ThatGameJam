@@ -925,6 +925,8 @@ func _get_current_state() -> Dictionary:
 		"size": balloon.size if balloon else Vector2.ZERO,
 		"visible": balloon.visible if balloon else false,
 		"dialogue_text": dialogue_label.text if dialogue_label else "",
+		"dialogue_visible_ratio": dialogue_label.visible_ratio if dialogue_label else 0.0,
+		"dialogue_visible_characters": dialogue_label.visible_characters if dialogue_label else 0,
 		"character": character_label.text if character_label else "",
 		"character_visible": character_label.visible if character_label else false,
 		"character_position": character_label.position if character_label else Vector2.ZERO,

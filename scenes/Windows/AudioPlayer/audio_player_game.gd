@@ -17,10 +17,16 @@ var enter_game_flag: bool = false
 # 游戏状态
 var collected_samples: int = 0
 var total_samples: int = 3
-var note_projectile_scene_path = "res://scenes/Windows/AudioPlayer/NoteProjectile.tscn"
+var note_projectile_scene_path = "uid://cepgpwjtjn2fm"
+
+# 游戏区域边界（矩形检测）
+var game_boundary: Rect2 = Rect2(0, 0, 30094, 16997)
 
 # 关卡完成奖励文件（在 Inspector 中配置）
 @export var completion_reward_file: FileResource
+
+# 音符子弹发射距离（距离玩家的距离）
+@export var projectile_spawn_distance: float = 100.0
 
 # 内部玩家检测系统
 var player_detector: Area2D
@@ -30,6 +36,11 @@ var fall_threshold: float = 300.0
 
 func _ready() -> void:
 	await get_parent().ready
+	
+	# 检查游戏是否已完成
+	if _is_audio_game_completed():
+		DebugHelper.log("[AudioPlayerGame] 音频游戏已完成，跳过游戏逻辑")
+		return
 	
 	# 添加到游戏管理器组
 	add_to_group("audio_game_manager")
@@ -56,6 +67,9 @@ func _process(_delta: float) -> void:
 	if is_in_game and Global.player:
 		_check_player_landing_noise()
 		_update_player_speed_boost()
+		decibel_red_line.global_position.x = Global.player.global_position.x
+		# 检查玩家是否在游戏边界内
+		_check_player_boundary()
 	
 	# 当音频是StartGameStream时，循环检测玩家是否在窗口中
 	if audio_stream_player.stream == StartGameStream and not is_in_game:
@@ -69,6 +83,18 @@ func _process(_delta: float) -> void:
 				enter_game_timer.queue_free()
 				enter_game_timer = null
 			_on_enter_game_timeout()
+
+func _check_player_boundary() -> void:
+	"""检查玩家是否在游戏边界内"""
+	if not Global.player or not is_instance_valid(Global.player):
+		return
+	
+	var player_pos = Global.player.global_position
+	
+	# 检查玩家是否在边界矩形内
+	if not game_boundary.has_point(player_pos):
+		DebugHelper.log("[AudioPlayerGame] 玩家超出游戏边界，重新开始游戏")
+		_on_game_over()
 
 func _check_player_landing_noise() -> void:
 	"""检查玩家落地噪声"""
@@ -155,6 +181,11 @@ func _check_player_in_window() -> void:
 			player_in_window = true
 			break
 	
+	# 如果玩家不在窗口中，不允许进入游戏
+	if not player_in_window:
+		DebugHelper.log("[AudioPlayerGame] 玩家不在窗口中，无法进入游戏")
+		return
+	
 	# 如果玩家在窗口中且还没开始进入游戏序列
 	if player_in_window and not enter_game_flag:
 		DebugHelper.log("[AudioPlayerGame] 检测到玩家在窗口中，启动进入游戏序列")
@@ -165,9 +196,26 @@ func _input(event: InputEvent) -> void:
 	if not is_in_game:
 		return
 	
+	# 检查玩家是否在窗口中
+	if not _is_player_in_window():
+		return
+	
 	# 射击音符子弹
 	if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		_shoot_note_projectile()
+
+func _is_player_in_window() -> bool:
+	"""检查玩家是否在窗口中"""
+	var window = get_window()
+	if not window or not is_instance_valid(window) or not Global.player:
+		return false
+	
+	# 检查窗口的子节点中是否有玩家
+	for child in window.get_children():
+		if child == Global.player:
+			return true
+	
+	return false
 
 func _shoot_note_projectile() -> void:
 	"""射击音符子弹"""
@@ -182,10 +230,15 @@ func _shoot_note_projectile() -> void:
 	var projectile = note_projectile_scene.instantiate()
 	level_audio_manager.add_child(projectile)
 	
-	# 设置发射位置和方向
-	projectile.global_position = Global.player.global_position
+	# 计算发射方向（从玩家指向鼠标）
 	var mouse_pos = get_global_mouse_position()
 	var direction = (mouse_pos - Global.player.global_position).normalized()
+	
+	# 设置发射位置：玩家位置 + 方向 * 距离
+	var spawn_position = Global.player.global_position + direction * projectile_spawn_distance
+	projectile.global_position = spawn_position
+	
+	# 发射子弹
 	projectile.launch(direction)
 	
 	DebugHelper.log("[AudioPlayerGame] 发射音符子弹")
@@ -207,36 +260,8 @@ func collect_sample(_sample_id: int) -> void:
 	DebugHelper.log("[AudioPlayerGame] 收集采样 %s/%s" % [collected_samples, total_samples])
 	
 	# 检查是否收集完成
-	if collected_samples >= total_samples:
-		_complete_level()
-
-func _complete_level() -> void:
-	"""完成关卡"""
-	DebugHelper.log("[AudioPlayerGame] 关卡完成！")
-	
-	# 添加配置好的奖励文件到玩家背包
-	if Global.player and completion_reward_file:
-		# 复制一份资源，避免修改原始资源
-		var file_copy = completion_reward_file.duplicate()
-		
-		# 更新时间戳
-		file_copy.created_time = int(Time.get_unix_time_from_system())
-		file_copy.modified_time = file_copy.created_time
-		
-		# 添加到玩家背包
-		Global.player.add_file_to_bag(file_copy)
-		DebugHelper.log("[AudioPlayerGame] 已添加奖励文件到玩家背包: %s" % file_copy.file_name)
-	elif not completion_reward_file:
-		DebugHelper.log("[AudioPlayerGame] 警告: 未配置 completion_reward_file")
-	
-	# 保存进度
-	_save_completion_progress()
-
-func _save_completion_progress() -> void:
-	"""保存完成进度"""
-	# 使用 SaveManager 的正确方法保存进度
-	# 这里假设 SaveManager 有一个方法来设置特定的进度标志
-	DebugHelper.log("[AudioPlayerGame] 保存关卡完成进度")
+	if _check_victory():
+		_trigger_victory_sequence()
 
 func _on_game_over() -> void:
 	"""游戏结束"""
@@ -313,22 +338,27 @@ func _on_enter_game_timeout() -> void:
 		audio_stream_player.play()
 		DebugHelper.log("[AudioPlayerGame] 已切换到游戏内音乐")
 	
-	# 5. 使用窗口resize函数调整大小为1920x1080，窗口中心点为屏幕中心点
+	# 5. 删除窗口底部条并禁用所有边界
 	var window = get_window()
 	if window and window is DefaultWindow:
+		if window.has_method("remove_window_bottem"):
+			window.remove_window_bottem()
+			DebugHelper.log("[AudioPlayerGame] 已删除窗口底部条")
+		
+		# 禁用所有边界（左、右、上）
+		if window.has_method("set_side_boundaries_enabled"):
+			window.set_side_boundaries_enabled(false)
+			DebugHelper.log("[AudioPlayerGame] 已禁用窗口边界")
+		
+		# 6. 使用窗口resize函数调整大小为1920x1080，窗口中心点为屏幕中心点
 		# 计算屏幕中心点
 		var screen_size = DisplayServer.screen_get_size()
 		var screen_center = Vector2(screen_size) / 2.0
 		
-		# 使用resize方法，保持屏幕中心点固定
-		window.resize(
-			Vector2i(1920, 1080),
-			screen_center,
-			0.5,  # 0.5秒动画
-			Tween.TRANS_CUBIC,
-			Tween.EASE_IN_OUT
-		)
+		# 使用resize方法，保持屏幕中心点固定（使用默认参数）
+		window.resize(Vector2i(1920, 1080), screen_center)
 		DebugHelper.log("[AudioPlayerGame] 开始调整窗口大小到1920x1080，中心点: %s" % screen_center)
+		
 		level_audio_manager.process_mode = Node.PROCESS_MODE_INHERIT
 		visible = true
 		Global.player.global_position = spawn_point.global_position
@@ -338,10 +368,124 @@ func _on_enter_game_timeout() -> void:
 			decibel_red_line.start_moving()
 			DebugHelper.log("[AudioPlayerGame] 红线开始移动")
 		
+		# 锁定窗口（禁止穿越和关闭）
+		if window.has_method("set_window_locked"):
+			window.set_window_locked(true)
+			DebugHelper.log("[AudioPlayerGame] 已锁定窗口（禁止穿越和关闭）")
+		
 		# 标记已进入游戏
 		is_in_game = true
+		var tween = create_tween()
+		tween.tween_property(camera_2d,"zoom",Vector2.ONE/2,.5)
 	else:
 		DebugHelper.log("[AudioPlayerGame] 警告: 窗口不是DefaultWindow类型，无法使用resize方法")
+
+func _is_audio_game_completed() -> bool:
+	"""检查音频游戏是否已完成"""
+	var saved_game = SaveManager.get_save_game()
+	if saved_game and saved_game.saved_data.size() > 0:
+		var player_data = saved_game.saved_data[0]
+		return player_data.audio_game_completed
+	return false
+
+func _check_victory() -> bool:
+	"""检查是否达成胜利条件"""
+	return collected_samples >= total_samples
+
+func _trigger_victory_sequence() -> void:
+	"""触发胜利序列"""
+	DebugHelper.log("[AudioPlayerGame] 触发胜利序列")
+	
+	# 禁用游戏输入
+	is_in_game = false
+	
+	# 停止红线移动
+	if decibel_red_line and decibel_red_line.has_method("stop_moving"):
+		decibel_red_line.stop_moving()
+	
+	# 获取窗口
+	var window = get_window()
+	if not window or not is_instance_valid(window):
+		DebugHelper.log("[AudioPlayerGame] 窗口不存在，无法执行胜利序列")
+		return
+	
+	# 添加奖励文件到玩家背包
+	_add_reward_file()
+	
+	# 解锁窗口（允许穿越和关闭）
+	if window is DefaultWindow and window.has_method("set_window_locked"):
+		window.set_window_locked(false)
+		DebugHelper.log("[AudioPlayerGame] 已解锁窗口（允许穿越和关闭）")
+	
+	# 保存完成状态
+	_save_completion()
+	
+	# 使用窗口的强制退出方法驱逐所有穿越者
+	if window is DefaultWindow and window.has_method("force_exit_all_travelers"):
+		DebugHelper.log("[AudioPlayerGame] 调用窗口强制退出方法")
+		window.force_exit_all_travelers()
+	
+	# 等待一小段时间让玩家看到退出效果
+	await get_tree().create_timer(0.5).timeout
+	
+	# 关闭窗口
+	DebugHelper.log("[AudioPlayerGame] 关闭窗口")
+	if window and is_instance_valid(window):
+		window.queue_free()
+
+func _save_completion() -> void:
+	"""保存游戏完成状态"""
+	DebugHelper.log("[AudioPlayerGame] 保存游戏完成状态")
+	
+	var saved_game = SaveManager.get_save_game()
+	if not saved_game:
+		DebugHelper.log("[AudioPlayerGame] 创建新存档")
+		saved_game = SaveGame.new()
+	
+	# 更新玩家数据中的完成标记
+	if saved_game.saved_data.size() > 0:
+		saved_game.saved_data[0].audio_game_completed = true
+	else:
+		# 如果没有玩家数据，创建一个
+		var player_data = SavedData.new()
+		player_data.audio_game_completed = true
+		if Global.player:
+			player_data.position = Global.player.global_position
+			player_data.file_bag = Global.player.file_bag if "file_bag" in Global.player else []
+		saved_game.saved_data.append(player_data)
+	
+	# 保存到文件
+	var file_path = "user://savegame.tres"
+	var result = ResourceSaver.save(saved_game, file_path)
+	
+	if result == OK:
+		DebugHelper.log("[AudioPlayerGame] 游戏完成状态保存成功")
+	else:
+		DebugHelper.log("[AudioPlayerGame] 游戏完成状态保存失败: %s" % result)
+
+func _add_reward_file() -> void:
+	"""添加奖励文件到玩家背包"""
+	if not Global.player or not is_instance_valid(Global.player):
+		DebugHelper.log("[AudioPlayerGame] 警告: 玩家不存在，无法添加奖励文件")
+		return
+	
+	if not completion_reward_file:
+		DebugHelper.log("[AudioPlayerGame] 警告: 未配置 completion_reward_file")
+		return
+	
+	# 复制一份资源，避免修改原始资源
+	var file_copy = completion_reward_file.duplicate()
+	
+	# 更新时间戳
+	file_copy.created_time = int(Time.get_unix_time_from_system())
+	file_copy.modified_time = file_copy.created_time
+	
+	# 添加到玩家背包
+	if Global.player.has_method("add_file_to_bag"):
+		Global.player.add_file_to_bag(file_copy)
+		DebugHelper.log("[AudioPlayerGame] 已添加奖励文件到玩家背包: %s" % file_copy.file_name)
+	else:
+		DebugHelper.log("[AudioPlayerGame] 警告: 玩家没有 add_file_to_bag 方法")
 
 func _exit_tree() -> void:
 	"""清理资源"""

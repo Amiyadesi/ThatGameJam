@@ -11,7 +11,9 @@ var follow_resume_time: float = 0.0  # 延迟恢复跟随的计时器（秒）
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if player == null: return
+	# 检查玩家是否存在且有效
+	if player == null or not is_instance_valid(player):
+		return
 	
 	if follow_resume_time > 0.0:
 		follow_resume_time -= delta

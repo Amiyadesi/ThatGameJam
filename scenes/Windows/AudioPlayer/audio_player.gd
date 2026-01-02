@@ -36,6 +36,14 @@ func _ready() -> void:
 
 func set_content(file_name: String, file_icon: Texture2D, stream: AudioStream):
 	name_label.text = file_name
+	
+	# 检查是否是游戏音乐且游戏已完成
+	var piano_stream = preload("res://assets/music/piano.mp3")
+	if stream == piano_stream and _is_audio_game_completed():
+		DebugHelper.log("[AudioPlayer] 音频游戏已完成，跳过游戏音乐，使用普通音乐播放器")
+		# 不设置游戏音乐，保持音频播放器为空或使用默认音乐
+		return
+	
 	audio_stream_player.stream = stream
 	current_stream = stream
 	var window = get_parent() as Window
@@ -50,6 +58,30 @@ func set_content(file_name: String, file_icon: Texture2D, stream: AudioStream):
 		music_slider.max_value = length
 		music_slider.value = 0
 		start_time.text = "0:00"
+	
+	# 如果是开始游戏音乐且游戏未完成，启用窗口边界
+	if stream == piano_stream and not _is_audio_game_completed():
+		_enable_window_boundaries()
+
+func _enable_window_boundaries() -> void:
+	"""启用窗口边界（左、右、上）"""
+	var window = get_parent()
+	if window and window is DefaultWindow:
+		if window.has_method("set_side_boundaries_enabled"):
+			window.set_side_boundaries_enabled(true)
+			DebugHelper.log("[AudioPlayer] 已启用窗口边界")
+		else:
+			DebugHelper.warning("[AudioPlayer] 窗口没有 set_side_boundaries_enabled 方法")
+	else:
+		DebugHelper.warning("[AudioPlayer] 窗口不是 DefaultWindow 类型")
+
+func _is_audio_game_completed() -> bool:
+	"""检查音频游戏是否已完成"""
+	var saved_game = SaveManager.get_save_game()
+	if saved_game and saved_game.saved_data.size() > 0:
+		var player_data = saved_game.saved_data[0]
+		return player_data.audio_game_completed
+	return false
 
 func _on_left_pressed() -> void:
 	var pos = audio_stream_player.get_playback_position()

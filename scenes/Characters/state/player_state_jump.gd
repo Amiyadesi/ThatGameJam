@@ -87,8 +87,13 @@ func _on_movement_input(direction: Vector2) -> void:
 	if not character.can_move:
 		return
 	
+	# 应用速度倍数（用于加速音轨等）
+	var speed_multiplier = 1.0
+	if "speed_multiplier" in character:
+		speed_multiplier = character.speed_multiplier
+	
 	# 空中移动控制
-	var target_velocity = direction.x * character.speed
+	var target_velocity = direction.x * character.speed * speed_multiplier
 	character.velocity.x = move_toward(
 		character.velocity.x, 
 		target_velocity, 
@@ -116,8 +121,15 @@ func _on_dash_pressed() -> void:
 		input_handler.consume_buffered_input("dash")
 		change_state("dash")
 
-# 检查是否应该转换到下落状态
+# 检查是否应该转换到下落状态或着地
 func _check_fall_transition() -> void:
+	# 如果着地了且 y 速度接近 0（停止上升），切换到 move 状态
+	# 这样可以处理向上跳跃时碰到地面的情况
+	if character.is_on_floor() and abs(character.velocity.y) < 10.0:
+		change_state("move")
+		return
+	
+	# 如果开始下落，切换到 fall 状态
 	if character.velocity.y > 0:
 		change_state("fall")
 

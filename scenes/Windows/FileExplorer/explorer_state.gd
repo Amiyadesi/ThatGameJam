@@ -675,7 +675,7 @@ func _remove_desktop_system_icons() -> void:
 	print("Removed ", icons_to_remove.size(), " system icons from desktop")
 
 func _read_desktop_to_screen() -> void:
-	"""从桌面读取现有软件图标到 Screen 文件夹"""
+	"""从桌面读取现有软件图标到 Screen 文件夹（合并模式，不删除现有内容）"""
 	var screen_folder = get_item_at_path("root/Screen")
 	if not (screen_folder is FolderResource):
 		return
@@ -690,9 +690,15 @@ func _read_desktop_to_screen() -> void:
 	if software_container == null:
 		return
 	
-	# 清空 Screen 文件夹现有内容
-	screen_folder.sub_folders.clear()
-	screen_folder.files.clear()
+	# 不再清空 Screen 文件夹，而是合并内容
+	# 创建一个集合来跟踪已存在的文件名（避免重复）
+	var existing_names: Array[String] = []
+	for file in screen_folder.files:
+		existing_names.append(file.file_name)
+	for folder in screen_folder.sub_folders:
+		existing_names.append(folder.folder_name)
+	
+	var added_count = 0
 	
 	# 读取所有桌面图标（包括系统图标）
 	for child in software_container.get_children():
@@ -709,9 +715,15 @@ func _read_desktop_to_screen() -> void:
 		if item_name == "文件管理器" or item_name == "FileExplorer":
 			continue
 		
+		# 检查是否已存在（避免重复）
+		var exe_name = item_name + ".exe"
+		if exe_name in existing_names:
+			print("跳过已存在的桌面图标: ", exe_name)
+			continue
+		
 		# 创建 .exe 文件来代表桌面应用
 		var exe_file = FileResource.new()
-		exe_file.file_name = item_name + ".exe"
+		exe_file.file_name = exe_name
 		exe_file.file_type = "exe"
 		exe_file.icon = item_icon if item_icon else load("res://icon.svg")
 		exe_file.created_time = int(Time.get_unix_time_from_system())
@@ -726,8 +738,10 @@ func _read_desktop_to_screen() -> void:
 			exe_file.text += "|recycle_bin"
 		
 		screen_folder.files.append(exe_file)
+		existing_names.append(exe_name)
+		added_count += 1
 	
-	print("Read ", screen_folder.files.size(), " applications from desktop to Screen folder")
+	print("从桌面合并了 ", added_count, " 个应用到 Screen 文件夹（总共 ", screen_folder.files.size(), " 个文件）")
 
 # ============ 剪贴板操作 ============
 

@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://dks3ufww5hlvd"]
+
+[ext_resource type="Script" uid="uid://faq4aabonqir" path="res://scenes/Windows/default_window.gd" id="1_18t8i"]
+
+[node name="IchikaVideo" type="Window"]
+oversampling_override = 1.0
+initial_position = 2
+size = Vector2i(400, 400)
+script = ExtResource("1_18t8i")
+metadata/_custom_type_script = "uid://faq4aabonqir"

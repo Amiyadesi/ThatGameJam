@@ -26,11 +26,14 @@ func _ready() -> void:
 	original_collision_layer = collision_layer
 	original_collision_mask = collision_mask
 	
+	# 设置音符的碰撞层为32（按用户要求）
+	collision_layer = 32
 	
-	
-	# 连接信号
+	# 连接信号 - 只让区域检测其他物体，不让音符主动检测
+	# 移除 area_detector 的信号连接，改为让其他物体的 Area2D 检测音符
 	area_detector.body_entered.connect(_on_body_entered)
-	area_detector.area_entered.connect(_on_area_entered)
+	# 移除 area_entered 连接，让机关的 Area2D 检测音符
+	# area_detector.area_entered.connect(_on_area_entered)
 	platform_timer.timeout.connect(_on_platform_timeout)
 	
 	# 设置重力
@@ -49,19 +52,13 @@ func launch(direction: Vector2) -> void:
 	rotation = direction.angle()
 
 func _on_body_entered(body: Node2D) -> void:
-	"""检测到碰撞体"""
-	if body.collision_layer & 1:  # 碰撞层1（地形）
+	"""检测到碰撞体 - 只检测碰撞层1的固体"""
+	if body.collision_layer & 1:  # 碰撞层1（地形/固体）
+		# 检查是否是 ScaleElevator 的平台，如果是则不变成平台
+		if body.get_parent() is ScaleElevator:
+			DebugHelper.log("[NoteProjectile] 命中ScaleElevator，不变成平台")
+			return
 		_become_platform()
-	elif body.has_method("on_note_hit"):  # 机关检测
-		body.on_note_hit()
-		hit_mechanism.emit(body)
-
-func _on_area_entered(area: Area2D) -> void:
-	"""检测到区域"""
-	var parent = area.get_parent()
-	if parent and parent.has_method("on_note_hit"):
-		parent.on_note_hit()
-		hit_mechanism.emit(parent)
 
 func _become_platform() -> void:
 	"""变成临时平台"""
@@ -71,13 +68,16 @@ func _become_platform() -> void:
 	is_platform = true
 	became_platform.emit()
 	
-	# 停止物理运动
-	freeze = true
-	
-	# 改变碰撞设置，让玩家可以站立
+	# 改变碰撞设置，让玩家可以站立（先变成平台）
 	collision_layer = 1  # 平台层
 	collision_mask = 0   # 不检测任何碰撞
 	area_detector.queue_free()
+	
+	# 然后停止物理运动
+	gravity_scale = 0
+	linear_velocity = Vector2.ZERO
+	set_deferred("freeze",true)
+	
 	# 视觉反馈
 	var tween = create_tween()
 	tween.tween_property(sprite, "modulate", Color.CYAN, 0.2)

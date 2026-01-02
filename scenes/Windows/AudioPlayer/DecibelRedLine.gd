@@ -46,6 +46,10 @@ func _process(delta: float) -> void:
 	# 红线持续下降
 	global_position.y += current_speed * delta
 	
+	# 红线的x坐标跟随玩家
+	if Global.player and is_instance_valid(Global.player):
+		global_position.x = Global.player.global_position.x
+	
 	# 发出位置变化信号
 	red_line_position_changed.emit(global_position.y)
 	

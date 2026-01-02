@@ -15,17 +15,17 @@ signal bubble_popped(recovery_amount: float)
 var is_popped: bool = false
 
 func _ready() -> void:
-	# 连接信号
-	area_entered.connect(_on_area_entered)
+	# 连接信号 - 改为检测body而不是area
+	body_entered.connect(_on_body_entered)
 	respawn_timer.timeout.connect(_on_respawn_timeout)
 	
 	# 设置计时器
 	respawn_timer.wait_time = respawn_time
 	respawn_timer.one_shot = true
 	
-	# 设置碰撞检测
+	# 设置碰撞检测 - 检测音符的body（碰撞层32）
 	collision_layer = 0
-	collision_mask = 4  # 检测音符子弹
+	collision_mask = 32  # 检测音符子弹的body
 	
 	# 浮动动画
 	_start_floating_animation()
@@ -34,12 +34,11 @@ func on_note_hit() -> void:
 	"""音符命中处理（供外部调用）"""
 	_pop_bubble()
 
-func _on_area_entered(area: Area2D) -> void:
-	"""音符子弹命中"""
-	var projectile = area.get_parent()
-	if projectile is NoteProjectile and not is_popped:
+func _on_body_entered(body: Node2D) -> void:
+	"""音符子弹命中 - 检测body而不是area"""
+	if body is NoteProjectile and not is_popped:
 		_pop_bubble()
-		projectile.destroy()
+		body.destroy()
 
 func _pop_bubble() -> void:
 	"""气泡破裂"""

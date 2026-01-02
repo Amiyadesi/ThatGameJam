@@ -68,9 +68,17 @@ func sync_from_state(state: Dictionary):
 	balloon.size = state.size
 	balloon.visible = state.visible
 	
-	# 同步对话内容
+	# 同步对话内容 - 使用 visible_ratio 而不是直接设置 text
 	if dialogue_label:
-		dialogue_label.text = state.dialogue_text
+		# 只在文本改变时更新
+		if dialogue_label.text != state.dialogue_text:
+			dialogue_label.text = state.dialogue_text
+		
+		# 同步打字进度（使用主气球的 visible_ratio）
+		if state.has("dialogue_visible_ratio"):
+			dialogue_label.visible_ratio = state.dialogue_visible_ratio
+		if state.has("dialogue_visible_characters"):
+			dialogue_label.visible_characters = state.dialogue_visible_characters
 	
 	# 同步角色标签
 	if character_label:

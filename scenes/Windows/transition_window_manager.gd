@@ -130,7 +130,7 @@ func _discover_windows() -> void:
 				child.connect("request_push_out", Callable(self, "_on_request_push_out"))
 			# 监听窗口强制退出信号
 			if child.has_signal("request_force_exit") and not child.is_connected("request_force_exit", Callable(self, "_on_request_force_exit")):
-				child.connect("request_force_exit", Callable(self, "_on_request_force_exit").bind(child))
+				child.connect("request_force_exit", Callable(self, "_on_request_force_exit"))
 			# 假标题已内置，管理器无需创建覆盖层
 
 	# 让窗口能够读取 manager 元信息
@@ -157,7 +157,7 @@ func add_managed_window(win: Window) -> void:
 	if win.has_signal("request_push_out") and not win.is_connected("request_push_out", Callable(self, "_on_request_push_out")):
 		win.connect("request_push_out", Callable(self, "_on_request_push_out"))
 	if win.has_signal("request_force_exit") and not win.is_connected("request_force_exit", Callable(self, "_on_request_force_exit")):
-		win.connect("request_force_exit", Callable(self, "_on_request_force_exit").bind(win))
+		win.connect("request_force_exit", Callable(self, "_on_request_force_exit"))
 	win.set_meta("safe_rect_ratio", safe_rect_ratio)
 	win.set_meta("camera_ref", camera)
 	win.set_meta("camera_resume_delay", camera_resume_delay)
@@ -631,6 +631,10 @@ func _check_all_windows_for_traveler(traveler: Node, camera_delta: Vector2) -> v
 
 	if current_win != null:
 		var cur_rect := _get_window_rect_screen(current_win)
+		# 检查当前窗口是否允许退出
+		if current_win.has_method("is_exit_allowed") and not current_win.is_exit_allowed():
+			# 窗口不允许退出，跳过退出逻辑
+			return
 		if not cur_rect.intersects(rect):
 			_clear_all_proxies_for(traveler)
 			_exit_window_for_traveler(traveler, current_win, camera_delta)
@@ -741,7 +745,6 @@ func _exit_window_for_traveler(traveler: Node, win: Window, camera_delta: Vector
 		original_parent.add_child(traveler)
 	else:
 		add_child(traveler)
-	
 	# 计算世界坐标：使用主窗口的 canvas 变换的逆变换
 	var main_canvas_tf := get_viewport().get_canvas_transform()
 	var inv_tf := main_canvas_tf.affine_inverse()
@@ -801,7 +804,11 @@ func _on_request_push_out(win: Window) -> void:
 
 func _on_request_force_exit(win: Window) -> void:
 	# 接收到窗口强制退出请求时，仅驱逐当前窗口内的旅行者
-	var camera_delta = camera.global_position - last_camera_pos
+	# 计算相机偏移量（如果相机存在且有效）
+	var camera_delta := Vector2.ZERO
+	if camera != null and is_instance_valid(camera):
+		camera_delta = camera.global_position - last_camera_pos
+	
 	var occupants: Array = []
 	for t in traveler_current_window.keys():
 		if traveler_current_window[t] == win:
@@ -1075,6 +1082,11 @@ func _on_window_close(win: Window) -> void:
 			traveler_cooldowns[t] = {}
 		traveler_cooldowns[t][win] = cooldown_time
 		traveler_current_window[t] = null
+		
+		# 如果是玩家，先发射 in_close_window 信号（在调用 on_window_closed 之前）
+		if t == player and t.has_signal("in_close_window"):
+			t.in_close_window.emit(win)
+			DebugHelper.log("[WindowManager] 发射玩家 in_close_window 信号")
 		
 		# 调用旅行者的窗口关闭接口（如果有）
 		if t.has_method("on_window_closed"):

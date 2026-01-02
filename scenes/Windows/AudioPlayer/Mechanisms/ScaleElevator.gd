@@ -15,7 +15,7 @@ class_name ScaleElevator
 @onready var move_tween: Tween
 
 var is_moving: bool = false
-var is_in_original:bool = false
+var is_in_original:bool = true  # 初始状态为原始位置
 var original_position: Vector2
 
 func _ready() -> void:
@@ -24,6 +24,8 @@ func _ready() -> void:
 	# 连接信号
 	note_target.area_entered.connect(_on_note_hit)
 	
+	# 初始状态：禁用碰撞（只有激活后才有碰撞）
+	collision_shape.disabled = true
 
 
 func on_note_hit() -> void:
@@ -44,7 +46,6 @@ func _toggle_elevator() -> void:
 	
 	is_moving = true
 	
-	
 	var target_position = original_position
 	
 	# 移动动画
@@ -53,9 +54,16 @@ func _toggle_elevator() -> void:
 	
 	move_tween = create_tween()
 	if is_in_original:
+		# 从原始位置移动到目标位置
 		move_tween.tween_property(platform, "position", target_position + move_distance*move_direction, move_duration)
+		# 激活碰撞
+		collision_shape.set_deferred("disabled",false)
 	else:
+		# 从目标位置移回原始位置
 		move_tween.tween_property(platform, "position", target_position, move_duration)
+		# 禁用碰撞
+		collision_shape.set_deferred("disabled",true)
+	
 	# 视觉反馈
 	move_tween.tween_callback(_on_move_complete)
 	var color_tween = create_tween()

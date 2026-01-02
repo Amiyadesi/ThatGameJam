@@ -90,6 +90,18 @@ scale = Vector2(24.321592, 7.1113224)
 position = Vector2(23713, 9134)
 scale = Vector2(9.693636, 131.28288)
 
+[node name="ColorStatic30" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(24666.666, 9134)
+scale = Vector2(9.693636, 131.28288)
+
+[node name="ColorStatic31" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(28825.332, 9134)
+scale = Vector2(4.8562675, 36.4788)
+
+[node name="ColorStatic34" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(32117.332, 9134)
+scale = Vector2(4.8562675, 36.4788)
+
 [node name="ColorStatic51" parent="Terrain" instance=ExtResource("1_d67ys")]
 position = Vector2(33779, 16928)
 scale = Vector2(32.861393, 23.31839)
@@ -117,6 +129,10 @@ scale = Vector2(32.35429, 27.648533)
 [node name="ColorStatic39" parent="Terrain" instance=ExtResource("1_d67ys")]
 position = Vector2(19814, 21784)
 scale = Vector2(56.766518, 19.010279)
+
+[node name="ColorStatic53" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(140, 21825.332)
+scale = Vector2(283.4137, 16.917805)
 
 [node name="ColorStatic40" parent="Terrain" instance=ExtResource("1_d67ys")]
 position = Vector2(16248, 18044)
@@ -170,6 +186,14 @@ scale = Vector2(0.5049999, 10.748453)
 position = Vector2(2683, 1193)
 scale = Vector2(0.5049999, 23.912321)
 
+[node name="ColorStatic48" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(2690.667, 2141.3333)
+scale = Vector2(0.5049999, 23.912321)
+
+[node name="ColorStatic49" parent="Terrain" instance=ExtResource("1_d67ys")]
+position = Vector2(2768, 2676)
+scale = Vector2(12.540934, 3.909746)
+
 [node name="ColorStatic5" parent="Terrain" instance=ExtResource("1_d67ys")]
 position = Vector2(916, 1170)
 scale = Vector2(2.9181435, 1.4545978)
@@ -196,6 +220,7 @@ position = Vector2(28796, 18335.998)
 scale = Vector2(16.212614, 17.423475)
 move_distance = 2673.0
 move_duration = 26.0
+move_direction = Vector2(0, 1)
 
 [node name="PianoKey" parent="Mechanisms" instance=ExtResource("4_nj08n")]
 position = Vector2(17356, 5226.6665)
@@ -251,26 +276,26 @@ scale = Vector2(10, 10)
 sample_id = 1
 
 [node name="GameAudioSample2" parent="Mechanisms" instance=ExtResource("6_dxo06")]
-position = Vector2(18348.002, 15798.668)
+position = Vector2(18460, 15785.334)
 scale = Vector2(10, 10)
 sample_id = 1
 
 [node name="GameAudioSample3" parent="Mechanisms" instance=ExtResource("6_dxo06")]
-position = Vector2(8483.999, 10001.333)
+position = Vector2(8232, 10126.667)
 scale = Vector2(10, 10)
 sample_id = 1
 
 [node name="SilentBubble" parent="Mechanisms" instance=ExtResource("7_dxo06")]
 position = Vector2(22869.334, 5598.6665)
-scale = Vector2(-29.499683, 28.973328)
+scale = Vector2(29.5, 28.973)
 
 [node name="SilentBubble2" parent="Mechanisms" instance=ExtResource("7_dxo06")]
 position = Vector2(27205.334, 15260)
-scale = Vector2(-29.499683, 28.973328)
+scale = Vector2(29.5, 28.973)
 
 [node name="SilentBubble3" parent="Mechanisms" instance=ExtResource("7_dxo06")]
-position = Vector2(12646.666, 14018.666)
-scale = Vector2(-29.499683, 28.973328)
+position = Vector2(12873.333, 13874.666)
+scale = Vector2(116.596, 100.015)
 
 [node name="UnstableAudioBridge" parent="Mechanisms" instance=ExtResource("8_fmuvp")]
 position = Vector2(27581.334, 9820)

@@ -109,8 +109,8 @@ func _play_next_dialogue() -> void:
 		dialogue_resource,
 		title,
 		{
-			"Mio": dialogue_point_1,      # Mio使用对话点1（右侧，scale.x=1）
-			"Ichika": dialogue_point_2    # Ichika使用对话点2（左侧，scale.x=-1）
+			"Mio": dialogue_point_2,      # Mio使用对话点1（右侧，scale.x=1）
+			"Ichika": dialogue_point_1    # Ichika使用对话点2（左侧，scale.x=-1）
 		},
 		{
 			"Mio": Vector2(0, -100),      # Mio气球在上方100像素

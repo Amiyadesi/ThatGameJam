@@ -18,6 +18,7 @@ signal anchor_screen_pos_changed(pos: Vector2)
 
 signal request_push_out(win: Window)
 signal request_force_exit(win: Window)
+signal all_travelers_exited(win: Window)  # 所有穿越者退出后发射
 
 @export_group("基础")
 @export var spawner: Node
@@ -159,6 +160,10 @@ var _title_drag_start_pos: Vector2 = Vector2.ZERO
 var _initially_visible: bool = true
 # 自动生成和管理窗口底部条
 var _window_bottem: StaticBody2D = null
+# 窗口边界（左、右、上）
+var _window_left: StaticBody2D = null
+var _window_right: StaticBody2D = null
+var _window_top: StaticBody2D = null
 var canvaslayer:CanvasLayer
 
 # 动画相关变量
@@ -166,6 +171,8 @@ var _animation_tween: Tween = null
 var _initial_position: Vector2 = Vector2.ZERO
 var _initial_size: Vector2 = Vector2.ZERO
 var _is_playing_enter_animation: bool = false  # 标记是否正在播放进入动画
+var _custom_traversable: bool = true  # 自定义穿越条件，默认为 true（允许穿越）
+var _custom_exit_allowed: bool = true  # 自定义退出条件，默认为 true（允许退出）
 
 func _get_screen_size() -> Vector2:
 	# 使用当前屏幕的物理尺寸，确保相对坐标针对电脑屏幕而非主窗口视口
@@ -232,6 +239,8 @@ func _ready() -> void:
 
 	# 初始化窗口底部条
 	_create_window_bottem()
+	# 初始化窗口边界（左、右、上）
+	_create_side_boundaries()
 	# 初始化组件系统
 	_initialize_components()
 	
@@ -629,6 +638,7 @@ func _on_window_size_changed() -> void:
 	_update_resize_handles_layout()
 	_notify_manager_geometry_changed()
 	_update_window_bottem()
+	_update_side_boundaries()
 
 
 func _create_window_bottem() -> void:
@@ -643,6 +653,140 @@ func _update_window_bottem() -> void:
 	if _window_bottem == null or not is_instance_valid(_window_bottem):
 		return
 	_window_bottem.position = Vector2(0, size.y - 2)
+
+func remove_window_bottem() -> void:
+	"""删除窗口底部条（供外部调用）"""
+	if _window_bottem != null and is_instance_valid(_window_bottem):
+		_window_bottem.queue_free()
+		_window_bottem = null
+		DebugHelper.log("[DefaultWindow] 已删除窗口底部条")
+
+func _create_side_boundaries() -> void:
+	"""创建窗口的左、右、上三个边界（默认禁用）"""
+	# 创建左边界
+	if _window_left == null or not is_instance_valid(_window_left):
+		_window_left = WINDOW_BOTTEM.instantiate()
+		_window_left.name = "WindowLeft"
+		_window_left.rotation = deg_to_rad(90)  # 旋转90度使其垂直
+		add_child(_window_left)
+		_window_left.process_mode = Node.PROCESS_MODE_DISABLED
+		DebugHelper.log("[DefaultWindow] 已创建左边界（默认禁用）")
+	
+	# 创建右边界
+	if _window_right == null or not is_instance_valid(_window_right):
+		_window_right = WINDOW_BOTTEM.instantiate()
+		_window_right.name = "WindowRight"
+		_window_right.rotation = deg_to_rad(-90)  # 旋转-90度使其垂直
+		add_child(_window_right)
+		_window_right.process_mode = Node.PROCESS_MODE_DISABLED
+		DebugHelper.log("[DefaultWindow] 已创建右边界（默认禁用）")
+	
+	# 创建上边界
+	if _window_top == null or not is_instance_valid(_window_top):
+		_window_top = WINDOW_BOTTEM.instantiate()
+		_window_top.name = "WindowTop"
+		_window_top.rotation = deg_to_rad(180)  # 旋转180度使其朝下
+		add_child(_window_top)
+		_window_top.process_mode = Node.PROCESS_MODE_DISABLED
+		DebugHelper.log("[DefaultWindow] 已创建上边界（默认禁用）")
+	
+	# 初始化边界位置
+	_update_side_boundaries()
+
+func _update_side_boundaries() -> void:
+	"""更新窗口边界的位置和大小"""
+	# 更新左边界
+	if _window_left != null and is_instance_valid(_window_left):
+		_window_left.position = Vector2(2, 0)
+	
+	# 更新右边界
+	if _window_right != null and is_instance_valid(_window_right):
+		_window_right.position = Vector2(size.x - 2, 0)
+	
+	# 更新上边界
+	if _window_top != null and is_instance_valid(_window_top):
+		_window_top.position = Vector2(0, 2)
+
+func set_side_boundaries_enabled(enabled: bool) -> void:
+	"""启用或禁用窗口的左、右、上三个边界（供外部调用）
+	enabled: 是否启用边界
+	"""
+	if _window_left != null and is_instance_valid(_window_left):
+		_window_left.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
+	
+	if _window_right != null and is_instance_valid(_window_right):
+		_window_right.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
+	
+	if _window_top != null and is_instance_valid(_window_top):
+		_window_top.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
+	
+	DebugHelper.log("[DefaultWindow] 窗口边界（左、右、上）已%s" % ("启用" if enabled else "禁用"))
+
+func are_side_boundaries_enabled() -> bool:
+	"""查询窗口边界是否启用"""
+	if _window_left != null and is_instance_valid(_window_left):
+		return _window_left.process_mode == Node.PROCESS_MODE_INHERIT
+	return false
+
+func set_close_button_enabled(enabled: bool) -> void:
+	"""启用或禁用假标题的关闭按钮（供外部调用）
+	enabled: 是否启用关闭按钮
+	"""
+	if _fake_title == null or not is_instance_valid(_fake_title):
+		DebugHelper.warning("[DefaultWindow] 假标题不存在，无法设置关闭按钮状态")
+		return
+	
+	# 获取关闭按钮
+	var close_btn = _fake_title.get_node_or_null("HBoxContainer/Close")
+	if close_btn and close_btn is Button:
+		close_btn.disabled = not enabled
+		close_btn.visible = enabled
+		DebugHelper.log("[DefaultWindow] 关闭按钮已%s" % ("启用" if enabled else "禁用"))
+	else:
+		DebugHelper.warning("[DefaultWindow] 未找到关闭按钮节点")
+
+func set_traversable(enabled: bool) -> void:
+	"""设置窗口是否允许穿越（供外部调用）
+	enabled: 是否允许穿越
+	"""
+	_custom_traversable = enabled
+	DebugHelper.log("[DefaultWindow] 窗口穿越已%s" % ("启用" if enabled else "禁用"))
+
+func set_exit_allowed(enabled: bool) -> void:
+	"""设置是否允许从窗口内部退出（供外部调用）
+	enabled: 是否允许退出
+	"""
+	_custom_exit_allowed = enabled
+	DebugHelper.log("[DefaultWindow] 窗口退出已%s" % ("启用" if enabled else "禁用"))
+
+func set_window_locked(locked: bool) -> void:
+	"""锁定或解锁窗口（同时控制穿越、退出和关闭按钮）
+	locked: true = 锁定（禁止穿越、禁止退出、禁止关闭），false = 解锁（允许穿越、允许退出、允许关闭）
+	
+	这是一个便捷方法，用于同时控制窗口的穿越、退出和关闭功能。
+	适用于需要完全锁定窗口的场景（如音频游戏进行中）。
+	"""
+	set_traversable(not locked)
+	set_exit_allowed(not locked)
+	set_close_button_enabled(not locked)
+	DebugHelper.log("[DefaultWindow] 窗口已%s" % ("锁定" if locked else "解锁"))
+
+func force_exit_all_travelers() -> void:
+	"""强制所有穿越者退出窗口（发射 request_force_exit 信号）"""
+	DebugHelper.log("[DefaultWindow] 请求强制退出所有穿越者，当前数量: %d" % _travelers_inside.size())
+	
+	# 发射信号，让窗口管理器处理退出逻辑
+	request_force_exit.emit(self)
+
+func get_travelers_inside() -> Array:
+	"""获取当前在窗口内的穿越者列表"""
+	_prune_invalid_travelers()
+	return _travelers_inside.duplicate()
+
+func has_travelers_inside() -> bool:
+	"""检查是否有穿越者在窗口内"""
+	_prune_invalid_travelers()
+	return not _travelers_inside.is_empty()
 
 
 func _update_status_ui() -> void:
@@ -1463,8 +1607,17 @@ func _reset_to_initial_state() -> void:
 
 
 func is_traversable() -> bool:
-	"""检查窗口是否可以穿越（进入动画播放期间不可穿越）"""
-	return not _is_playing_enter_animation
+	"""检查窗口是否可以穿越
+	- 进入动画播放期间不可穿越
+	- 自定义条件为 false 时不可穿越
+	"""
+	return not _is_playing_enter_animation and _custom_traversable
+
+func is_exit_allowed() -> bool:
+	"""检查是否允许从窗口内部退出
+	- 自定义条件为 false 时不允许退出
+	"""
+	return _custom_exit_allowed
 
 func _update_centered_position(t: float, center: Vector2, original_size: Vector2) -> void:
 	"""更新窗口位置以保持中心点不变（用于缩放动画）"""
@@ -1510,9 +1663,9 @@ func resize(
 	参数:
 	- new_size: 新的窗口大小
 	- center_point: 保持固定的中心点（默认为当前窗口中心）
-	- duration: 动画持续时间（秒）
-	- trans_type: 过渡曲线类型
-	- ease_type: 缓动类型
+	- duration: 动画持续时间（秒，默认0.3秒）
+	- trans_type: 过渡曲线类型（默认CUBIC）
+	- ease_type: 缓动类型（默认EASE_IN_OUT）
 	"""
 	# 停止现有动画
 	if _animation_tween != null and _animation_tween.is_valid():
@@ -1544,6 +1697,7 @@ func resize(
 	_animation_tween.finished.connect(func():
 		_update_fake_title_layout()
 		_update_resize_handles_layout()
+		_update_window_bottem()
 		_sync_anchor_to_position_if_pinned()
 		_notify_manager_geometry_changed()
 	)

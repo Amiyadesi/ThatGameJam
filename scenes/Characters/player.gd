@@ -4,6 +4,7 @@ class_name Player
 # 窗口穿越信号
 signal entered_window(window: Window)
 signal exited_window(window: Window)
+signal in_close_window(window: Window)  # 窗口关闭且玩家在窗口内时发射
 
 enum State {
 	MOVE,
@@ -404,11 +405,10 @@ func _load_dialogue_for_current_language() -> DialogueResource:
 
 func on_window_closed(_window: Window) -> void:
 	"""窗口关闭接口 - 当玩家所在窗口被关闭时调用"""
-	# 注意：当这个方法被调用时，玩家已经被窗口管理器移出窗口并放回主场景了
-	# 所以不能通过检查get_parent()来判断玩家是否在窗口内
-	# 窗口管理器只会对在窗口内的旅行者调用这个方法
+	# 注意：in_close_window 信号已经在这个方法之前被发射了
+	# 这里只需要处理玩家的死亡状态设置
 	
-	DebugHelper.log("Player window closed: triggering death")
+	DebugHelper.log("[Player] 窗口关闭，设置死亡状态")
 	
 	# 标记为死亡状态
 	is_dying_in_window = true
@@ -417,10 +417,7 @@ func on_window_closed(_window: Window) -> void:
 	clear_file_bag()
 	MusicPlayer.stop_all_sfx()
 	
-	# 先发送exited_window信号（触发回收站振动和对话）
-	exited_window.emit(_window)
-	
-	# 然后设置死亡状态（隐藏并禁用处理）
+	# 设置死亡状态（隐藏并禁用处理）
 	# 回收站会在下一帧检测到这个状态变化并复活玩家
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED

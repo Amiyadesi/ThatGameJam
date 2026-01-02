@@ -60,8 +60,13 @@ func _on_movement_input(direction: Vector2) -> void:
 	if not character.can_move:
 		return
 	
+	# 应用速度倍数（用于加速音轨等）
+	var speed_multiplier = 1.0
+	if "speed_multiplier" in character:
+		speed_multiplier = character.speed_multiplier
+	
 	# 空中移动控制
-	var target_velocity = direction.x * character.speed
+	var target_velocity = direction.x * character.speed * speed_multiplier
 	character.velocity.x = move_toward(
 		character.velocity.x, 
 		target_velocity, 

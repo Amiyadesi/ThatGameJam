@@ -327,8 +327,8 @@ completion_reward_file = SubResource("Resource_ueals")
 enabled = false
 limit_left = 0
 limit_top = 0
-limit_right = 14400
-limit_bottom = 10000
+limit_right = 20062
+limit_bottom = 11330
 script = ExtResource("11_tctn6")
 
 [node name="Panel" type="Panel" parent="AudioPlayerGame"]
@@ -342,10 +342,12 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_thab6")
 
 [node name="LevelAudioManager" parent="AudioPlayerGame" instance=ExtResource("13_ueals")]
 process_mode = 4
+position = Vector2(0, 63)
+scale = Vector2(0.5, 0.5)
 
 [node name="DecibelRedLine" parent="AudioPlayerGame" instance=ExtResource("14_tfwiw")]
 position = Vector2(0, -303)
 scale = Vector2(100, 1)
 
 [node name="SpawnPoint" type="Node2D" parent="AudioPlayerGame"]
-position = Vector2(287, 270)
+position = Vector2(308, 222)
