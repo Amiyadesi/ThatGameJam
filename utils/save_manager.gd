@@ -105,3 +105,20 @@ func load_game() -> bool :
 		return true
 	else:
 		return false
+
+func delete_save() -> void:
+	"""删除存档文件"""
+	var save_file_path = "user://savegame.tres"
+	var settings_file_path = "user://saveset.data"
+	
+	# 删除存档文件
+	if FileAccess.file_exists(save_file_path):
+		DirAccess.remove_absolute(save_file_path)
+		DebugHelper.log("[SaveManager] 存档文件已删除: %s" % save_file_path)
+	
+	# 删除设置文件
+	if FileAccess.file_exists(settings_file_path):
+		DirAccess.remove_absolute(settings_file_path)
+		DebugHelper.log("[SaveManager] 设置文件已删除: %s" % settings_file_path)
+	
+	DebugHelper.log("[SaveManager] 所有存档已删除")

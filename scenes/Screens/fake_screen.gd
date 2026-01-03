@@ -28,8 +28,24 @@ func _ready() -> void:
 	# 加载对话资源
 	_load_dialogue_for_current_language()
 	
+	# 等待 explorer_state 初始化完成
+	await get_tree().process_frame
+	await get_tree().process_frame
+	
+	# 主动调用桌面同步（确保首次进入时桌面文件正确显示）
+	_force_sync_desktop()
+	
 	# 触发awakening对话（首次进入）
 	call_deferred("_check_awakening_dialogue")
+
+func _force_sync_desktop() -> void:
+	"""强制同步桌面文件（首次进入时调用）"""
+	var explorer_state = get_tree().get_first_node_in_group("explorer_state")
+	if explorer_state and explorer_state.has_method("force_initial_sync"):
+		explorer_state.force_initial_sync()
+		DebugHelper.log("[FakeScreen] 已强制同步桌面文件")
+	else:
+		DebugHelper.log("[FakeScreen] 警告: 无法找到 explorer_state 或 force_initial_sync 方法")
 
 func set_body_initailize_pos():
 	# 获取当前屏幕大小

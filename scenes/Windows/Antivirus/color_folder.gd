@@ -115,6 +115,9 @@ func get_area_rect(area: Area2D) -> Rect2:
 	
 	return Rect2()
 
+func _exit_tree() -> void:
+	Global.player.set_paused(false)
+
 func check_scan() -> void:
 	if not scan_area:
 		return

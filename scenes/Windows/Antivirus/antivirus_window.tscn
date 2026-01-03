@@ -256,8 +256,8 @@ script = ExtResource("6_sy3vw")
 [node name="PasswordFile" parent="." instance=ExtResource("9_ljfkm")]
 visible = false
 position = Vector2(1850, 1020)
-file_name = "password2.txt"
-text = "ick"
+file_name = "password1.txt"
+text = "Ichika and"
 
 [node name="PrograssWindow" type="Window" parent="."]
 oversampling_override = 1.0

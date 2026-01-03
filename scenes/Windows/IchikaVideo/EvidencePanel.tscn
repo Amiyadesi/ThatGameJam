@@ -1,0 +1,152 @@
+[gd_scene load_steps=2 format=3 uid="uid://c5y8qvxm7bnxj"]
+
+[ext_resource type="Texture2D" uid="uid://c4jht2gx818qq" path="res://assets/icon/text_file.png" id="1_7bv0h"]
+
+[node name="EvidencePanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.1, 0.1, 0.9)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_font_sizes/font_size = 28
+text = "证据列表"
+horizontal_alignment = 1
+
+[node name="EvidenceContainer" type="VBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 6
+theme_override_constants/separation = 230
+
+[node name="AdminPasswordItem" type="Button" parent="VBoxContainer/EvidenceContainer"]
+custom_minimum_size = Vector2(500, 80)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/EvidenceContainer/AdminPasswordItem"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+
+[node name="IconRect" type="TextureRect" parent="VBoxContainer/EvidenceContainer/AdminPasswordItem/HBoxContainer"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("1_7bv0h")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/EvidenceContainer/AdminPasswordItem/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="VBoxContainer/EvidenceContainer/AdminPasswordItem/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "管理员密码"
+
+[node name="DescLabel" type="Label" parent="VBoxContainer/EvidenceContainer/AdminPasswordItem/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Ichika and Mio stay together forever"
+autowrap_mode = 3
+
+[node name="ReadmeHeartbeatItem" type="Button" parent="VBoxContainer/EvidenceContainer"]
+custom_minimum_size = Vector2(500, 80)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/EvidenceContainer/ReadmeHeartbeatItem"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+
+[node name="IconRect" type="TextureRect" parent="VBoxContainer/EvidenceContainer/ReadmeHeartbeatItem/HBoxContainer"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("1_7bv0h")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/EvidenceContainer/ReadmeHeartbeatItem/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeHeartbeatItem/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Readme 文件"
+
+[node name="DescLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeHeartbeatItem/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "我闭上眼，却听不到你的心跳了"
+autowrap_mode = 3
+
+[node name="ReadmeDreamItem" type="Button" parent="VBoxContainer/EvidenceContainer"]
+custom_minimum_size = Vector2(500, 80)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/EvidenceContainer/ReadmeDreamItem"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+
+[node name="IconRect2" type="TextureRect" parent="VBoxContainer/EvidenceContainer/ReadmeDreamItem/HBoxContainer"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("1_7bv0h")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/EvidenceContainer/ReadmeDreamItem/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeDreamItem/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Readme 文件"
+
+[node name="DescLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeDreamItem/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "我知道，我做了一件多么残忍的事。我剥夺了她作为一个'人'的自由，把她困在了由0和1组成的死循环里..."
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(100, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 10
+text = "关闭"

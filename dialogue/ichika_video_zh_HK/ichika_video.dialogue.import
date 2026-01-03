@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://b34l170s7ma2x"
+path="res://.godot/imported/ichika_video.dialogue-3d86ea80079126f7f003bcfbffd22b3f.tres"
+
+[deps]
+
+source_file="res://dialogue/ichika_video_zh_HK/ichika_video.dialogue"
+dest_files=["res://.godot/imported/ichika_video.dialogue-3d86ea80079126f7f003bcfbffd22b3f.tres"]
+
+[params]
+
+defaults=true

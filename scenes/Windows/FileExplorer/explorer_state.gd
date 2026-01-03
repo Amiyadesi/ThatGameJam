@@ -70,8 +70,27 @@ func _initialize_file_system() -> void:
 			_ensure_metadata(root_folder)
 			# 确保 Screen 文件夹存在
 			_ensure_screen_folder()
-	# 延迟同步，等待主屏幕准备好
-	call_deferred("_delayed_sync_screen")
+	
+	# 不再自动调用 _delayed_sync_screen()
+	# 改为由 fake_screen 主动调用 force_initial_sync()
+
+func force_initial_sync() -> void:
+	"""强制初始同步（由 fake_screen 主动调用）"""
+	DebugHelper.log("[ExplorerState] 开始强制初始同步...")
+	
+	# 首次启动时，从桌面读取现有软件到 Screen 文件夹（仅添加桌面上的系统图标）
+	_read_desktop_to_screen()
+	
+	# 添加调试控制台到 Screen 文件夹（如果不存在）
+	_ensure_debug_console_in_screen()
+	
+	# 删除桌面上除了文件管理器之外的所有系统图标
+	_remove_desktop_system_icons()
+	
+	# 然后同步 Screen 文件夹到桌面（这会显示 folder.tres 中的所有内容）
+	sync_screen_folder()
+	
+	DebugHelper.log("[ExplorerState] 强制初始同步完成")
 
 func _ensure_metadata(folder: FolderResource) -> void:
 	"""递归确保所有文件和文件夹都有完整的元数据"""
@@ -440,16 +459,21 @@ func sync_screen_folder() -> void:
 	"""同步屏幕文件夹与主屏幕软件"""
 	var screen_folder = get_item_at_path("root/Screen")
 	if not (screen_folder is FolderResource):
+		DebugHelper.warning("[ExplorerState] Screen folder not found!")
 		return
+	
+	DebugHelper.log("[ExplorerState] Syncing Screen folder - %d folders, %d files" % [screen_folder.sub_folders.size(), screen_folder.files.size()])
 	
 	# 获取主屏幕软件列表
 	var main_screen = get_tree().get_first_node_in_group("main_screen")
 	if main_screen == null:
+		DebugHelper.warning("[ExplorerState] Main screen not found!")
 		return
 	
 	# 获取软件容器
 	var software_container = main_screen.soft_ware_container
 	if software_container == null:
+		DebugHelper.warning("[ExplorerState] Software container not found!")
 		return
 	
 	# 收集现有的系统图标和 Screen 文件夹图标
@@ -464,18 +488,23 @@ func sync_screen_folder() -> void:
 			# Screen 文件夹中的图标
 			screen_icons.append(child)
 	
+	DebugHelper.log("[ExplorerState] Removing %d screen icons, keeping %d system icons" % [screen_icons.size(), system_icons.size()])
+	
 	# 删除所有 Screen 文件夹图标（但保留系统图标）
 	for icon in screen_icons:
 		icon.queue_free()
 	
 	# 按顺序添加 Screen 文件夹中的项目
 	for folder in screen_folder.sub_folders:
+		DebugHelper.log("[ExplorerState] Creating desktop icon for folder: %s" % folder.folder_name)
 		_create_desktop_icon(folder, software_container)
 	
 	for file in screen_folder.files:
+		DebugHelper.log("[ExplorerState] Creating desktop icon for file: %s" % file.file_name)
 		_create_desktop_icon(file, software_container)
 	
 	emit_signal("screen_folder_synced")
+	DebugHelper.log("[ExplorerState] Screen folder sync complete")
 
 func _create_desktop_icon(item: Resource, container: Control) -> void:
 	"""创建桌面图标"""
@@ -500,18 +529,30 @@ func _create_desktop_icon(item: Resource, container: Control) -> void:
 		
 	elif item is FileResource:
 		# 处理 .exe 文件（桌面应用）
-		if item.file_type == "exe":
+		if item.file_type == "exe" or item.is_exe:
 			icon_node.icon = item.icon if item.icon else load("res://icon.svg")
 			icon_node.text = item.file_name.replace(".exe", "")  # 移除 .exe 后缀显示
 			
-			# 从 text 字段解析窗口路径和特殊标记
-			var parts = item.text.split("|")
-			var window_path = parts[0] if parts.size() > 0 else ""
-			var is_recycle_bin = parts.size() > 1 and parts[1] == "recycle_bin"
+			# 优先使用 exe_window_scene 字段，如果为空则使用 text 字段
+			var window_path = ""
+			var is_recycle_bin = false
+			
+			if item.exe_window_scene != "":
+				window_path = item.exe_window_scene
+			elif item.text != "":
+				# 从 text 字段解析窗口路径和特殊标记
+				var parts = item.text.split("|")
+				window_path = parts[0] if parts.size() > 0 else ""
+				is_recycle_bin = parts.size() > 1 and parts[1] == "recycle_bin"
 			
 			# 设置窗口场景
 			if window_path != "":
-				icon_node.open_window = load(window_path)
+				var window_scene = load(window_path)
+				if window_scene:
+					icon_node.open_window = window_scene
+					DebugHelper.log("[ExplorerState] Loaded exe window: %s for %s" % [window_path, item.file_name])
+				else:
+					DebugHelper.warning("[ExplorerState] Failed to load exe window: %s" % window_path)
 			
 			# 设置回收站标记
 			if is_recycle_bin:
@@ -605,7 +646,7 @@ func _delayed_sync_screen() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame  # 等待两帧确保主屏幕完全准备好
 	
-	# 首次启动时，从桌面读取现有软件到 Screen 文件夹
+	# 首次启动时，从桌面读取现有软件到 Screen 文件夹（仅添加桌面上的系统图标）
 	_read_desktop_to_screen()
 	
 	# 添加调试控制台到 Screen 文件夹（如果不存在）
@@ -614,8 +655,10 @@ func _delayed_sync_screen() -> void:
 	# 删除桌面上除了文件管理器之外的所有系统图标
 	_remove_desktop_system_icons()
 	
-	# 然后同步 Screen 文件夹到桌面
+	# 然后同步 Screen 文件夹到桌面（这会显示 folder.tres 中的所有内容）
 	sync_screen_folder()
+	
+	DebugHelper.log("[ExplorerState] Screen folder synced to desktop")
 
 func _ensure_debug_console_in_screen() -> void:
 	"""确保调试控制台在 Screen 文件夹中（仅在编辑器中）"""
@@ -675,22 +718,24 @@ func _remove_desktop_system_icons() -> void:
 	print("Removed ", icons_to_remove.size(), " system icons from desktop")
 
 func _read_desktop_to_screen() -> void:
-	"""从桌面读取现有软件图标到 Screen 文件夹（合并模式，不删除现有内容）"""
+	"""从桌面读取现有软件图标到 Screen 文件夹（仅添加桌面系统图标，不影响 folder.tres 中已有的内容）"""
 	var screen_folder = get_item_at_path("root/Screen")
 	if not (screen_folder is FolderResource):
+		DebugHelper.warning("[ExplorerState] Screen folder not found in _read_desktop_to_screen")
 		return
 	
 	# 获取主屏幕软件列表
 	var main_screen = get_tree().get_first_node_in_group("main_screen")
 	if main_screen == null:
+		DebugHelper.warning("[ExplorerState] Main screen not found in _read_desktop_to_screen")
 		return
 	
 	# 获取软件容器
 	var software_container = main_screen.get_node_or_null("VBoxContainer/SoftWareContainer")
 	if software_container == null:
+		DebugHelper.warning("[ExplorerState] Software container not found in _read_desktop_to_screen")
 		return
 	
-	# 不再清空 Screen 文件夹，而是合并内容
 	# 创建一个集合来跟踪已存在的文件名（避免重复）
 	var existing_names: Array[String] = []
 	for file in screen_folder.files:
@@ -698,11 +743,18 @@ func _read_desktop_to_screen() -> void:
 	for folder in screen_folder.sub_folders:
 		existing_names.append(folder.folder_name)
 	
+	DebugHelper.log("[ExplorerState] Screen folder already has %d items: %s" % [existing_names.size(), str(existing_names)])
+	
 	var added_count = 0
 	
-	# 读取所有桌面图标（包括系统图标）
+	# 读取所有桌面图标（仅系统图标，不包括文件管理器）
 	for child in software_container.get_children():
 		if not child is Control:
+			continue
+		
+		# 只处理系统图标
+		var is_system_icon = child.has_meta("system_icon") and child.get_meta("system_icon")
+		if not is_system_icon:
 			continue
 		
 		# 获取图标信息
@@ -713,18 +765,20 @@ func _read_desktop_to_screen() -> void:
 		
 		# 跳过文件管理器图标（避免递归）
 		if item_name == "文件管理器" or item_name == "FileExplorer":
+			DebugHelper.log("[ExplorerState] 跳过文件管理器图标")
 			continue
 		
 		# 检查是否已存在（避免重复）
 		var exe_name = item_name + ".exe"
 		if exe_name in existing_names:
-			print("跳过已存在的桌面图标: ", exe_name)
+			DebugHelper.log("[ExplorerState] 跳过已存在的桌面图标: %s" % exe_name)
 			continue
 		
 		# 创建 .exe 文件来代表桌面应用
 		var exe_file = FileResource.new()
 		exe_file.file_name = exe_name
 		exe_file.file_type = "exe"
+		exe_file.is_exe = true
 		exe_file.icon = item_icon if item_icon else load("res://icon.svg")
 		exe_file.created_time = int(Time.get_unix_time_from_system())
 		exe_file.modified_time = exe_file.created_time
@@ -740,8 +794,9 @@ func _read_desktop_to_screen() -> void:
 		screen_folder.files.append(exe_file)
 		existing_names.append(exe_name)
 		added_count += 1
+		DebugHelper.log("[ExplorerState] 添加桌面应用到 Screen 文件夹: %s" % exe_name)
 	
-	print("从桌面合并了 ", added_count, " 个应用到 Screen 文件夹（总共 ", screen_folder.files.size(), " 个文件）")
+	DebugHelper.log("[ExplorerState] 从桌面添加了 %d 个系统图标到 Screen 文件夹（总共 %d 个项目）" % [added_count, screen_folder.files.size() + screen_folder.sub_folders.size()])
 
 # ============ 剪贴板操作 ============
 

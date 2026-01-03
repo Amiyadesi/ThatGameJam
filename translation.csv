@@ -33,6 +33,8 @@ Antivirus_Title,火跃杀毒,火躍防毒,FireLeap Antivirus,ファイアリー�
 Antivirus_QuickScan,快速查杀,快速查殺,Quick Scan,クイックスキャン
 Antivirus_Quarantine,隔离区,隔離區,Quarantine,隔離
 Antivirus_Scanning,查杀中,查殺中,Scanning,スキャン中
+IchikaVideo_RefutationSuccess,反驳成功！,反駁成功！,Objection Sustained!,異議あり！
+IchikaVideo_RefutationFailed,证据不符...,證據不符...,Evidence Doesn't Match...,証拠が合わない...
 文档,文档,文件,Documents,ドキュメント
 图片,图片,圖片,Pictures,ピクチャ
 音乐,音乐,音樂,Music,ミュージック
@@ -46,3 +48,20 @@ Antivirus_Scanning,查杀中,查殺中,Scanning,スキャン中
 文件管理器,文件管理器,檔案總管,File Explorer,ファイルエクスプローラー
 文本阅读器,文本阅读器,文字閱讀器,Text Reader,テキストリーダー
 音频管理器,音频管理器,音訊管理器,Audio Player,オーディオプレーヤー
+
+AudioGame_Downloading,正在执行：下载至本地缓存。下载完成。,正在執行：下載至本地快取。下載完成。,Executing: Downloading to local cache. Download complete.,実行中：ローカルキャッシュへダウンロードしています。 ダウンロード完了。
+AudioGame_RepairWarning,请在音频文件损坏前完成修复。,請在音訊檔案損壞前完成修復。,Please complete the repair before the audio file corrupts.,オーディオファイルが破損する前に修復を完了してください。
+AudioGame_ShootingMode,按【R】按键切换成射击音符模式,按【R】按鍵切換成射擊音符模式,Press [R] to switch to Note Shooting mode.,[R]キーを押して「音符発射モード」に切り替える
+AudioGame_NoiseWarning,噪声会加快文件损坏，用相反的音波抵消吧！（音符可以抵消下落声音，也可以作为攀爬对象。）,噪聲會加快檔案損壞，用相反的音波抵消吧！（音符可以抵消下落聲音，也可以作為攀爬對象。）,Noise accelerates file corruption. Use opposing sound waves to neutralize it! (Notes can negate landing sounds and serve as platforms for climbing.),ノイズはファイルの破損を早めます。逆相の音波で打ち消しましょう！（音符は着地音を打ち消すことができ、足場として登ることも可能です。）
+SystemError_Title,System Error: 0x00815_Mem_Corruption,System Error: 0x00815_Mem_Corruption,System Error: 0x00815_Mem_Corruption,System Error: 0x00815_Mem_Corruption
+SystemError_ReadFailed,⚠️读取失败：无法验证管理员身份,⚠️讀取失敗：無法驗證管理員身份,⚠️Read Failed: Unable to verify administrator identity,⚠️読み取り失敗：管理者権限を認証できません
+SystemError_TargetFile,目标文件：2023_08_15_Untitled.rec [ADMIN_KEY],目標檔案：2023_08_15_Untitled.rec [ADMIN_KEY],Target File: 2023_08_15_Untitled.rec [ADMIN_KEY],対象ファイル：2023_08_15_Untitled.rec [ADMIN_KEY]
+SystemError_Diagnosis,诊断报告：,診斷報告：,Diagnosis Report:,診断レポート：
+SystemError_DataMissing,检测到 3 个数据缺失：,檢測到 3 個數據缺失：,Detected 3 missing data:,3つのデータ欠損を検出：
+SystemError_Stem01,[❌] Stem_01 (数据丢失),[❌] Stem_01 (數據丟失),[❌] Stem_01 (Data Lost),[❌] Stem_01 (データ喪失)
+SystemError_Stem02,[❌] Stem_02 (数据丢失),[❌] Stem_02 (數據丟失),[❌] Stem_02 (Data Lost),[❌] Stem_02 (データ喪失)
+SystemError_Stem03,[❌] Stem_03 (数据丢失),[❌] Stem_03 (數據丟失),[❌] Stem_03 (Data Lost),[❌] Stem_03 (データ喪失)
+SystemError_Solution,解决方案：,解決方案：,Solution:,解決策：
+SystemError_Locked,系统已自动锁定该文件。,系統已自動鎖定該檔案。,The system has automatically locked this file.,システムによりこのファイルは自動的にロックされました。
+SystemError_GoToAudio,请前往【音频管理器】，手动执行音轨提取与重组。,請前往【音訊管理器】，手動執行音軌提取與重組。,Please proceed to the [Audio Manager] to manually execute audio track extraction and reconstruction.,【オーディオマネージャー】にて、手動でオーディオトラックの抽出と再構成を行ってください。
+SystemError_RepairButton,立即前往修复,立即前往修復,Go to Repair,修復を開始

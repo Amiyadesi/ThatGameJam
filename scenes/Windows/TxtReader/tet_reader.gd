@@ -35,7 +35,10 @@ func set_content(file_name: String, file_icon: Texture2D, content: String, file_
 	print("  file_name: ", file_name)
 	print("  file_path: ", file_path)
 	print("  content length: ", content.length())
-	text_edit.text = content
+	
+	# 尝试加载本地化版本的文件内容
+	var localized_content = _load_localized_content(file_name, content)
+	text_edit.text = localized_content
 	current_file_path = file_path
 	content_modified = false  # 重置修改标记
 	var window = get_parent() as Window
@@ -90,6 +93,70 @@ func save_content() -> void:
 		push_error(msg)
 		if debug_console:
 			debug_console.add_error("[TxtReader] " + msg)
+
+func _load_localized_content(file_name: String, default_content: String) -> String:
+	"""
+	根据文件名和当前语言加载本地化内容
+	支持的文件: README.txt, decrypt_log.txt
+	"""
+	# 获取当前语言
+	var current_locale = TranslationServer.get_locale()
+	
+	# 定义支持多语言的文件映射
+	var localized_files = {
+		"README.txt": {
+			"zh_CN": "res://resources/file/readme_zh_CN.txt",
+			"en": "res://resources/file/readme_en.txt",
+			"ja": "res://resources/file/readme_ja.txt",
+			"zh_HK": "res://resources/file/readme_zh_HK.txt"
+		},
+		"password3.txt": {
+			"zh_CN": "res://resources/file/decrypt_log_zh_CN.txt",
+			"en": "res://resources/file/decrypt_log_en.txt",
+			"ja": "res://resources/file/decrypt_log_ja.txt",
+			"zh_HK": "res://resources/file/decrypt_log_zh_HK.txt"
+		}
+	}
+	
+	# 检查文件是否支持多语言
+	if not localized_files.has(file_name):
+		return default_content
+	
+	var file_map = localized_files[file_name]
+	
+	# 尝试加载当前语言的文件
+	var file_path = ""
+	if file_map.has(current_locale):
+		file_path = file_map[current_locale]
+	elif current_locale.begins_with("zh"):
+		# 如果是中文但没有精确匹配，尝试简体中文
+		file_path = file_map.get("zh_CN", "")
+	elif current_locale.begins_with("en"):
+		# 如果是英文但没有精确匹配，使用英文
+		file_path = file_map.get("en", "")
+	else:
+		# 默认使用英文
+		file_path = file_map.get("en", "")
+	
+	# 如果没有找到合适的文件路径，返回默认内容
+	if file_path == "":
+		return default_content
+	
+	# 尝试加载文件
+	if FileAccess.file_exists(file_path):
+		var file = FileAccess.open(file_path, FileAccess.READ)
+		if file:
+			var content = file.get_as_text()
+			file.close()
+			print("[TxtReader] Loaded localized content from: ", file_path)
+			return content
+		else:
+			push_error("[TxtReader] Failed to open file: " + file_path)
+	else:
+		push_error("[TxtReader] Localized file not found: " + file_path)
+	
+	# 如果加载失败，返回默认内容
+	return default_content
 
 func _on_tree_exiting() -> void:
 	"""节点即将从场景树移除时保存内容"""

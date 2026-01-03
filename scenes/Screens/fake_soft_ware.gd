@@ -26,22 +26,9 @@ func _ready() -> void:
 		# 使用翻译后的文本
 		label.text = tr(text)
 	
-	# 连接语言切换信号（TranslationServer没有translation_changed信号，使用locale_changed）
-	# 注意：TranslationServer.locale_changed 信号在语言切换时会自动触发 tr() 更新
-	# 这里手动连接以确保图标文本也更新
-	if TranslationServer.has_signal("locale_changed"):
-		if not TranslationServer.is_connected("locale_changed", Callable(self, "_on_translation_changed")):
-			TranslationServer.connect("locale_changed", Callable(self, "_on_translation_changed"))
-	
 	# 初始化回收站特殊功能
 	if start_in_recycle_bin:
 		call_deferred("_init_recycle_bin_features")
-
-func _on_translation_changed() -> void:
-	"""语言切换时更新文本"""
-	if text != "":
-		label.text = tr(text)
-	DebugHelper.log("[FakeSoftWare] 语言切换，更新文本: %s" % label.text)
 
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():

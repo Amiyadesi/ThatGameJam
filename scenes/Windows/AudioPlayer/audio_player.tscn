@@ -59,7 +59,7 @@ corner_radius_bottom_left = 66
 [sub_resource type="Resource" id="Resource_ueals"]
 script = ExtResource("10_tctn6")
 file_name = "password2.txt"
-text = "ick and dio!"
+text = "Mio stay"
 metadata/_custom_type_script = "uid://cg01hpoqebbsu"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_thab6"]
@@ -81,6 +81,7 @@ size = Vector2i(1080, 720)
 borderless = true
 script = ExtResource("1_4cji4")
 icon = ExtResource("2_eb8ih")
+priority = 10
 component_scripts = Array[GDScript]([ExtResource("3_n5b1m")])
 metadata/_custom_type_script = "uid://faq4aabonqir"
 

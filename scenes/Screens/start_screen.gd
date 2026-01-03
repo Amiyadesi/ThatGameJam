@@ -17,6 +17,13 @@ var has_completed_intro: bool = false
 @onready var dialogue_point_2: Node2D = $DialoguePoint2  # Ichika（左侧）
 
 func _ready() -> void:
+	# 检查游戏是否已被破坏（IchikaVideo 结局）
+	# 注意：编辑器模式下跳过检查，允许开发测试
+	if not OS.has_feature("editor") and _check_game_corruption():
+		print("[StartScreen] 游戏已被破坏，无法启动")
+		_show_corruption_message()
+		return
+	
 	# 检查是否已经完成过开场对话
 	_check_intro_completion()
 	
@@ -37,6 +44,50 @@ func _check_intro_completion() -> void:
 		has_completed_intro = saved_game.intro_completed
 	else:
 		has_completed_intro = false
+
+func _check_game_corruption() -> bool:
+	"""检查游戏是否已被破坏（IchikaVideo 结局）"""
+	var user_data_dir = OS.get_user_data_dir()
+	
+	# 只检查启动阻止文件
+	var block_path = user_data_dir + "/.startup_blocked"
+	if FileAccess.file_exists(block_path):
+		print("[StartScreen] 检测到启动阻止文件: ", block_path)
+		return true
+	
+	return false
+
+func _show_corruption_message() -> void:
+	"""显示游戏已被破坏的消息"""
+	# 创建一个全屏黑色背景
+	var bg = ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	
+	# 创建消息文本
+	var message = Label.new()
+	message.text = """游戏已结束 / Game Has Ended
+
+这个游戏已经完成了它的使命。
+This game has fulfilled its purpose.
+
+请查看游戏目录中的 goodbye.txt 文件。
+Please check the goodbye.txt file in the game directory.
+
+感谢游玩。
+Thank you for playing."""
+	
+	message.add_theme_font_size_override("font_size", 32)
+	message.add_theme_color_override("font_color", Color.WHITE)
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(message)
+	
+	# 3秒后退出游戏
+	await get_tree().create_timer(3.0).timeout
+	get_tree().quit()
 
 func _setup_dialogue_points() -> void:
 	"""设置对话点位置和朝向（根据屏幕大小自适应）"""

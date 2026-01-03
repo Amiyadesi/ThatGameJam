@@ -19,6 +19,7 @@ size = Vector2i(1080, 720)
 borderless = true
 script = ExtResource("1_hw84b")
 icon = ExtResource("2_aoojn")
+priority = 10
 metadata/_custom_type_script = "uid://faq4aabonqir"
 
 [node name="TetReader" type="PanelContainer" parent="."]

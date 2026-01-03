@@ -114,7 +114,8 @@ signal all_travelers_exited(win: Window)  # 所有穿越者退出后发射
 @export var hor_alignment:HorizontalAlignment
 @export_group("行为")
 @export var lock_resize: bool = false   # 玩家生成的窗口将置为 true 禁止拉伸
-@export var use_native_window: bool = false  # 是否启用原生窗口（不生成假标题和拉伸逻辑，无边框设为false）
+## 窗口边框模式
+@export_enum("假边框", "原生边框", "无边框") var border_mode: String = "假边框"
 @export var resize_handle_thickness: float = 6.0
 @export var min_size_x: int = 100
 @export var min_size_y: int = 100
@@ -198,20 +199,25 @@ func _ready() -> void:
 	# 默认固定
 	pinned_to_screen = fixed_enabled
 	_pin_locked_pos = position
-	# 设置为无边框窗口（或原生窗口）
-	if use_native_window:
-		borderless = false
-		unresizable = false  # 原生窗口允许拉伸
-	else:
-		borderless = true
-		# 是否允许拉伸
-		unresizable = lock_resize
-		# 立即创建假标题，避免依赖外部 hide/show
-		_setup_fake_title()
-		_update_fake_title_layout()
-		_update_fake_title_state()
-		_init_resize_handles()
-		_update_resize_handles_layout()
+	# 设置窗口边框模式
+	match border_mode:
+		"原生边框":
+			# 原生窗口：有系统边框，允许拉伸
+			borderless = false
+			unresizable = false
+		"假边框":
+			# 假边框：无系统边框，创建假标题和拉伸句柄
+			borderless = true
+			unresizable = lock_resize
+			_setup_fake_title()
+			_update_fake_title_layout()
+			_update_fake_title_state()
+			_init_resize_handles()
+			_update_resize_handles_layout()
+		"无边框":
+			# 无边框：无系统边框，不创建假标题和拉伸句柄
+			borderless = true
+			unresizable = true
 	#min_size = Vector2(min_size_x,min_size_y)
 	_inside_time_left = inside_time_limit
 	# 可选：某些平台需要可见性稳定化，按照你的建议统一做一次

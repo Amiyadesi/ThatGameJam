@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://c8j7xqm5yvn8r"]
+[gd_scene load_steps=3 format=3 uid="uid://c8j7xqm5yvn8r"]
 
 [ext_resource type="Script" uid="uid://nvevnhqlhs3y" path="res://scenes/Windows/MioExe/mio_exe_window.gd" id="1_mio_exe"]
+[ext_resource type="PackedScene" uid="uid://dks3ufww5hlvd" path="res://scenes/Windows/IchikaVideo/IchikaVideo.tscn" id="2_4frxn"]
 
 [node name="MioExeWindow" type="Control"]
 layout_mode = 3
@@ -10,6 +11,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mio_exe")
+correct_password = null
+success_window_scene = ExtResource("2_4frxn")
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 1

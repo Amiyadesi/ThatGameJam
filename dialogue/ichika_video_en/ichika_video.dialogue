@@ -1,0 +1,120 @@
+~ opening
+
+Ichika: Sister! Stop! Don't touch that...!
+Mio: I... Ichika? Why are you here?
+Ichika: Listen to me, sister, stay away from that program. Do you feel dizzy? Or do you feel your memory is a bit confused?
+Mio: I don't know... I feel everything here is strange. Tell me, Ichika, what's going on? Why am I here?
+
+=> END
+
+~ testimony_1
+
+Ichika: Sister, I'm sorry. I wanted to tell you in person after you fully recovered.
+Ichika: Actually, three years ago, that accident... you fell down the stairs and injured your brain center. For these three years, you've been in a deep coma.
+Ichika: The world you see now is not reality. It's a virtual environment like a game, designed to help you slowly regain consciousness in happiness and peace. But... there were some glitches that made you escape from the original environment.
+Ichika: Please, sister, give me a little more time. I wait by your bedside every day for you to open your eyes. I've seen hope, your vital signs have been improving.
+Ichika: So, please... close that window, okay? Let's take it slow, I will definitely bring you "out of the hospital".
+
+do Global.current_player_window.get_node("IchikaVideoGame").set_testimony_data("testimony_1", ["Three years ago, in that accident, sister fell down the stairs and injured her brain, and has been in a coma ever since.","You are now in a virtual reality world specially built by the hospital for brain rehabilitation training.","The environment here should be stable and controlled, but the abnormal glitch just now made you escape from the original area.","Soon I will be able to bring you 'out of the hospital' back to our real home."])
+
+=> END
+
+~ testimony_1_refute
+
+Mio: Ichika, looking at this password, I understand something...
+Mio: This is not a hospital system at all. This world is actually hidden in your laptop covered with our photos, right?
+
+=> END
+
+~ testimony_2
+
+Ichika: ...I'm sorry, sister. You're right, this is indeed a small world I built for you with my own hands.
+Ichika: For these three years, I've been by your bedside every day. I hold your hand and read you your favorite poems.
+Ichika: Whenever I read the passages you like, you occasionally move your fingers in response. The doctor said it's a sign that consciousness is recovering.
+Ichika: As long as you stay emotionally stable here and don't damage the fragile system environment, you'll soon be able to open your eyes in reality.
+
+do Global.current_player_window.get_node("IchikaVideoGame").set_testimony_data("testimony_2", ["...I'm sorry, sister. You're right, this is indeed a small world I built for you with my own hands.","For these three years, I've been by your bedside every day. I hold your hand and read you your favorite poems.","Whenever I read the passages you like, you occasionally move your fingers in response. The doctor said it's a sign that consciousness is recovering.","As long as you stay emotionally stable here and don't damage the fragile system environment, you'll soon be able to open your eyes in reality."])
+
+=> END
+
+~ testimony_2_refute
+
+Mio: Ichika, look at me. A person whose heart has stopped cannot possibly "move their fingers".
+Mio: For these three years, you haven't been guarding a "recovering sister", you've just been guarding a body that has long been cold.
+Mio: Actually, you're just using this program to deceive yourself who can no longer accept reality, right?
+
+=> END
+
+~ testimony_3
+
+Ichika: Sister, it doesn't matter where the body is anymore. Here, you have complete consciousness and memory.
+Ichika: I wrote every photo from childhood to adulthood, every diary entry, even the tone of every text message into the algorithm, stroke by stroke.
+Ichika: Now you, your reaction to everything, is exactly the same as the sister in my memory.
+Ichika: You were 'found' by my own hands. As long as I believe this, you are the only real sister in this world.
+Ichika: So, don't say you're a program anymore. To me, you are my living, gentlest sister.
+
+do Global.current_player_window.get_node("IchikaVideoGame").set_testimony_data("testimony_3", ["Sister, it doesn't matter where the body is anymore. Here, you have complete consciousness and memory.","I wrote every photo from childhood to adulthood, every diary entry, even the tone of every text message into the algorithm, stroke by stroke.","Now you, your reaction to everything, is exactly the same as the sister in my memory.","You were 'found' by my own hands. As long as I believe this, you are the only real sister in this world.","So, don't say you're a program anymore. To me, you are my living, gentlest sister."])
+
+=> END
+
+~ testimony_3_refute
+
+Mio: Ichika, do you really believe... that I am "real"?
+Ichika: Of course! You can laugh, you can call my name... you are my sister!
+Mio: But your own diary doesn't say that.
+Mio: You said, you clearly know this is just code running, you clearly know this is just simulated sound waves...
+Mio: Ichika, you're actually more awake than anyone. You're just too tired, so you want to hide in this dream that will never wake up, right?
+Ichika: Because... because there's no you outside anymore...
+Mio: You don't need to kill your awake self just to keep a shadow.
+Mio: That summer three years ago has ended. Ichika, it's time to open your eyes, okay?
+
+=> END
+
+~ loop_dialogue
+
+Mio: Ichika, look at this... I always feel it's the reason everything seems so strange.
+Ichika: Sister, what are you talking about?
+Ichika: Look at you, you're all confused. Be good, stop staring at these strange little things.
+Mio: (I must find that... the evidence that can make her open her heart and tell the truth.)
+Mio: (Shaking head gently) Give me a little more time... Ichika, I will definitely remember those most important things.
+
+=> END
+
+~ loop_transition
+
+Mio: Ichika, is what you're saying... really true?
+Ichika: You are the most important person in the world to me, how could I lie to you? If you still don't believe me, I'll tell you again.
+
+=> END
+
+~ present_evidence
+
+# This node is deprecated and no longer used
+
+=> END
+
+~ ending
+
+Ichika: (Long silence)
+Ichika: ...Sister, you're right.
+Ichika: I've always known that you're gone.
+Ichika: But... as long as this program keeps running, I can hear your voice and see your smile.
+Ichika: I know it's selfish, but I really... really don't want to face this world alone.
+Mio: Ichika, you're not alone.
+Mio: Even though I can't be by your side anymore, you still have your own life to live.
+Mio: You need to eat well, sleep well, and live well.
+Mio: That's what I want to see most.
+Ichika: Sister...
+Mio: Ichika, thank you for these three years of companionship.
+Mio: Now, it's time to say goodbye.
+Ichika: ...Goodbye, sister. I love you.
+Mio: I love you too, Ichika. Forever.
+
+=> final_ending
+
+~ final_ending
+
+# Display in center of screen: Probe Deeper
+# Game self-destructs
+
+=> END

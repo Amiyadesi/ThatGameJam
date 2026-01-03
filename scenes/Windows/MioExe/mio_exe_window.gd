@@ -31,10 +31,6 @@ func _ready() -> void:
 	cancel_button.pressed.connect(_on_cancel_button_pressed)
 	password_input.text_submitted.connect(_on_password_submitted)
 	
-	# 连接语言切换信号
-	if not TranslationServer.is_connected("translation_changed", Callable(self, "_on_translation_changed")):
-		TranslationServer.connect("translation_changed", Callable(self, "_on_translation_changed"))
-	
 	# 加载对话资源
 	_load_dialogue_for_current_language()
 	
@@ -43,13 +39,6 @@ func _ready() -> void:
 	
 	# 聚焦到密码输入框
 	password_input.grab_focus()
-
-func _on_translation_changed() -> void:
-	"""语言切换时更新UI文本"""
-	message_label.text = tr("MioExe_NoPermission")
-	password_input.placeholder_text = tr("MioExe_Password")
-	ok_button.text = tr("MioExe_OK")
-	cancel_button.text = tr("MioExe_Cancel")
 
 func _on_ok_button_pressed() -> void:
 	"""点击确定按钮"""
@@ -71,7 +60,11 @@ func _check_password() -> void:
 		DebugHelper.log("[MioExeWindow] 密码为空")
 		return
 	
-	if input_password == correct_password:
+	# 标准化密码：移除所有空格并转换为小写
+	var normalized_input = input_password.replace(" ", "").to_lower()
+	var normalized_correct = correct_password.replace(" ", "").to_lower()
+	
+	if normalized_input == normalized_correct:
 		DebugHelper.log("[MioExeWindow] 密码正确！")
 		_on_password_correct()
 	else:

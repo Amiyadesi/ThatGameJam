@@ -1,10 +1,40 @@
-[gd_resource type="Resource" script_class="FolderResource" load_steps=19 format=3 uid="uid://c81v4btl8nhar"]
+[gd_resource type="Resource" script_class="FolderResource" load_steps=21 format=3 uid="uid://c81v4btl8nhar"]
 
 [ext_resource type="Script" uid="uid://cg01hpoqebbsu" path="res://resources/file/file_resource.gd" id="1_01bv6"]
 [ext_resource type="Script" uid="uid://djo374a5w1b18" path="res://resources/file/folder_resource.gd" id="1_vnhb6"]
 [ext_resource type="AudioStream" uid="uid://b55tp065y0v4o" path="res://assets/music/piano.mp3" id="2_aol88"]
 [ext_resource type="AudioStream" uid="uid://hef511rxvg13" path="res://assets/music/fdy ULB sans 最后亿口气_爱给网_aigei_com.mp3" id="3_hef51"]
 [ext_resource type="AudioStream" uid="uid://b0plefeu4220a" path="res://assets/music/Untitled (1).mp3" id="5_aol88"]
+
+[sub_resource type="Resource" id="Resource_readme"]
+script = ExtResource("1_01bv6")
+file_name = "README.txt"
+text = "[2023.08.15] 我还记得那天。姐姐曾说，只要闭上眼，世界就只剩下心跳的声音。可在那条走廊里，我闭上眼，却只听到了寂静。
+
+医生说她\"走\"了。这简直是胡说八道。她的身体还有温度，发丝还带着洗发水的味道，凭什么说她不见了？如果这个世界仅仅因为所谓的\"自然规律\"就能随便带走一个人，那这个世界就是一个巨大的逻辑错误。
+
+我没法接受一个没有姐姐的世界。既然现实抛弃了她，那我就亲手把她\"找\"回来。
+
+[2024.02.12] 我开始疯狂地写代码。我把从小到大的合照全部切碎、扫描。眼角的弧度、嘴角上扬的像素点……我以为只要数据足够多，我就能重现她的笑容。
+
+可最难模拟的，竟然是她的\"温柔\"。
+
+算法永远推导不出那种恰到好处的抚摸。我无数次在深夜里崩溃，看着屏幕上那个只会根据概率反馈、机械地重复动作的\"她\"。那一刻，我觉得自己像个弄坏了心爱玩偶的孩子，正笨拙地用胶水试图粘好她的灵魂。
+
+但我不能停下。只要一停下，那个没有她的现实就会像野兽一样把我吞掉。
+
+[2025.11.20] 这个世界终于成型了。
+
+这里没有突如其来的意外，没有无法治愈的伤痛，也没有她为了保护我而受到的伤害。我把这里锁在了她最喜欢的那个夏天，阳光永远不会偏移，樱花永远不会凋谢。
+
+我知道，我做了一件多么残忍的事。我剥夺了她作为一个\"人\"的自由，把她困在了由0和1组成的死循环里。
+
+我看着她在屏幕里再次喊出我的名字时，我明明知道那是我的代码在运行，我明明知道那只是模拟出的声波……
+
+但我还是哭了。
+
+我想，只要我不睁眼，这个梦就永远不需要结束。"
+metadata/_custom_type_script = "uid://cg01hpoqebbsu"
 
 [sub_resource type="Resource" id="Resource_jnikq"]
 script = ExtResource("1_01bv6")
@@ -44,9 +74,37 @@ folder_name = "文档"
 files = Array[ExtResource("1_01bv6")]([SubResource("Resource_qxgkp")])
 metadata/_custom_type_script = "uid://djo374a5w1b18"
 
+[sub_resource type="Resource" id="Resource_decrypt_log"]
+script = ExtResource("1_01bv6")
+file_name = "password3.txt"
+text = "========================================
+系统错误日志 - [隔离区]
+========================================
+错误代码: 0x5F3A
+文件状态: 已损坏 (需手动还原)
+----------------------------------------
+>> 恢复出的加密字符串:
+>> 118 105 118 103 32 113 103 103 113 103 106 116 104 116 120 116 <<
+----------------------------------------
+[系统备注: 解码算法参考]
+提示：这个字符串经过了三重加密
+1. ASCII码（Unicode）
+2. 凯撒密码（左移1位，两次）
+3. 栅栏密码（2轨）
+
+解密步骤：
+- 第一步：Unicode解密（将数字转为字符）
+- 第二步：凯撒解密（点击两次）
+- 第三步：栅栏解密（点击一次）
+
+建议使用浏览器中的解密工具
+========================================"
+metadata/_custom_type_script = "uid://cg01hpoqebbsu"
+
 [sub_resource type="Resource" id="Resource_6ghi7"]
 script = ExtResource("1_vnhb6")
 folder_name = "图片"
+files = Array[ExtResource("1_01bv6")]([SubResource("Resource_decrypt_log")])
 metadata/_custom_type_script = "uid://djo374a5w1b18"
 
 [sub_resource type="Resource" id="Resource_07xnn"]
@@ -89,6 +147,6 @@ metadata/_custom_type_script = "uid://djo374a5w1b18"
 [resource]
 script = ExtResource("1_vnhb6")
 folder_name = "root"
-files = Array[ExtResource("1_01bv6")]([SubResource("Resource_jnikq"), SubResource("Resource_g2s2f"), SubResource("Resource_3abc4"), SubResource("Resource_4def5")])
+files = Array[ExtResource("1_01bv6")]([SubResource("Resource_readme"), SubResource("Resource_jnikq"), SubResource("Resource_g2s2f"), SubResource("Resource_3abc4"), SubResource("Resource_4def5")])
 sub_folders = Array[ExtResource("1_vnhb6")]([SubResource("Resource_vnhb6"), SubResource("Resource_6ghi7"), SubResource("Resource_8jkl9"), SubResource("Resource_aol88")])
 metadata/_custom_type_script = "uid://djo374a5w1b18"

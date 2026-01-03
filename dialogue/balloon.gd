@@ -149,7 +149,6 @@ var dialogue_line: DialogueLine:
 				
 				if should_unfreeze:
 					Global.player.set_paused(false)
-					DebugHelper.log("[Balloon] 对话结束，解冻玩家")
 			
 			queue_free()
 			return
@@ -250,8 +249,6 @@ func _reset_balloon_size() -> void:
 		if bg_texture and is_instance_valid(bg_texture):
 			bg_texture.size = balloon.size
 			bg_texture.pivot_offset = balloon.size / 2.0
-		
-		DebugHelper.log("[Balloon] 重置气球大小到默认状态: %s" % balloon.size)
 
 
 func _process(_delta: float) -> void:
@@ -266,8 +263,6 @@ func set_follow_target(target: Node2D, balloon_offset: Vector2 = Vector2(0, -50)
 	follow_offset = balloon_offset
 	is_following = true
 	speaker_map.clear()  # 清空多说话者映射
-	var target_name = "无" if target == null else str(target.name)
-	DebugHelper.log("[Balloon] 设置跟随目标: %s, 偏移: %s" % [target_name, balloon_offset])
 
 
 func set_speaker_map(speakers: Dictionary, balloon_offset: Vector2 = Vector2(0, -50)) -> void:
@@ -289,7 +284,6 @@ func set_speaker_map(speakers: Dictionary, balloon_offset: Vector2 = Vector2(0, 
 	follow_offset = balloon_offset
 	is_following = true
 	follow_target = null  # 清空单一目标
-	DebugHelper.log("[Balloon] 设置多说话者映射: %d 个角色" % speakers.size())
 
 
 func set_speaker_map_with_offsets(speakers: Dictionary, offsets: Dictionary, default_offset: Vector2 = Vector2(0, -50)) -> void:
@@ -320,7 +314,6 @@ func set_speaker_map_with_offsets(speakers: Dictionary, offsets: Dictionary, def
 	follow_offset = default_offset
 	is_following = true
 	follow_target = null
-	DebugHelper.log("[Balloon] 设置多说话者映射（带偏移）: %d 个角色, %d 个自定义偏移" % [speakers.size(), offsets.size()])
 
 
 func _update_follow_target_for_character(character_name: String) -> void:
@@ -333,15 +326,6 @@ func _update_follow_target_for_character(character_name: String) -> void:
 			# 更新偏移量：如果有为该角色指定的偏移，使用它；否则使用默认偏移
 			if offset_map.has(character_name):
 				follow_offset = offset_map[character_name]
-				DebugHelper.log("[Balloon] 切换跟随目标到: %s (%s), 偏移: %s" % [character_name, new_target.name, follow_offset])
-			else:
-				# 使用默认偏移（在set_speaker_map或set_speaker_map_with_offsets中设置）
-				DebugHelper.log("[Balloon] 切换跟随目标到: %s (%s), 使用默认偏移: %s" % [character_name, new_target.name, follow_offset])
-		else:
-			DebugHelper.log("[Balloon] 警告: 角色 %s 的节点无效" % character_name)
-	else:
-		# 如果没有找到对应的说话者，保持当前目标或使用默认
-		DebugHelper.log("[Balloon] 未找到角色 %s 的映射，保持当前目标" % character_name)
 
 
 func _update_background_flip_for_current_target() -> void:
@@ -370,8 +354,6 @@ func _update_background_flip_for_current_target() -> void:
 		change_haeding(Vector2.RIGHT)
 	else:
 		change_haeding(Vector2.LEFT)
-	
-	DebugHelper.log("[Balloon] 设置背景朝向: %s (scale.x=%s)" % ["右" if speaker_facing_right else "左", follow_target.scale.x])
 
 
 func _update_balloon_position() -> void:
@@ -382,8 +364,6 @@ func _update_balloon_position() -> void:
 	
 	# 获取目标在屏幕上的位置
 	var target_screen_pos = _get_target_screen_position()
-	
-	DebugHelper.log("[Balloon] 目标世界位置: %s, 屏幕位置: %s" % [follow_target.global_position, target_screen_pos])
 	
 	# 先应用Y偏移
 	var balloon_pos = target_screen_pos + Vector2(0, follow_offset.y)
@@ -454,7 +434,6 @@ func _update_balloon_position() -> void:
 	
 	# 设置气泡位置
 	balloon.position = balloon_pos
-	DebugHelper.log("[Balloon] 设置气泡位置: %s" % balloon_pos)
 
 
 func _get_target_screen_position() -> Vector2:
@@ -490,11 +469,6 @@ func _get_target_screen_position() -> Vector2:
 			if balloon_window != null and balloon_window != target_window:
 				var balloon_window_pos: Vector2i = balloon_window.position
 				screen_pos -= Vector2(balloon_window_pos)
-			
-			DebugHelper.log("[Balloon] 多窗口转换: 目标窗口位置=%s, 气球窗口位置=%s" % [
-				target_window_pos,
-				balloon_window.position if balloon_window else Vector2i.ZERO
-			])
 	
 	return screen_pos
 
@@ -636,7 +610,6 @@ func handle_resize() -> void :
 	# 对话标签的尺寸
 	if dialogue_label and is_instance_valid(dialogue_label):
 		content_size.y += dialogue_label.size.y
-		DebugHelper.log("[Balloon] 对话标签尺寸: %s" % dialogue_label.size)
 	
 	# 响应菜单的尺寸
 	if responses_menu and is_instance_valid(responses_menu):
@@ -649,7 +622,6 @@ func handle_resize() -> void :
 			# 等待响应菜单布局更新
 			await get_tree().process_frame
 			content_size.y += responses_menu.size.y
-			DebugHelper.log("[Balloon] 响应菜单尺寸: %s (选项数: %d)" % [responses_menu.size, response_count])
 	
 	# 添加边距
 	var margin_top = margin.get_theme_constant("margin_top")
@@ -660,8 +632,6 @@ func handle_resize() -> void :
 	content_size.y += margin_top + margin_bottom + 20  # 额外间距
 	content_size.x = margin.size.x
 	
-	DebugHelper.log("[Balloon] 计算内容尺寸: %s" % content_size)
-	
 	# 设置气泡的最小尺寸
 	balloon.custom_minimum_size = content_size
 	balloon.size = content_size
@@ -671,7 +641,6 @@ func handle_resize() -> void :
 		bg_texture.size = balloon.size
 		# 设置pivot_offset为背景的中心点，这样scale.x翻转时会围绕中心旋转
 		bg_texture.pivot_offset = balloon.size / 2.0
-		DebugHelper.log("[Balloon] 更新背景纹理尺寸: %s, pivot_offset: %s" % [bg_texture.size, bg_texture.pivot_offset])
 	
 	# 如果正在跟随目标，更新位置
 	if is_following:
@@ -743,14 +712,10 @@ func _update_proxy_balloons():
 	var sub_windows = _get_all_sub_windows()
 	var balloon_rect = _get_balloon_screen_rect()
 	
-	DebugHelper.log("[Balloon] 检测伪气球: 找到 %d 个子窗口, 气球矩形: %s" % [sub_windows.size(), balloon_rect])
-	
 	# 检查每个子窗口
 	for window in sub_windows:
 		var window_rect = _get_window_screen_rect(window)
 		var overlaps = balloon_rect.intersects(window_rect)
-		
-		DebugHelper.log("[Balloon] 窗口 %s: 矩形=%s, 重叠=%s" % [window.title, window_rect, overlaps])
 		
 		if overlaps:
 			_ensure_proxy_in_window(window)
@@ -777,18 +742,12 @@ func _get_all_sub_windows() -> Array:
 			if win is Window and is_instance_valid(win) and win != main_window:
 				if not windows.has(win):
 					windows.append(win)
-					DebugHelper.log("[Balloon] 从窗口管理器找到窗口: %s" % win.title)
 	
 	# 方法3：直接从引擎获取所有窗口
 	var engine_windows = Engine.get_singleton("DisplayServer").get_window_list() if Engine.has_singleton("DisplayServer") else []
 	for window_id in engine_windows:
 		# 这个方法可能需要额外的处理来获取 Window 对象
 		pass
-	
-	DebugHelper.log("[Balloon] 总共找到子窗口: %d 个" % windows.size())
-	for i in range(windows.size()):
-		var win = windows[i]
-		DebugHelper.log("[Balloon] 窗口 %d: %s (位置: %s, 尺寸: %s)" % [i, win.title, win.position, win.size])
 	
 	return windows
 
@@ -830,7 +789,6 @@ func _find_node_by_script(node: Node, script_name: String) -> Node:
 func _get_balloon_screen_rect() -> Rect2:
 	"""获取气球在屏幕坐标系中的矩形"""
 	if not balloon or not is_instance_valid(balloon):
-		DebugHelper.log("[Balloon] _get_balloon_screen_rect: 气球无效")
 		return Rect2()
 	
 	var main_window = get_window()
@@ -841,8 +799,6 @@ func _get_balloon_screen_rect() -> Rect2:
 	# 气球在主窗口中的位置 + 主窗口的屏幕位置 = 屏幕绝对位置
 	var screen_pos = balloon.position + window_pos
 	var size = balloon.size
-	
-	DebugHelper.log("[Balloon] _get_balloon_screen_rect: 气球位置=%s, 主窗口位置=%s, 屏幕位置=%s, 尺寸=%s" % [balloon.position, window_pos, screen_pos, size])
 	
 	return Rect2(screen_pos, size)
 
@@ -859,12 +815,10 @@ func _get_window_screen_rect(window: Window) -> Rect2:
 func _ensure_proxy_in_window(window: Window):
 	"""确保指定窗口中存在伪气球"""
 	if not window or not is_instance_valid(window):
-		DebugHelper.log("[Balloon] _ensure_proxy_in_window: 窗口无效")
 		return
 	
 	if not proxy_balloons.has(window):
 		# 使用场景文件创建新的伪气球（确保100%视觉一致性）
-		DebugHelper.log("[Balloon] 正在创建伪气球在窗口: %s" % window.title)
 		var proxy_scene = load("res://dialogue/proxy_balloon.tscn")
 		var proxy = proxy_scene.instantiate()
 		
@@ -875,9 +829,6 @@ func _ensure_proxy_in_window(window: Window):
 		proxy.setup_proxy(self, window)
 		
 		proxy_balloons[window] = proxy
-		DebugHelper.log("[Balloon] 成功在窗口中创建伪气球: %s" % window.title)
-	else:
-		DebugHelper.log("[Balloon] 窗口中已存在伪气球: %s" % window.title)
 
 func _remove_proxy_from_window(window: Window):
 	"""从指定窗口移除伪气球"""
@@ -886,7 +837,6 @@ func _remove_proxy_from_window(window: Window):
 		if is_instance_valid(proxy):
 			proxy.cleanup()
 		proxy_balloons.erase(window)
-		DebugHelper.log("[Balloon] 从窗口移除伪气球: %s" % (window.title if is_instance_valid(window) else "已销毁"))
 
 func _sync_state_to_proxies():
 	"""同步状态到所有伪气球"""
@@ -898,7 +848,6 @@ func _sync_state_to_proxies():
 		return
 	
 	_last_state_hash = state_hash
-	DebugHelper.log("[Balloon] 同步状态到伪气球，状态哈希: %d" % state_hash)
 	
 	# 清理无效的伪气球
 	var invalid_windows = []
@@ -910,13 +859,9 @@ func _sync_state_to_proxies():
 		_remove_proxy_from_window(window)
 	
 	# 同步到所有有效的伪气球
-	var sync_count = 0
 	for proxy in proxy_balloons.values():
 		if is_instance_valid(proxy):
 			proxy.sync_from_state(state)
-			sync_count += 1
-	
-	DebugHelper.log("[Balloon] 已同步状态到 %d 个伪气球" % sync_count)
 
 func _get_current_state() -> Dictionary:
 	"""获取当前气球状态"""
@@ -951,8 +896,6 @@ func _get_response_data() -> Array:
 
 func _handle_proxy_click(_proxy: ProxyBalloon):
 	"""处理伪气球的点击事件"""
-	DebugHelper.log("[Balloon] 伪气球点击事件")
-	
 	# 模拟主气球的点击处理
 	if not is_waiting_for_input:
 		return
@@ -964,8 +907,6 @@ func _handle_proxy_click(_proxy: ProxyBalloon):
 
 func _handle_proxy_response(index: int, _proxy: ProxyBalloon):
 	"""处理伪气球的响应选择"""
-	DebugHelper.log("[Balloon] 伪气球响应选择: %d" % index)
-	
 	# 模拟主气球的响应处理
 	if dialogue_line and index < dialogue_line.responses.size():
 		var response = dialogue_line.responses[index]

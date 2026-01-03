@@ -50,7 +50,7 @@ func _decrypt_unicode(text: String) -> String:
 	"""
 	Unicode 解密
 	将 Unicode 编码（如 "65 66 67"）转换成对应的字符
-	只处理大小写字母和数字
+	只处理大小写字母、数字和空格
 	"""
 	var parts = text.split(" ")
 	var result = ""
@@ -150,11 +150,15 @@ func _decrypt_railfence(text: String) -> String:
 	return result
 
 func _is_valid_char(character: String) -> bool:
-	"""检查字符是否是有效的字母或数字"""
+	"""检查字符是否是有效的字母、数字或空格"""
 	if character.length() != 1:
 		return false
 	
 	var code = character.unicode_at(0)
+	
+	# 空格
+	if code == 32:
+		return true
 	
 	# 数字 0-9
 	if code >= 48 and code <= 57:
