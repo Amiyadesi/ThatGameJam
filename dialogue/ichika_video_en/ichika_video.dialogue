@@ -14,8 +14,15 @@ Ichika: Actually, three years ago, that accident... you fell down the stairs and
 Ichika: The world you see now is not reality. It's a virtual environment like a game, designed to help you slowly regain consciousness in happiness and peace. But... there were some glitches that made you escape from the original environment.
 Ichika: Please, sister, give me a little more time. I wait by your bedside every day for you to open your eyes. I've seen hope, your vital signs have been improving.
 Ichika: So, please... close that window, okay? Let's take it slow, I will definitely bring you "out of the hospital".
+Mio: Actually... I already know everything. The truth of this world, and my current state. Ichika, this kindness is too heavy—it's suffocating. Since you're still trying to lie to me, I'll be the one to tear it all down.
 
 do Global.current_player_window.get_node("IchikaVideoGame").set_testimony_data("testimony_1", ["Three years ago, in that accident, sister fell down the stairs and injured her brain, and has been in a coma ever since.","You are now in a virtual reality world specially built by the hospital for brain rehabilitation training.","The environment here should be stable and controlled, but the abnormal glitch just now made you escape from the original area.","Soon I will be able to bring you 'out of the hospital' back to our real home."])
+
+=> END
+
+~ probe_deeper
+
+Mio: Probe Deeper
 
 => END
 

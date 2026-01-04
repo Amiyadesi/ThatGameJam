@@ -9,3 +9,7 @@ extends Resource
 @export var current_stage_name: String = ""  # 当前关卡名称
 @export var awakening_shown: bool = false  # awakening对话是否已显示
 @export var mio_folder_shown: bool = false  # mio_folder对话是否已显示
+@export var audio_game_completed: bool = false  # 音频游戏完成标记
+@export var password_fragments: Array[String] = []  # 收集到的密码片段
+@export var first_die_shown: bool = false  # 回收站死亡对话已显示
+@export var mio_folder_end_shown: bool = false  # Mio文件夹关闭对话已显示

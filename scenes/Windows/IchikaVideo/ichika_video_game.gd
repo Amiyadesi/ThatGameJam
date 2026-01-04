@@ -33,14 +33,14 @@ const EVIDENCE_CONFIG = {
 	},
 	"readme_heartbeat": {
 		"name_key": "evidence_readme_heartbeat_name",
-		"description": "我闭上眼，却听不到你的心跳了",
+		"description_key": "evidence_readme_heartbeat_desc",
 		"valid_testimonies": {
 			"testimony_2": [2]  # 可以反驳证言2的第3句（索引2）
 		}
 	},
 	"readme_dream": {
 		"name_key": "evidence_readme_dream_name",
-		"description": "我知道，我做了一件多么残忍的事。我剥夺了她作为一个'人'的自由，把她困在了由0和1组成的死循环里...",
+		"description_key": "evidence_readme_dream_desc",
 		"valid_testimonies": {
 			"testimony_3": [2, 4]  # 可以反驳证言3的第3句和第5句
 		}
@@ -81,6 +81,7 @@ var dialogue_resource: DialogueResource
 # 节点引用
 # ========================================
 @onready var window: Window = get_window()
+@onready var texture_rect: TextureRect = $TextureRect
 
 # UI 组件（稍后创建）
 var testimony_panel: Control = null
@@ -112,7 +113,8 @@ func set_testimony_data(testimony_id: String, sentences: Array) -> void:
 		DebugHelper.log("[IchikaVideo]   %d. %s" % [i + 1, testimony_sentences[i]])
 	DebugHelper.log("[IchikaVideo] ==========================================")
 
-
+func set_texture(tex: Texture2D) -> void:
+	texture_rect.texture = tex
 # ========================================
 # 初始化
 # ========================================
@@ -415,7 +417,43 @@ func _handle_dialogue_ended(dialogue_title: String) -> void:
 			await get_tree().process_frame
 			play_dialogue("testimony_1")
 		
-		"testimony_1", "testimony_2", "testimony_3":
+		"testimony_1":
+			# testimony_1 对话结束，播放 probe_deeper
+			DebugHelper.log("[IchikaVideo] testimony_1 对话结束，播放 probe_deeper")
+			await get_tree().process_frame
+			play_dialogue("probe_deeper")
+		
+		"probe_deeper":
+			# probe_deeper 对话结束，显示证言面板
+			DebugHelper.log("[IchikaVideo] probe_deeper 对话结束，准备显示证言面板")
+			
+			# 等待多帧，确保对话数据已设置
+			await get_tree().process_frame
+			await get_tree().process_frame
+			await get_tree().process_frame
+			
+			DebugHelper.log("[IchikaVideo] 等待后检查 - 当前证言ID: %s, 证言句子数: %d" % [current_testimony, testimony_sentences.size()])
+			
+			# 检查是否有证言数据，并且证言ID匹配
+			if testimony_sentences.is_empty() or current_testimony != "testimony_1":
+				DebugHelper.log("[IchikaVideo] 警告: 证言数据未就绪 (ID: %s, 期望: testimony_1, 句子数: %d)，开始等待..." % [current_testimony, testimony_sentences.size()])
+				var wait_time = 0.0
+				var max_wait = 2.0
+				while (testimony_sentences.is_empty() or current_testimony != "testimony_1") and wait_time < max_wait:
+					await get_tree().create_timer(0.1).timeout
+					wait_time += 0.1
+					DebugHelper.log("[IchikaVideo] 等待中... %.1f秒 / %.1f秒 (ID: %s, 句子数: %d)" % [wait_time, max_wait, current_testimony, testimony_sentences.size()])
+				
+				DebugHelper.log("[IchikaVideo] 等待结束 - 证言ID: %s, 证言句子数: %d" % [current_testimony, testimony_sentences.size()])
+			
+			# 显示证言面板
+			if not testimony_sentences.is_empty() and current_testimony == "testimony_1":
+				DebugHelper.log("[IchikaVideo] 证言数据已就绪，显示证言面板")
+				show_testimony("testimony_1")
+			else:
+				DebugHelper.log("[IchikaVideo] 错误: 等待超时，证言数据仍未就绪！(ID: %s, 期望: testimony_1, 句子数: %d)" % [current_testimony, testimony_sentences.size()])
+		
+		"testimony_2", "testimony_3":
 			# 证言对话结束，显示证言面板
 			DebugHelper.log("[IchikaVideo] 证言对话 %s 结束，准备显示证言面板" % dialogue_title)
 			
@@ -762,11 +800,11 @@ func _play_darken_effect() -> void:
 	tween.tween_property(overlay, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(overlay.queue_free)
 
-func _show_center_text(text: String, color: Color) -> void:
+func _show_center_text(text: String, color: Color, font_size: int = 64) -> void:
 	"""显示屏幕中央文字"""
 	var label = Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 64)
+	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -795,7 +833,7 @@ func play_final_ending() -> void:
 	DebugHelper.log("[IchikaVideo] 播放最终结局")
 	
 	current_state = GameState.ENDING
-	_show_center_text("深入追究 / Probe Deeper", Color.WHITE)
+	_show_center_text("深入追究 / Probe Deeper", Color.WHITE, 60)
 	
 	await get_tree().create_timer(3.0).timeout
 	
@@ -845,7 +883,7 @@ func _self_destruct() -> void:
 		print("[IchikaVideo] 检测到独立运行模式")
 		
 		# 显示提示信息
-		_show_center_text("游戏即将自毁 / Game Self-Destructing", Color.RED)
+		_show_center_text("游戏即将自毁 / Game Self-Destructing", Color.RED, 60)
 		
 		# 删除存档
 		_delete_save_files()

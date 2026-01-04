@@ -31,7 +31,8 @@ grow_vertical = 2
 layout_mode = 2
 size_flags_vertical = 2
 theme_override_font_sizes/font_size = 28
-text = "证据列表"
+text = "IchikaVideo_EvidenceList"
+auto_translate_mode = 1
 horizontal_alignment = 1
 
 [node name="EvidenceContainer" type="VBoxContainer" parent="VBoxContainer"]
@@ -66,7 +67,8 @@ size_flags_horizontal = 3
 [node name="NameLabel" type="Label" parent="VBoxContainer/EvidenceContainer/AdminPasswordItem/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
-text = "管理员密码"
+text = "evidence_admin_password_name"
+auto_translate_mode = 1
 
 [node name="DescLabel" type="Label" parent="VBoxContainer/EvidenceContainer/AdminPasswordItem/HBoxContainer/VBoxContainer"]
 layout_mode = 2
@@ -101,7 +103,8 @@ size_flags_horizontal = 3
 [node name="NameLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeHeartbeatItem/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
-text = "Readme 文件"
+text = "evidence_readme_heartbeat_name"
+auto_translate_mode = 1
 
 [node name="DescLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeHeartbeatItem/HBoxContainer/VBoxContainer"]
 layout_mode = 2
@@ -136,7 +139,8 @@ size_flags_horizontal = 3
 [node name="NameLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeDreamItem/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
-text = "Readme 文件"
+text = "evidence_readme_dream_name"
+auto_translate_mode = 1
 
 [node name="DescLabel" type="Label" parent="VBoxContainer/EvidenceContainer/ReadmeDreamItem/HBoxContainer/VBoxContainer"]
 layout_mode = 2
@@ -149,4 +153,5 @@ custom_minimum_size = Vector2(100, 50)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 10
-text = "关闭"
+text = "IchikaVideo_Close"
+auto_translate_mode = 1

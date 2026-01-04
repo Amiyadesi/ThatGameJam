@@ -1,0 +1,7 @@
+Hint:
+
+Some files may have incorrect extensions.
+
+You can right-click on a file and select [Rename] to change the filename and extension.
+
+Try to find the hidden secrets!

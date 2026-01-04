@@ -15,6 +15,7 @@ Mio: "Ichika? Ichika, where are you?"
 Mio: This landscape... it's like I'm inside a computer... You've got to be kidding me...
 Mio: Anyway, I need to calm down, find Ichika, and find a way to escape from here.
 Mio: It looks like I can control the cursor, just like when I'm using a computer.
+Mio: There seems to be a strange folder over there. Let me click on it.
 => END
 
 ~ mio_folder_open
@@ -56,4 +57,5 @@ Mio: Ugh... my legs are still shaking.
 Mio: No, this isn't the time to be scared.
 Mio: Ichika is even more timid than me. If she saw something like that, she'd definitely cry.
 Mio: I'm the older sister... If even I sit here crying, who's going to bring her home?
+Mio: Let me take this file back to the manager and check it out.
 => END

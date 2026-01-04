@@ -47,9 +47,11 @@ theme_override_constants/separation = 20
 [node name="PresentButton" type="Button" parent="VBoxContainer/ButtonContainer"]
 custom_minimum_size = Vector2(150, 50)
 layout_mode = 2
-text = "出示证据"
+text = "IchikaVideo_Present"
+auto_translate_mode = 1
 
 [node name="CancelButton" type="Button" parent="VBoxContainer/ButtonContainer"]
 custom_minimum_size = Vector2(150, 50)
 layout_mode = 2
-text = "取消选择"
+text = "IchikaVideo_Cancel"
+auto_translate_mode = 1

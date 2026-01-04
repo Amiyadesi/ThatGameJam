@@ -428,6 +428,9 @@ func freeze() -> void:
 	velocity = Vector2.ZERO
 	set_paused(true)
 
+func change_ani(ani_name:String) -> void:
+	state_machine.animation_player.play(ani_name)
+
 func on_dialogue_start(_id:String, bo: bool) -> void:
 	if bo:
 		is_in_dia = true

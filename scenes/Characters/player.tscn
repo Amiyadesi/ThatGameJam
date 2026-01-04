@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3 uid="uid://csfye7dt2ri6c"]
+[gd_scene load_steps=33 format=3 uid="uid://csfye7dt2ri6c"]
 
 [ext_resource type="Script" uid="uid://cgkhcdx2ab66h" path="res://scenes/Characters/player.gd" id="1_xwt18"]
 [ext_resource type="PackedScene" uid="uid://d1ot4iwo3y46x" path="res://conpoments/health_component.tscn" id="2_7xbc7"]
@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://emv0x5dg0fsv" path="res://assets/player/idle4.png" id="11_d52xx"]
 [ext_resource type="Texture2D" uid="uid://1ymgdvwukuhi" path="res://assets/player/run6.png" id="12_ynwto"]
 [ext_resource type="Texture2D" uid="uid://btbav0b31ckcb" path="res://assets/player/idle5.png" id="12_ypwey"]
+[ext_resource type="Texture2D" uid="uid://drsv7kwsev1s6" path="res://assets/player/hand.png" id="21_d52xx"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_5vcpl"]
 radius = 36.013885
@@ -189,11 +190,28 @@ tracks/1/keys = {
 "values": [Vector2(0.7, 0.7)]
 }
 
+[sub_resource type="Animation" id="Animation_ypwey"]
+resource_name = "hand"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("21_d52xx")]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ipnkg"]
 _data = {
 &"RESET": SubResource("Animation_hlb4y"),
 &"dash_front": SubResource("Animation_ipnkg"),
 &"fall": SubResource("Animation_7xbc7"),
+&"hand": SubResource("Animation_ypwey"),
 &"idle": SubResource("Animation_xwt18"),
 &"jump": SubResource("Animation_8iw34"),
 &"move": SubResource("Animation_y7cse")

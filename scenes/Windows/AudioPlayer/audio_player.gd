@@ -78,9 +78,8 @@ func _enable_window_boundaries() -> void:
 func _is_audio_game_completed() -> bool:
 	"""检查音频游戏是否已完成"""
 	var saved_game = SaveManager.get_save_game()
-	if saved_game and saved_game.saved_data.size() > 0:
-		var player_data = saved_game.saved_data[0]
-		return player_data.audio_game_completed
+	if saved_game:
+		return saved_game.audio_game_completed
 	return false
 
 func _on_left_pressed() -> void:

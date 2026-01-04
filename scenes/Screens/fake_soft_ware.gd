@@ -213,6 +213,12 @@ func _init_recycle_bin_features() -> void:
 	if not start_in_recycle_bin:
 		return
 	
+	# 从存档加载 first_die_shown 状态
+	var save_game = SaveManager.get_save_game()
+	if save_game:
+		first_die_shown = save_game.first_die_shown
+		DebugHelper.log("[FakeSoftWare] 从存档加载 first_die_shown: %s" % first_die_shown)
+	
 	# 加载对话资源
 	_load_dialogue_for_current_language()
 	
@@ -285,6 +291,7 @@ func _on_player_died(_window: Window) -> void:
 	# 触发first_die对话（仅第一次）
 	if not first_die_shown:
 		first_die_shown = true
+		SaveManager.update_save_field("first_die_shown", true)
 		call_deferred("_trigger_first_die_dialogue")
 
 func shake_icon() -> void:

@@ -10,9 +10,15 @@ const InGameStream := preload("res://assets/music/musicstage.wav")
 @onready var level_audio_manager: Node2D = $LevelAudioManager
 @onready var spawn_point: Node2D = $SpawnPoint
 
+# UI 元素（可选，如果场景中有的话）
+@onready var system_error_ui: Control = %SystemErrorUI if has_node("UI/SystemErrorUI") else null
+@onready var game_instructions_ui: Control = %GameInstructions if has_node("UI/GameInstructions") else null
+
 var is_in_game: bool = false
 var enter_game_timer: Timer = null
 var enter_game_flag: bool = false
+var ui_switch_timer: Timer = null
+var current_ui_index: int = 0  # 0=SystemError, 1=GameInstructions
 
 # 游戏状态
 var collected_samples: int = 0
@@ -283,6 +289,9 @@ func start_enter_game_sequence() -> void:
 	"""启动进入游戏序列"""
 	DebugHelper.log("[AudioPlayerGame] 开始进入游戏序列")
 	
+	# 显示UI（系统错误和游戏说明）
+	_show_pre_game_ui()
+	
 	# 1. 调用audioplayer里的pause_logic暂停所有可以调整的有关的逻辑
 	if audio_player and audio_player.has_method("pause_logic"):
 		audio_player.pause_logic()
@@ -312,6 +321,9 @@ func start_enter_game_sequence() -> void:
 func _on_enter_game_timeout() -> void:
 	"""60秒倒计时结束，进入游戏"""
 	DebugHelper.log("[AudioPlayerGame] 倒计时结束，进入游戏")
+	
+	# 删除所有UI
+	_hide_all_ui()
 	
 	# 1. 删除计时器
 	if enter_game_timer and is_instance_valid(enter_game_timer):
@@ -375,6 +387,7 @@ func _on_enter_game_timeout() -> void:
 		
 		# 标记已进入游戏
 		is_in_game = true
+		
 		var tween = create_tween()
 		tween.tween_property(camera_2d,"zoom",Vector2.ONE/2,.5)
 	else:
@@ -383,9 +396,8 @@ func _on_enter_game_timeout() -> void:
 func _is_audio_game_completed() -> bool:
 	"""检查音频游戏是否已完成"""
 	var saved_game = SaveManager.get_save_game()
-	if saved_game and saved_game.saved_data.size() > 0:
-		var player_data = saved_game.saved_data[0]
-		return player_data.audio_game_completed
+	if saved_game:
+		return saved_game.audio_game_completed
 	return false
 
 func _check_victory() -> bool:
@@ -442,17 +454,8 @@ func _save_completion() -> void:
 		DebugHelper.log("[AudioPlayerGame] 创建新存档")
 		saved_game = SaveGame.new()
 	
-	# 更新玩家数据中的完成标记
-	if saved_game.saved_data.size() > 0:
-		saved_game.saved_data[0].audio_game_completed = true
-	else:
-		# 如果没有玩家数据，创建一个
-		var player_data = SavedData.new()
-		player_data.audio_game_completed = true
-		if Global.player:
-			player_data.position = Global.player.global_position
-			player_data.file_bag = Global.player.file_bag if "file_bag" in Global.player else []
-		saved_game.saved_data.append(player_data)
+	# 更新游戏完成标记
+	saved_game.audio_game_completed = true
 	
 	# 保存到文件
 	var file_path = "user://savegame.tres"
@@ -487,8 +490,172 @@ func _add_reward_file() -> void:
 	else:
 		DebugHelper.log("[AudioPlayerGame] 警告: 玩家没有 add_file_to_bag 方法")
 
+func _show_pre_game_ui() -> void:
+	"""显示游戏开始前的UI（系统错误和游戏说明）"""
+	# 填充两个UI的翻译内容
+	if system_error_ui:
+		_populate_system_error_ui()
+	
+	if game_instructions_ui:
+		_populate_game_instructions_ui()
+	
+	# 初始显示系统错误UI
+	current_ui_index = 0
+	_switch_ui_display()
+	
+	# 启动10秒切换计时器
+	ui_switch_timer = Timer.new()
+	ui_switch_timer.name = "UISwitchTimer"
+	ui_switch_timer.wait_time = 10.0
+	ui_switch_timer.timeout.connect(_on_ui_switch_timeout)
+	add_child(ui_switch_timer)
+	ui_switch_timer.start()
+	DebugHelper.log("[AudioPlayerGame] UI切换计时器已启动（每10秒切换）")
+
+func _populate_system_error_ui() -> void:
+	"""填充系统错误UI的翻译内容"""
+	if not system_error_ui:
+		return
+	
+	# 根据场景结构：Panel/MarginContainer/VBoxContainer/子节点
+	var vbox = system_error_ui.get_node_or_null("Panel/MarginContainer/VBoxContainer")
+	if not vbox:
+		DebugHelper.log("[AudioPlayerGame] 警告: SystemErrorUI VBoxContainer 未找到")
+		return
+	
+	var title_label = vbox.get_node_or_null("Title")
+	if title_label:
+		title_label.text = tr("SystemError_Title")
+	
+	var read_failed_label = vbox.get_node_or_null("ReadFailed")
+	if read_failed_label:
+		read_failed_label.text = tr("SystemError_ReadFailed")
+	
+	var target_file_label = vbox.get_node_or_null("TargetFile")
+	if target_file_label:
+		target_file_label.text = tr("SystemError_TargetFile")
+	
+	var diagnosis_label = vbox.get_node_or_null("Diagnosis")
+	if diagnosis_label:
+		diagnosis_label.text = tr("SystemError_Diagnosis")
+	
+	var data_missing_label = vbox.get_node_or_null("DataMissing")
+	if data_missing_label:
+		data_missing_label.text = tr("SystemError_DataMissing")
+	
+	var stem01_label = vbox.get_node_or_null("Stem01")
+	if stem01_label:
+		stem01_label.text = tr("SystemError_Stem01")
+	
+	var stem02_label = vbox.get_node_or_null("Stem02")
+	if stem02_label:
+		stem02_label.text = tr("SystemError_Stem02")
+	
+	var stem03_label = vbox.get_node_or_null("Stem03")
+	if stem03_label:
+		stem03_label.text = tr("SystemError_Stem03")
+	
+	var solution_label = vbox.get_node_or_null("Solution")
+	if solution_label:
+		solution_label.text = tr("SystemError_Solution")
+	
+	var locked_label = vbox.get_node_or_null("Locked")
+	if locked_label:
+		locked_label.text = tr("SystemError_Locked")
+	
+	var go_to_audio_label = vbox.get_node_or_null("GoToAudio")
+	if go_to_audio_label:
+		go_to_audio_label.text = tr("SystemError_GoToAudio")
+	
+	DebugHelper.log("[AudioPlayerGame] SystemErrorUI 翻译内容已填充")
+
+func _populate_game_instructions_ui() -> void:
+	"""填充游戏说明UI的翻译内容"""
+	if not game_instructions_ui:
+		return
+	
+	# 根据场景结构：Panel/MarginContainer/VBoxContainer/子节点
+	var vbox = game_instructions_ui.get_node_or_null("Panel/MarginContainer/VBoxContainer")
+	if not vbox:
+		DebugHelper.log("[AudioPlayerGame] 警告: GameInstructions VBoxContainer 未找到")
+		return
+	
+	var downloading_label = vbox.get_node_or_null("Downloading")
+	if downloading_label:
+		downloading_label.text = tr("AudioGame_Downloading")
+	
+	var repair_warning_label = vbox.get_node_or_null("RepairWarning")
+	if repair_warning_label:
+		repair_warning_label.text = tr("AudioGame_RepairWarning")
+	
+	var shooting_mode_label = vbox.get_node_or_null("ShootingMode")
+	if shooting_mode_label:
+		shooting_mode_label.text = tr("AudioGame_ShootingMode")
+	
+	var noise_warning_label = vbox.get_node_or_null("NoiseWarning")
+	if noise_warning_label:
+		noise_warning_label.text = tr("AudioGame_NoiseWarning")
+	
+	DebugHelper.log("[AudioPlayerGame] GameInstructions 翻译内容已填充")
+
+func _hide_all_ui() -> void:
+	"""隐藏并删除所有UI"""
+	# 停止并删除UI切换计时器
+	if ui_switch_timer and is_instance_valid(ui_switch_timer):
+		ui_switch_timer.stop()
+		ui_switch_timer.queue_free()
+		ui_switch_timer = null
+		DebugHelper.log("[AudioPlayerGame] UI切换计时器已删除")
+	
+	if system_error_ui and is_instance_valid(system_error_ui):
+		system_error_ui.queue_free()
+		system_error_ui = null
+		DebugHelper.log("[AudioPlayerGame] 删除系统错误UI")
+	
+	if game_instructions_ui and is_instance_valid(game_instructions_ui):
+		game_instructions_ui.queue_free()
+		game_instructions_ui = null
+		DebugHelper.log("[AudioPlayerGame] 删除游戏说明UI")
+
+func _on_ui_switch_timeout() -> void:
+	"""UI切换计时器超时 - 切换显示的UI"""
+	current_ui_index = (current_ui_index + 1) % 2
+	_switch_ui_display()
+	DebugHelper.log("[AudioPlayerGame] UI已切换到索引: %d" % current_ui_index)
+
+func _switch_ui_display() -> void:
+	"""根据当前索引切换UI显示"""
+	if current_ui_index == 0:
+		# 显示系统错误UI，隐藏游戏说明UI
+		if system_error_ui:
+			system_error_ui.visible = true
+		if game_instructions_ui:
+			game_instructions_ui.visible = false
+		DebugHelper.log("[AudioPlayerGame] 显示系统错误UI")
+	else:
+		# 显示游戏说明UI，隐藏系统错误UI
+		if system_error_ui:
+			system_error_ui.visible = false
+		if game_instructions_ui:
+			game_instructions_ui.visible = true
+		DebugHelper.log("[AudioPlayerGame] 显示游戏说明UI")
+
+func _show_game_ui() -> void:
+	"""显示游戏UI提示（已废弃 - 游戏开始后不显示UI）"""
+	# 游戏开始后不再显示任何UI
+	pass
+
+func _update_sample_counter() -> void:
+	"""更新采样计数器UI（已废弃 - 游戏开始后不显示UI）"""
+	# 游戏开始后不再显示任何UI
+	pass
+
 func _exit_tree() -> void:
 	"""清理资源"""
 	if enter_game_timer and is_instance_valid(enter_game_timer):
 		enter_game_timer.queue_free()
 		enter_game_timer = null
+	
+	if ui_switch_timer and is_instance_valid(ui_switch_timer):
+		ui_switch_timer.queue_free()
+		ui_switch_timer = null

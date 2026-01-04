@@ -156,12 +156,3 @@ open_window = ExtResource("17_2ypwt")
 icon = ExtResource("18_ubb0f")
 text = "设置"
 metadata/system_icon = true
-
-[node name="Label" type="Label" parent="."]
-layout_mode = 0
-offset_left = 771.0
-offset_top = 558.0
-offset_right = 1841.0
-offset_bottom = 792.0
-theme_override_font_sizes/font_size = 171
-text = "NewGame"

@@ -65,3 +65,63 @@ SystemError_Solution,解决方案：,解決方案：,Solution:,解決策：
 SystemError_Locked,系统已自动锁定该文件。,系統已自動鎖定該檔案。,The system has automatically locked this file.,システムによりこのファイルは自動的にロックされました。
 SystemError_GoToAudio,请前往【音频管理器】，手动执行音轨提取与重组。,請前往【音訊管理器】，手動執行音軌提取與重組。,Please proceed to the [Audio Manager] to manually execute audio track extraction and reconstruction.,【オーディオマネージャー】にて、手動でオーディオトラックの抽出と再構成を行ってください。
 SystemError_RepairButton,立即前往修复,立即前往修復,Go to Repair,修復を開始
+
+IchikaVideo_EvidenceList,证据列表,證據列表,Evidence List,証拠リスト
+IchikaVideo_Present,出示,出示,Present,提示する
+IchikaVideo_Cancel,取消,取消,Cancel,キャンセル
+IchikaVideo_Close,关闭,關閉,Close,閉じる
+IchikaVideo_SelectSentence,请选择要反驳的句子,請選擇要反駁的句子,Select a sentence to refute,反駁する文を選択してください
+evidence_admin_password_name,管理员密码,管理員密碼,Admin Password,管理者パスワード
+evidence_readme_heartbeat_name,Readme 文件,Readme 檔案,Readme File,Readmeファイル
+evidence_readme_heartbeat_desc,我闭上眼，却听不到你的心跳了,我閉上眼，卻聽不到你的心跳了,I closed my eyes but couldn't hear your heartbeat,目を閉じても、あなたの鼓動が聞こえなかった
+evidence_readme_dream_name,Readme 文件,Readme 檔案,Readme File,Readmeファイル
+evidence_readme_dream_desc,我知道，我做了一件多么残忍的事。我剥夺了她作为一个'人'的自由，把她困在了由0和1组成的死循环里...,我知道，我做了一件多麼殘忍的事。我剝奪了她作為一個'人'的自由，把她困在了由0和1組成的死循環裡...,I know what a cruel thing I've done. I stripped away her freedom as a 'human' and trapped her in an infinite loop of zeros and ones...,自分がどれほど残酷なことをしたかは分かっている。彼女から「人間」としての自由を奪い、0と1で構成された無限ループの中に閉じ込めたのだから...
+AudioGame_Instructions,"左键/空格: 射击音符
+WASD: 移动
+收集所有音频采样完成关卡
+避免踩到红色钢琴键
+射击静音气泡恢复红线","左鍵/空格: 射擊音符
+WASD: 移動
+收集所有音訊採樣完成關卡
+避免踩到紅色鋼琴鍵
+射擊靜音氣泡恢復紅線","Left Click/Space: Shoot Notes
+WASD: Move
+Collect all audio samples to complete
+Avoid red piano keys
+Shoot silent bubbles to restore red line","左クリック/スペース: 音符を撃つ
+WASD: 移動
+すべてのオーディオサンプルを集めてクリア
+赤いピアノキーを避ける
+サイレントバブルを撃って赤線を回復"
+AudioGame_SampleCounter,采样: %d/%d,採樣: %d/%d,Samples: %d/%d,サンプル: %d/%d
+
+GameGuide_Title,游戏指南,遊戲指南,Game Guide,ゲームガイド
+GameGuide_Welcome,欢迎！这是一个实验性的小游戏作品。,歡迎！這是一個實驗性的小遊戲作品。,Welcome! This is an experimental mini-game.,ようこそ！これは実験的なミニゲーム作品です。
+GameGuide_Levels,游戏包含三个主要关卡：,遊戲包含三個主要關卡：,The game contains three main levels:,ゲームには3つのメインレベルがあります：
+GameGuide_Level1,1. 【杀毒软件】- 在隔离区中获得文件,1. 【防毒軟體】- 在隔離區中獲得檔案,1. [Antivirus] - Obtain files from the quarantine area,1. 【アンチウイルス】- 隔離エリアでファイルを入手
+GameGuide_Level2,2. 【音频管理器】- 收集音频采样并修复损坏的文件,2. 【音訊管理器】- 收集音訊採樣並修復損壞的檔案,2. [Audio Manager] - Collect audio samples and repair corrupted files,2. 【オーディオマネージャー】- オーディオサンプルを収集し、破損したファイルを修復
+GameGuide_Level3,3. 【解密文件】- 找到神秘文件并解密密码,3. 【解密檔案】- 找到神秘檔案並解密密碼,3. [Decrypt Files] - Find the mysterious file and decrypt the password,3. 【ファイル解読】- 謎のファイルを見つけてパスワードを解読
+GameGuide_Level4,4. 【打开神秘窗口】- 使用密码打开特殊程序,4. 【開啟神秘視窗】- 使用密碼開啟特殊程式,4. [Open Mystery Window] - Use the password to open the special program,4. 【謎のウィンドウを開く】- パスワードを使って特別なプログラムを開く
+GameGuide_Controls,基本操作：,基本操作：,Basic Controls:,基本操作：
+GameGuide_Movement,WASD - 移动,WASD - 移動,WASD - Move,WASD - 移動
+GameGuide_Jump,空格 - 跳跃,空格 - 跳躍,Space - Jump,スペース - ジャンプ
+GameGuide_Note,这只是一个实验性的作品，有点粗糙，请见谅。,這只是一個實驗性的作品，有點粗糙，請見諒。,This is just an experimental work and a bit rough - please bear with us.,これは実験的な作品で、少し粗いですが、ご了承ください。
+
+DecryptFile_Title,系统错误日志 - [隔离区],系統錯誤日誌 - [隔離區],System Error Log - [Quarantine],システムエラーログ - [隔離区]
+DecryptFile_ErrorCode,错误代码: 0x5F3A,錯誤代碼: 0x5F3A,Error Code: 0x5F3A,エラーコード: 0x5F3A
+DecryptFile_Status,文件状态: 已损坏 (需手动还原),檔案狀態: 已損壞 (需手動還原),File Status: Corrupted (Manual Restoration Required),ファイル状態: 破損 (手動復元が必要)
+DecryptFile_EncryptedString,>> 恢复出的加密字符串:,>> 恢復出的加密字串:,>> Recovered Encrypted String:,>> 復元された暗号化文字列:
+DecryptFile_Note,[系统备注: 解码算法参考],[系統備註: 解碼演算法參考],[System Note: Decoding Algorithm Reference],[システムメモ: 復号アルゴリズム参照]
+DecryptFile_Hint,提示：这个字符串经过了三重加密,提示：這個字串經過了三重加密,Hint: This string has been encrypted three times,ヒント：この文字列は3重に暗号化されています
+DecryptFile_Method1,1. ASCII码（Unicode）,1. ASCII碼（Unicode）,1. ASCII Code (Unicode),1. ASCIIコード（Unicode）
+DecryptFile_Method2,2. 凯撒密码（左移1位，两次）,2. 凱撒密碼（左移1位，兩次）,2. Caesar Cipher (Left shift 1 position twice),2. シーザー暗号（左に1つシフト、2回）
+DecryptFile_Method3,3. 栅栏密码（2轨）,3. 柵欄密碼（2軌）,3. Rail Fence Cipher (2 rails),3. レールフェンス暗号（2レール）
+DecryptFile_Steps,解密步骤：,解密步驟：,Decryption Steps:,復号手順：
+DecryptFile_Step1,- 第一步：Unicode解密（将数字转为字符）,- 第一步：Unicode解密（將數字轉為字元）,- Step 1: Unicode Decryption (Convert numbers to characters),- ステップ1：Unicode復号（数字を文字に変換）
+DecryptFile_Step2,- 第二步：凯撒解密（点击两次）,- 第二步：凱撒解密（點擊兩次）,- Step 2: Caesar Decryption (Click twice),- ステップ2：シーザー復号（2回クリック）
+DecryptFile_Step3,- 第三步：栅栏解密（点击一次）,- 第三步：柵欄解密（點擊一次）,- Step 3: Rail Fence Decryption (Click once),- ステップ3：レールフェンス復号（1回クリック）
+DecryptFile_URL,解密工具网址：https://www.decrypt.com,解密工具網址：https://www.decrypt.com,Decryption Tool URL: https://www.decrypt.com,復号ツールURL：https://www.decrypt.com
+TipFile_Title,提示：,提示：,Hint:,ヒント：
+TipFile_Content1,有些文件的扩展名可能不正确。,有些檔案的副檔名可能不正確。,Some files may have incorrect extensions.,一部のファイルの拡張子が正しくない可能性があります。
+TipFile_Content2,你可以右键点击文件，选择【重命名】来修改文件名和扩展名。,你可以右鍵點擊檔案，選擇【重新命名】來修改檔案名稱和副檔名。,You can right-click on a file and select [Rename] to change the filename and extension.,ファイルを右クリックして【名前の変更】を選択すると、ファイル名と拡張子を変更できます。
+TipFile_Content3,试试看能不能找到隐藏的秘密！,試試看能不能找到隱藏的秘密！,Try to find the hidden secrets!,隠された秘密を見つけてみてください！

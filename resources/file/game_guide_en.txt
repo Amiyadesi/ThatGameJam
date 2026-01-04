@@ -1,0 +1,37 @@
+==========================================
+          Game Guide
+==========================================
+
+Welcome! This is an experimental mini-game.
+
+------------------------------------------
+Main Levels
+------------------------------------------
+
+The game contains three main levels:
+
+1. [Antivirus]
+   Obtain files from the quarantine area
+
+2. [Audio Manager]
+   Collect audio samples and repair corrupted files
+
+3. [Decrypt Files]
+   Find the mysterious file and decrypt the password
+
+4. [Open Mystery Window]
+   Use the password to open the special program
+
+------------------------------------------
+Basic Controls
+------------------------------------------
+
+WASD - Move
+Space - Jump
+
+------------------------------------------
+
+This is just an experimental work and a bit rough - 
+please bear with us.
+
+Enjoy the game!

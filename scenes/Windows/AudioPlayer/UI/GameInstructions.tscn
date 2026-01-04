@@ -1,0 +1,72 @@
+[gd_scene load_steps=2 format=3 uid="uid://c3m8k7p2vn4qd"]
+
+[ext_resource type="FontFile" uid="uid://b2rprl8jjpovj" path="res://assets/Silver.ttf" id="1_game_instructions"]
+
+[node name="GameInstructions" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 10
+
+[node name="Downloading" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_game_instructions")
+theme_override_font_sizes/font_size = 40
+text = "正在执行：下载至本地缓存。下载完成。"
+autowrap_mode = 3
+
+[node name="HSeparator" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="RepairWarning" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_fonts/font = ExtResource("1_game_instructions")
+theme_override_font_sizes/font_size = 40
+text = "请在音频文件损坏前完成修复。"
+autowrap_mode = 3
+
+[node name="HSeparator2" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="ShootingMode" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_game_instructions")
+theme_override_font_sizes/font_size = 40
+text = "按【R】按键切换成射击音符模式"
+autowrap_mode = 3
+
+[node name="NoiseWarning" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_game_instructions")
+theme_override_font_sizes/font_size = 40
+text = "噪声会加快文件损坏，用相反的音波抵消吧！（音符可以抵消下落声音，也可以作为攀爬对象。）"
+autowrap_mode = 3
